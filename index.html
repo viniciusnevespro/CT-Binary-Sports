@@ -98,6 +98,31 @@
       .text-slate-400 { color: #475569 !important; }
     }
   </style>
+  <!-- Firebase SDK (compat for seamless integration with existing functions) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBwFUgD2rMHmrX5HSwi9iNzojc6I5vB0o4",
+      authDomain: "viniciusneves-pro.firebaseapp.com",
+      projectId: "viniciusneves-pro",
+      storageBucket: "viniciusneves-pro.firebasestorage.app",
+      messagingSenderId: "246100853840",
+      appId: "1:246100853840:web:9637eb660e5b6b900efd55",
+      measurementId: "G-YC6Y153H5X"
+    };
+    let db = null;
+    try {
+      const fbApp = firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      if (typeof firebase.analytics === 'function') {
+        firebase.analytics();
+      }
+    } catch (e) {
+      console.warn("Firebase init warning:", e);
+    }
+  </script>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
 
@@ -112,7 +137,10 @@
           </div>
           <div>
             <div class="font-extrabold text-sm tracking-tight text-white leading-tight">VINÍCIUS SPORTS LAB</div>
-            <div class="text-[11px] font-mono font-bold text-emerald-400 tracking-wider">BINARY CT · PRO</div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-mono font-bold text-emerald-400 tracking-wider">BINARY CT · PRO</span>
+              <span id="cloudSyncBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cloud: Local</span>
+            </div>
           </div>
         </div>
 
@@ -841,8 +869,97 @@
       };
     }
 
+    let _cloudSaveTimer = null;
+
+    function updateCloudBadge(text, tone = 'ok') {
+      const el = document.getElementById('cloudSyncBadge');
+      if (!el) return;
+      el.textContent = text;
+      if (tone === 'sync') {
+        el.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+      } else if (tone === 'err') {
+        el.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      } else {
+        el.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      }
+    }
+
+    function normalizeLoadedState(parsed) {
+      if (parsed && Array.isArray(parsed.athletes) && parsed.athletes.length > 0) {
+        parsed.athletes.forEach(a => {
+          if (!Array.isArray(a.weeks) || a.weeks.length === 0) {
+            const wk = createDefaultWeek('Microciclo 01', 'Força');
+            a.weeks = [wk];
+            a.selectedWeekId = wk.id;
+          }
+          a.weeks.forEach(w => {
+            if (!Array.isArray(w.days) || w.days.length === 0) w.days = cloneDaysTemplate();
+            w.days.forEach(d => {
+              if (!Array.isArray(d.cardios)) d.cardios = [];
+              if (!Array.isArray(d.exercises)) d.exercises = [];
+            });
+          });
+        });
+        if (!Array.isArray(parsed.exercises) || parsed.exercises.length === 0) {
+          parsed.exercises = DEFAULT_EXERCISES;
+        }
+        return parsed;
+      }
+      return null;
+    }
+
+    async function pushStateToCloud() {
+      if (!db) return;
+      try {
+        updateCloudBadge('Cloud: Salvando...', 'sync');
+        const payload = JSON.parse(JSON.stringify(state));
+        await db.collection('vsl_workspaces').doc('vinicius_sports_lab_main').set({
+          updatedAt: new Date().toISOString(),
+          data: payload
+        });
+        updateCloudBadge('Cloud: Salvo', 'ok');
+      } catch (e) {
+        console.warn('Firestore save error:', e);
+        updateCloudBadge('Cloud: Local/Offline', 'err');
+      }
+    }
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (db) {
+        clearTimeout(_cloudSaveTimer);
+        _cloudSaveTimer = setTimeout(() => {
+          pushStateToCloud();
+        }, 450);
+      }
+    }
+
+    async function syncFromCloudOnStartup() {
+      if (!db) return;
+      try {
+        updateCloudBadge('Cloud: Sincronizando...', 'sync');
+        const docSnap = await db.collection('vsl_workspaces').doc('vinicius_sports_lab_main').get();
+        if (docSnap.exists) {
+          const cloudDoc = docSnap.data();
+          const normalized = normalizeLoadedState(cloudDoc && cloudDoc.data);
+          if (normalized) {
+            const localRaw = localStorage.getItem(STORAGE_KEY);
+            if (!localRaw || JSON.stringify(state) !== JSON.stringify(normalized)) {
+              state = normalized;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              renderAll();
+            }
+            updateCloudBadge('Cloud: Online', 'ok');
+            return;
+          }
+        }
+        // First time in Firestore: push initial state to cloud
+        await pushStateToCloud();
+        updateCloudBadge('Cloud: Online', 'ok');
+      } catch (e) {
+        console.warn('Firestore load error:', e);
+        updateCloudBadge('Cloud: Local/Offline', 'err');
+      }
     }
 
     function getCurrentAthlete() {
@@ -1146,8 +1263,8 @@
       const src = getSelectedDay();
       const targetShort = prompt('Copiar este dia para qual dia da semana? (SEG, TER, QUA, QUI, SEX, SAB, DOM)');
       if (!targetShort) return;
-      const norm = targetShort.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const target = wk.days.find(d => d.short.normalize('NFD').replace(/[\u0300-\u036f]/g, '') === norm);
+      const norm = targetShort.trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      const target = wk.days.find(d => d.short.normalize('NFD').replace(/[̀-ͯ]/g, '') === norm);
       if (!target) return alert('Dia não encontrado. Use SEG, TER, QUA, QUI, SEX, SAB ou DOM.');
       target.architecture = src.architecture;
       target.tag = src.tag;
@@ -1180,6 +1297,7 @@
         zone
       });
 
+      // If day total duration is 0, auto-fill from cardio duration so sRPE stays synced
       if ((Number(day.duration) || 0) === 0 && duration > 0) {
         day.duration = duration;
         if ((Number(day.rpe) || 0) === 0 && rpe > 0) day.rpe = rpe;
@@ -1520,6 +1638,7 @@
       document.getElementById('dayRPEZoneLabel').textContent = day.isRest ? 'Dia Off' : getRPEZoneLabel(day.rpe);
       document.getElementById('dayFocusInput').value = day.focus || '';
 
+      // Render Cardio List for Selected Day
       document.getElementById('dayCardioSummaryBadge').textContent = `${cardios.length} ${cardios.length === 1 ? 'sessão' : 'sessões'}`;
       const cardioListEl = document.getElementById('dayCardioList');
       if (cardios.length === 0) {
@@ -1552,6 +1671,7 @@
         }).join('');
       }
 
+      // Render Strength Exercises for Selected Day
       const list = document.getElementById('dayExercisesList');
       if (day.exercises.length === 0) {
         list.innerHTML = `<div class="text-center py-5 bg-[#0b0e14] border border-dashed border-[#1f2737] rounded-xl text-xs text-slate-400">
@@ -1840,19 +1960,26 @@
       const ath = getCurrentAthlete();
       const wk = getCurrentWeek();
       const stats = computeWeekStats(wk);
-      let text = `*VINÍCIUS SPORTS LAB — BINARY CT*\n`;
-      text += `*Atleta:* ${ath.name}\n`;
-      text += `*Microciclo:* ${wk.name} | *Arquitetura:* ${wk.architecture.toUpperCase()}\n`;
-      text += `*Carga Semanal:* ${stats.totalSRPE} UA (${stats.totalDuration} min | PSE média ${stats.avgRPE})\n\n`;
+      let text = `*VINÍCIUS SPORTS LAB — BINARY CT*
+`;
+      text += `*Atleta:* ${ath.name}
+`;
+      text += `*Microciclo:* ${wk.name} | *Arquitetura:* ${wk.architecture.toUpperCase()}
+`;
+      text += `*Carga Semanal:* ${stats.totalSRPE} UA (${stats.totalDuration} min | PSE média ${stats.avgRPE})
+
+`;
       wk.days.forEach(d => {
         const srpe = calcDaySRPE(d);
         const cardiosStr = (d.cardios || []).length > 0
           ? ` | Cardio: ${d.cardios.map(c => `${c.type} ${c.duration}min`).join(', ')}`
           : '';
         if (d.isRest) {
-          text += `• *${d.short}* (${d.tag || 'Off'}): Descanso\n`;
+          text += `• *${d.short}* (${d.tag || 'Off'}): Descanso
+`;
         } else {
-          text += `• *${d.short}* (${d.tag || ''}) [${d.architecture}]: ${d.focus || 'Sessão'}${cardiosStr} — ${d.duration || 0}min | PSE ${d.rpe || 0} | *${srpe} UA*\n`;
+          text += `• *${d.short}* (${d.tag || ''}) [${d.architecture}]: ${d.focus || 'Sessão'}${cardiosStr} — ${d.duration || 0}min | PSE ${d.rpe || 0} | *${srpe} UA*
+`;
         }
       });
       navigator.clipboard.writeText(text).then(() => showToast('Resumo copiado para o WhatsApp!'));
@@ -1907,4 +2034,4 @@
     renderAll();
   </script>
 </body>
-                    </html>
+</html>
