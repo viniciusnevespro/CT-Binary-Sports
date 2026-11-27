@@ -31,8 +31,13 @@
     html, body {
       margin: 0;
       padding: 0;
+      min-height: 100vh;
       background-color: var(--bg-app);
       color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
     /* Classe semântica obrigatória para padronizar todos os títulos de seção, blocos, cards, gráficos e modais */
     .section-title {
       color: var(--title-color) !important;
@@ -656,25 +661,29 @@
                   <h3 class="section-title text-base">Perfil Esportivo e Medidas</h3>
                   <p class="text-xs text-slate-400 mt-0.5">Categoria, modalidade, massa, estatura e objetivo</p>
                 </div>
-                    <div>
-                      <label for="inlineStudentModality" class="block text-xs font-semibold text-slate-300 mb-1">Modalidade / Função</label>
-                      <input id="inlineStudentModality" type="text" placeholder="Ex.: Voleibol · Ponteira" class="field-input" />
-                    </div>
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label for="inlineStudentWeight" class="block text-xs font-semibold text-slate-300 mb-1">Massa corporal (kg)</label>
-                      <input id="inlineStudentWeight" type="number" step="0.1" min="0" placeholder="68.5" class="field-input" />
-                    </div>
-                    <div>
-                      <label for="inlineStudentHeight" class="block text-xs font-semibold text-slate-300 mb-1">Estatura (cm)</label>
-                      <input id="inlineStudentHeight" type="number" step="0.5" min="0" placeholder="176" class="field-input" />
-                    </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="inlineStudentCategory" class="block text-xs font-semibold text-slate-300 mb-1">Categoria</label>
+                    <input id="inlineStudentCategory" type="text" placeholder="Ex.: Adulto / Sub-20" class="field-input" />
                   </div>
                   <div>
-                    <label for="inlineStudentGoal" class="block text-xs font-semibold text-slate-300 mb-1">Objetivo de treinamento</label>
-                    <input id="inlineStudentGoal" type="text" placeholder="Ex.: Potência de salto, força máxima e controle de fadiga" class="field-input" />
+                    <label for="inlineStudentModality" class="block text-xs font-semibold text-slate-300 mb-1">Modalidade / Função</label>
+                    <input id="inlineStudentModality" type="text" placeholder="Ex.: Voleibol · Ponteira" class="field-input" />
                   </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="inlineStudentWeight" class="block text-xs font-semibold text-slate-300 mb-1">Massa corporal (kg)</label>
+                    <input id="inlineStudentWeight" type="number" step="0.1" min="0" placeholder="68.5" class="field-input" />
+                  </div>
+                  <div>
+                    <label for="inlineStudentHeight" class="block text-xs font-semibold text-slate-300 mb-1">Estatura (cm)</label>
+                    <input id="inlineStudentHeight" type="number" step="0.5" min="0" placeholder="176" class="field-input" />
+                  </div>
+                </div>
+                <div>
+                  <label for="inlineStudentGoal" class="block text-xs font-semibold text-slate-300 mb-1">Objetivo de treinamento</label>
+                  <input id="inlineStudentGoal" type="text" placeholder="Ex.: Potência de salto, força máxima e controle de fadiga" class="field-input" />
                 </div>
               </div>
 
@@ -877,7 +886,7 @@
 
       <div class="space-y-4">
         <div class="sub-card p-4 space-y-3">
-          <h3 class="section-title text-sm">Identificação</h3>
+          <h3 class="section-title text-sm">Identificação e Perfil</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="sm:col-span-2">
               <label for="modalStudentName" class="block text-xs font-semibold text-slate-300 mb-1">Nome completo *</label>
@@ -907,8 +916,82 @@
               <label for="modalStudentModality" class="block text-xs font-semibold text-slate-300 mb-1">Modalidade / Função</label>
               <input id="modalStudentModality" type="text" class="field-input" placeholder="Ex.: Voleibol" />
             </div>
-            <div>
-              <label for="modalStudentWeight" class="block text-xs font-semibold text-slate-300 mb-1">Massa corporal (kg)</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="modalStudentWeight" class="block text-xs font-semibold text-slate-300 mb-1">Massa (kg)</label>
+                <input id="modalStudentWeight" type="number" step="0.1" min="0" class="field-input" placeholder="70.0" />
+              </div>
+              <div>
+                <label for="modalStudentHeight" class="block text-xs font-semibold text-slate-300 mb-1">Estatura (cm)</label>
+                <input id="modalStudentHeight" type="number" step="0.5" min="0" class="field-input" placeholder="175" />
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="modalStudentGoal" class="block text-xs font-semibold text-slate-300 mb-1">Objetivo principal</label>
+              <input id="modalStudentGoal" type="text" class="field-input" placeholder="Objetivo de treinamento" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="modalStudentNotes" class="block text-xs font-semibold text-slate-300 mb-1">Observações</label>
+              <textarea id="modalStudentNotes" rows="2" class="field-input" placeholder="Observações gerais"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-[#222c3f]">
+        <button type="button" onclick="closeModal('studentModal')" class="px-4 py-2 rounded-xl bg-[#161d2b] hover:bg-[#1f293d] text-xs font-bold text-slate-200">
+          Cancelar
+        </button>
+        <button type="button" onclick="saveStudentFromModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
+          Salvar Aluno
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAR / EDITAR MICROCICLO -->
+  <div id="microcycleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="microcycleModalTitle">
+    <div class="panel-card max-w-xl w-full p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-[#222c3f] pb-3.5">
+        <div>
+          <h2 id="microcycleModalTitle" class="section-title text-lg">Novo Microciclo</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Configure nome, arquitetura, objetivo e diretrizes da semana</p>
+        </div>
+        <button type="button" onclick="closeModal('microcycleModal')" class="px-3 py-1.5 rounded-lg bg-[#161d2b] hover:bg-[#1f293d] text-xs font-bold text-slate-300">
+          Fechar
+        </button>
+      </div>
+
+      <div class="sub-card p-4 space-y-3">
+        <h3 class="section-title text-sm">Parâmetros do Microciclo</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modalMicrocycleName" class="block text-xs font-semibold text-slate-300 mb-1">Nome da semana *</label>
+            <input id="modalMicrocycleName" type="text" class="field-input" placeholder="Ex.: Microciclo 02 · Potência" />
+          </div>
+          <div>
+            <label for="modalMicrocycleArch" class="block text-xs font-semibold text-slate-300 mb-1">Arquitetura predominante</label>
+            <select id="modalMicrocycleArch" class="field-input font-semibold">
+              <option value="Hipertrofia">Hipertrofia</option>
+              <option value="Força">Força</option>
+              <option value="Potência">Potência</option>
+              <option value="Manutenção">Manutenção</option>
+              <option value="Recuperação">Recuperação</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="modalMicrocycleGoal" class="block text-xs font-semibold text-slate-300 mb-1">Objetivo principal</label>
+            <input id="modalMicrocycleGoal" type="text" class="field-input" placeholder="Objetivo semanal do atleta" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="modalMicrocycleNotes" class="block text-xs font-semibold text-slate-300 mb-1">Diretrizes / Observações</label>
+            <textarea id="modalMicrocycleNotes" rows="2" class="field-input" placeholder="Observações gerais da semana"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-[#222c3f]">
+        <button type="button" onclick="closeModal('microcycleModal')" class="px-4 py-2 rounded-xl bg-[#161d2b] hover:bg-[#1f293d] text-xs font-bold text-slate-200">
           Cancelar
         </button>
         <button type="button" onclick="saveMicrocycleFromModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
@@ -986,8 +1069,8 @@
         objective: 'Força máxima de membros inferiores e estabilidade de tronco',
         duration: 65, sets: 12, jumps: 24, pse: 7.5, isRest: false,
         jumpTests: {
-          cmj: { done: true, value: 38.4, metric: '38.4 cm' },
-          sj: { done: true, value: 34.1, metric: '34.1 cm' },
+          cmj: { done: true, value: '38.4', metric: '38.4 cm' },
+          sj: { done: true, value: '34.1', metric: '34.1 cm' },
           dj: { done: false, value: '', metric: '' }
         },
         cardios: [{ id: 'c-seg-1', modality: 'Cardio Bike', minutes: 15, pse: 4.5, notes: 'Aquecimento progressivo' }],
@@ -998,9 +1081,9 @@
         objective: 'Potência vertical/horizontal e aceleração curta',
         duration: 75, sets: 10, jumps: 48, pse: 8.0, isRest: false,
         jumpTests: {
-          cmj: { done: true, value: 39.2, metric: '39.2 cm' },
+          cmj: { done: true, value: '39.2', metric: '39.2 cm' },
           sj: { done: false, value: '', metric: '' },
-          dj: { done: true, value: 36.8, metric: 'RSI 1.82' }
+          dj: { done: true, value: '36.8', metric: 'RSI 1.82' }
         },
         cardios: [{ id: 'c-ter-1', modality: 'Cardio-jogo', minutes: 30, pse: 8.0, notes: 'Blocos intervalados de alta intensidade' }],
         exercises: [{ id: 'e-ter-1', name: 'Salto com Contramovimento / Trap Bar', sets: 4, reps: 5, load: 80, notes: 'Máxima velocidade concêntrica' }]
@@ -1011,7 +1094,7 @@
         duration: 70, sets: 14, jumps: 16, pse: 7.0, isRest: false,
         jumpTests: {
           cmj: { done: false, value: '', metric: '' },
-          sj: { done: true, value: 33.6, metric: '33.6 cm' },
+          sj: { done: true, value: '33.6', metric: '33.6 cm' },
           dj: { done: false, value: '', metric: '' }
         },
         cardios: [{ id: 'c-qua-1', modality: 'Corrida', minutes: 20, pse: 6.0, notes: 'Ritmo constante moderado' }],
@@ -1022,9 +1105,9 @@
         objective: 'Coordenação dinâmica, mudanças de direção e resposta rápida',
         duration: 60, sets: 9, jumps: 42, pse: 7.0, isRest: false,
         jumpTests: {
-          cmj: { done: true, value: 38.8, metric: '38.8 cm' },
-          sj: { done: true, value: 34.5, metric: '34.5 cm' },
-          dj: { done: true, value: 37.4, metric: 'RSI 1.90' }
+          cmj: { done: true, value: '38.8', metric: '38.8 cm' },
+          sj: { done: true, value: '34.5', metric: '34.5 cm' },
+          dj: { done: true, value: '37.4', metric: 'RSI 1.90' }
         },
         cardios: [{ id: 'c-qui-1', modality: 'Cardio HIIT', minutes: 20, pse: 8.5, notes: '30s esforço / 30s recuperação' }],
         exercises: [{ id: 'e-qui-1', name: 'Afundo Reverso com Halteres', sets: 3, reps: 8, load: 24, notes: 'Estabilidade de joelho e quadril' }]
@@ -1034,7 +1117,7 @@
         objective: 'Ajuste técnico, mobilidade e ativação neuromuscular',
         duration: 45, sets: 8, jumps: 20, pse: 5.0, isRest: false,
         jumpTests: {
-          cmj: { done: true, value: 37.9, metric: '37.9 cm' },
+          cmj: { done: true, value: '37.9', metric: '37.9 cm' },
           sj: { done: false, value: '', metric: '' },
           dj: { done: false, value: '', metric: '' }
         },
@@ -1253,7 +1336,6 @@
     let microcycleModalMode = 'create';
     let chartsRegistry = {};
 
-    // Função global obrigatória para persistência em localStorage
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1263,7 +1345,6 @@
       }
     }
 
-    // Função global obrigatória para fechar modais
     function closeModal(modalId) {
       const el = document.getElementById(modalId);
       if (el) el.classList.remove('is-open');
@@ -1274,7 +1355,6 @@
       if (el) el.classList.add('is-open');
     }
 
-    // Função global obrigatória para feedback visual imediato (toast)
     function showToast(message, type = 'success') {
       const toast = document.getElementById('toastNotification');
       if (!toast) return;
@@ -1422,7 +1502,6 @@
       return age >= 0 && age < 130 ? `${formatted} (${age} anos)` : formatted;
     }
 
-    // Alternância de abas principais
     function switchView(viewName) {
       if (!['quadro', 'microciclo', 'alunos', 'graficos', 'dados'].includes(viewName)) return;
       state.activeView = viewName;
@@ -1479,24 +1558,6 @@
       ).join('');
     }
 
-    function renderMicrocycleSection() {
-      const mc = getCurrentMicrocycle();
-      const stats = computeMicrocycleStats(mc);
-
-      document.getElementById('microcycleArchInput').value = mc.architecture || 'Força';
-      document.getElementById('microcycleGoalInput').value = mc.goal || '';
-      document.getElementById('microcycleNotesInput').value = mc.notes || '';
-
-      document.getElementById('statTotalSRPE').textContent = `${stats.totalSRPE} UA`;
-      document.getElementById('statAvgPSE').textContent = `PSE Média: ${stats.avgPSE}`;
-      document.getElementById('statTotalMinutes').textContent = `${stats.totalMinutes} min`;
-      document.getElementById('statTotalJumpsOverview').textContent = `${stats.totalJumps} saltos na semana`;
-      document.getElementById('statTotalSets').textContent = `${stats.totalSets} séries`;
-      document.getElementById('statTotalExercises').textContent = `${stats.totalExercises} blocos prescritos`;
-      document.getElementById('statCardioSummary').textContent = `${stats.cardioMinutes} min`;
-      document.getElementById('statCardioCount').textContent = `${stats.cardioCount} registros na semana`;
-    }
-
     function updateMicrocycleDayField(dayKey, field, rawValue) {
       const mc = getCurrentMicrocycle();
       const day = mc.days.find(d => d.key === dayKey);
@@ -1528,7 +1589,6 @@
       if (state.activeView === 'graficos') renderAnalyticsSection();
     }
 
-    // Renderiza os cartões interativos de Segunda a Domingo no quadro principal
     function renderDayCardsGrid() {
       const mc = getCurrentMicrocycle();
       const gridEl = document.getElementById('dayCardsGrid');
@@ -1790,7 +1850,6 @@
       document.getElementById('calculatedSessionSRPE').textContent = `${srpe} UA`;
       document.getElementById('sessionObjectiveInput').value = day.objective || '';
 
-      // Renderiza blocos de cardio e jogo
       document.getElementById('sessionCardioCountBadge').textContent =
         `${cardios.length} ${cardios.length === 1 ? 'bloco' : 'blocos'}`;
 
@@ -1831,7 +1890,6 @@
         }).join('');
       }
 
-      // Renderiza exercícios prescritos
       const exListEl = document.getElementById('sessionExercisesList');
       if (exercises.length === 0) {
         exListEl.innerHTML = `
@@ -1971,7 +2029,7 @@
       const activeId = document.getElementById('inlineStudentId').value;
       const submitBtn = document.getElementById('inlineStudentSubmitBtn');
       if (submitBtn) {
-        submitBtn.textContent = activeId ? 'Atualizar Aluno' : 'Salvar Novo Aluno';
+        submitBtn.textContent = activeId ? 'Atualizar Aluno' : 'Salvar Aluno';
       }
       renderStudentsTable();
     }
@@ -2090,7 +2148,6 @@
         legend: { labels: { color: '#e2e8f0', font: { weight: '600' } } }
       };
 
-      // 1. Comparação entre dias da semana: Carga sRPE e Saltos
       mountChart(
         'chartDaysComparisonCanvas',
         'fallbackDaysComparison',
@@ -2115,7 +2172,6 @@
         }))
       );
 
-      // 2. Carga vs. Minutos
       mountChart(
         'chartLoadVsMinutesCanvas',
         'fallbackLoadVsMinutes',
@@ -2140,7 +2196,6 @@
         }))
       );
 
-      // 3. Carga vs. Número de séries
       mountChart(
         'chartLoadVsSetsCanvas',
         'fallbackLoadVsSets',
@@ -2165,7 +2220,6 @@
         }))
       );
 
-      // 4. Carga vs. PSE da sessão
       mountChart(
         'chartLoadVsPSECanvas',
         'fallbackLoadVsPSE',
@@ -2456,7 +2510,6 @@
       showToast(`Aluno "${target.name}" removido.`);
     }
 
-    // Operações de microciclos
     function selectMicrocycle(mcId) {
       const st = getCurrentStudent();
       if (!st.microcycles.some(m => m.id === mcId)) return;
@@ -2563,7 +2616,6 @@
       showToast(`Arquitetura "${mc.architecture}" aplicada às sessões ativas.`);
     }
 
-    // Operações de sessões e dias
     function selectDay(dayKey) {
       const mc = getCurrentMicrocycle();
       if (!mc.days.some(d => d.key === dayKey)) return;
@@ -2660,7 +2712,6 @@
       showToast(`Sessão de ${day.name} salva.`);
     }
 
-    // Cardio e exercícios
     function addCardioBlock() {
       const day = getSelectedDay();
       const modality = document.getElementById('newCardioModality').value;
@@ -2743,7 +2794,6 @@
       showToast('Exercício removido da sessão.');
     }
 
-    // Importação / exportação JSON e restauração
     function exportJSON() {
       try {
         const dataStr = JSON.stringify(state, null, 2);
@@ -2842,7 +2892,6 @@
       return escapeHTML(str).replace(/'/g, '&#39;');
     }
 
-    // Função global obrigatória para renderizar toda a interface
     function render() {
       renderNavigationTabs();
       renderHeaderAndSidebar();
