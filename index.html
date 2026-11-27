@@ -148,6 +148,25 @@
       gap: 0.5rem;
       max-width: 24rem;
     }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      header, #toastBox, .coach-only, .no-print {
+        display: none !important;
+      }
+      .panel-card, .sub-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        color: #0f172a !important;
+      }
+      h1, h2, h3, h4, .section-title, .card-label-lg, .day-box-desc {
+        color: #0f172a !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -183,6 +202,7 @@
             Salvamento: Local
           </span>
           <button type="button" onclick="toggleMode()" id="modeToggleBtn" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 text-xs font-semibold transition"></button>
+          <button type="button" onclick="window.print()" class="no-print px-3 py-1.5 rounded-xl bg-[#0f1726] hover:bg-[#172236] text-cyan-200 border border-cyan-400/25 text-xs font-semibold transition">Imprimir / PDF</button>
           <button type="button" onclick="exportJSON()" class="px-3 py-1.5 rounded-xl bg-[#0f1726] hover:bg-[#172236] text-slate-200 border border-cyan-400/20 text-xs font-semibold transition">Exportar JSON</button>
           <label class="px-3 py-1.5 rounded-xl bg-[#0f1726] hover:bg-[#172236] text-slate-200 border border-cyan-400/20 text-xs font-semibold cursor-pointer transition">
             Importar JSON
@@ -243,6 +263,7 @@
         </div>
 
         <div id="weeklyKpiCards" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+        <div id="operationalAlertsBanner" class="space-y-2"></div>
       </div>
 
       <div class="panel-card p-5 sm:p-6 space-y-4">
@@ -278,6 +299,7 @@
         </div>
 
         <div id="microcycleTotalsBar" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3"></div>
+        <div id="fractionalPatternsSummary" class="sub-card p-4 space-y-2.5"></div>
         <div id="microcycleDaysDetailList" class="space-y-4"></div>
       </div>
     </section>
@@ -375,6 +397,16 @@
         </div>
 
         <div id="analyticsSummaryCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <div class="sub-card p-4 space-y-3">
+          <div>
+            <h3 class="section-title text-sm sm:text-base">Evolução Longitudinal Entre Microciclos (Histórico do Aluno)</h3>
+            <p class="subtitle-text !text-xs sm:!text-sm text-slate-300">Comparação de carga sRPE, total de saltos e assimetria média ao longo das semanas cadastradas</p>
+          </div>
+          <div class="h-64 relative">
+            <canvas id="chartLongitudinalWeeks"></canvas>
+          </div>
+        </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
           <div class="sub-card p-4 space-y-3">
@@ -530,6 +562,7 @@
     let cloudSyncState = 'local'; // 'local' | 'saving' | 'synced' | 'offline'
     let chartMinutesSetsInstance = null;
     let chartPseLoadInstance = null;
+    let chartLongitudinalInstance = null;
 
     const DAY_DEFS = [
       { key: 'seg', short: 'SEG', label: 'Segunda-feira' },
@@ -547,6 +580,30 @@
       { name: '2. Aquisição de Força (Máx / Estrutural)', bg: 'rgba(34, 211, 238, 0.15)', border: 'rgba(34, 211, 238, 0.48)', text: '#67e8f9' },
       { name: '3. Aquisição de Potência (RFD / VBT)', bg: 'rgba(245, 158, 11, 0.15)', border: 'rgba(251, 191, 36, 0.45)', text: '#fcd34d' },
       { name: '4. Manutenção / Microdose / Priming', bg: 'rgba(168, 85, 247, 0.15)', border: 'rgba(192, 132, 252, 0.45)', text: '#d8b4fe' }
+    ];
+
+    const MOVEMENT_PATTERNS = [
+      'Dominância de Joelho',
+      'Dominância de Quadril',
+      'Empurrar (MMSS)',
+      'Puxar (MMSS)',
+      'Core, Adutores & Isometria',
+      'Pliometria, Contraste & Velocidade'
+    ];
+
+    const EXERCISE_LIBRARY = [
+      { name: 'Agachamento Livre (Back Squat)', p1: 'Dominância de Joelho', p05: 'Core, Adutores & Isometria' },
+      { name: 'Búlgaro com Kettlebell (RFESS)', p1: 'Dominância de Joelho', p05: 'Dominância de Quadril' },
+      { name: 'Leg Press Horizontal', p1: 'Dominância de Joelho', p05: '—' },
+      { name: 'RDL (Levantamento Terra Romeno)', p1: 'Dominância de Quadril', p05: '—' },
+      { name: 'Flexão Nórdica (Nordic Hamstring)', p1: 'Dominância de Quadril', p05: '—' },
+      { name: 'Hip Thrust (Elevação Pélvica)', p1: 'Dominância de Quadril', p05: '—' },
+      { name: 'Supino Inclinado', p1: 'Empurrar (MMSS)', p05: '—' },
+      { name: 'Desenvolvimento Militar (OHP)', p1: 'Empurrar (MMSS)', p05: 'Core, Adutores & Isometria' },
+      { name: 'Remada Supinada com Barra', p1: 'Puxar (MMSS)', p05: 'Dominância de Quadril' },
+      { name: 'Barra Fixa (Pull-Up)', p1: 'Puxar (MMSS)', p05: 'Core, Adutores & Isometria' },
+      { name: 'Copenhagen Plank (Adutores)', p1: 'Core, Adutores & Isometria', p05: '—' },
+      { name: 'CMJ / Salto com Contramovimento', p1: 'Pliometria, Contraste & Velocidade', p05: 'Dominância de Joelho' }
     ];
 
     function buildDefaultKinologyTests() {
@@ -583,6 +640,7 @@
           rpe: p.rpe,
           objective: p.objective,
           notes: p.notes,
+          exercises: [],
           jumps: {
             cmj: { ...p.cmj },
             sj: { ...p.sj },
@@ -672,21 +730,31 @@
               rpe: Math.min(10, Math.max(0, Number(srcDay.rpe) || 0)),
               objective: typeof srcDay.objective === 'string' ? srcDay.objective : '',
               notes: typeof srcDay.notes === 'string' ? srcDay.notes : '',
+              exercises: Array.isArray(srcDay.exercises) ? srcDay.exercises.map((ex, exIdx) => ({
+                id: ex.id || `ex-${d.key}-${exIdx}`,
+                name: ex.name || 'Exercício Prescrito',
+                primaryPattern: MOVEMENT_PATTERNS.includes(ex.primaryPattern) ? ex.primaryPattern : MOVEMENT_PATTERNS[0],
+                secondaryPattern: ex.secondaryPattern || '—',
+                sets: Math.max(0.5, Number(ex.sets) || 3),
+                rir: ex.rir !== undefined ? String(ex.rir) : '2',
+                vlPct: ex.vlPct !== undefined ? String(ex.vlPct) : '15',
+                obs: typeof ex.obs === 'string' ? ex.obs : ''
+              })) : [],
               jumps: {
                 cmj: {
                   performed: Boolean(srcJumps.cmj && srcJumps.cmj.performed),
-                  heightCm: srcJumps.cmj ? (srcJumps.cmj.heightCm ?? '') : '',
+                  heightCm: srcJumps.cmj && srcJumps.cmj.heightCm !== undefined ? srcJumps.cmj.heightCm : '',
                   contacts: Math.max(0, Number(srcJumps.cmj && srcJumps.cmj.contacts) || 0)
                 },
                 sj: {
                   performed: Boolean(srcJumps.sj && srcJumps.sj.performed),
-                  heightCm: srcJumps.sj ? (srcJumps.sj.heightCm ?? '') : '',
+                  heightCm: srcJumps.sj && srcJumps.sj.heightCm !== undefined ? srcJumps.sj.heightCm : '',
                   contacts: Math.max(0, Number(srcJumps.sj && srcJumps.sj.contacts) || 0)
                 },
                 dj: {
                   performed: Boolean(srcJumps.dj && srcJumps.dj.performed),
-                  heightCm: srcJumps.dj ? (srcJumps.dj.heightCm ?? '') : '',
-                  contactMs: srcJumps.dj ? (srcJumps.dj.contactMs ?? '') : '',
+                  heightCm: srcJumps.dj && srcJumps.dj.heightCm !== undefined ? srcJumps.dj.heightCm : '',
+                  contactMs: srcJumps.dj && srcJumps.dj.contactMs !== undefined ? srcJumps.dj.contactMs : '',
                   contacts: Math.max(0, Number(srcJumps.dj && srcJumps.dj.contacts) || 0)
                 }
               }
@@ -694,14 +762,14 @@
           });
 
           const kinologyTests = Array.isArray(wk.kinologyTests) && wk.kinologyTests.length > 0
-            ? wk.kinologyTests.map((kt, kIdx) => ({
-                id: kt.id || `kin-${wIdx}-${kIdx}`,
-                region: kt.region === 'MMSS' ? 'MMSS' : 'MMII',
-                name: kt.name || 'Teste Kinology',
-                unit: kt.unit === 'N' ? 'N' : 'kg',
-                leftVal: kt.leftVal === '' || kt.leftVal === null || kt.leftVal === undefined ? '' : Math.max(0, Number(kt.leftVal) || 0),
-                rightVal: kt.rightVal === '' || kt.rightVal === null || kt.rightVal === undefined ? '' : Math.max(0, Number(kt.rightVal) || 0),
-                manualPct: kt.manualPct === '' || kt.manualPct === null || kt.manualPct === undefined ? '' : Math.max(0, Number(kt.manualPct) || 0)
+            ? wk.kinologyTests.map((t, tIdx) => ({
+                id: t.id || `kin-${wIdx}-${tIdx}`,
+                region: t.region === 'MMSS' ? 'MMSS' : 'MMII',
+                name: t.name || 'Protocolo Kinology',
+                unit: t.unit || 'kg',
+                leftVal: t.leftVal === '' || t.leftVal === undefined ? '' : Number(t.leftVal),
+                rightVal: t.rightVal === '' || t.rightVal === undefined ? '' : Number(t.rightVal),
+                manualPct: t.manualPct === '' || t.manualPct === undefined ? '' : Number(t.manualPct)
               }))
             : buildDefaultKinologyTests();
 
@@ -721,15 +789,15 @@
         const selectedDayKey = validDayKeys.includes(st.selectedDayKey) ? st.selectedDayKey : 'seg';
 
         return {
-          id: st.id || baseStudent.id || `st-${idx}`,
-          name: st.name || 'Atleta sem nome',
+          id: st.id || `st-${idx}`,
+          name: st.name || baseStudent.name,
           sex: st.sex || 'Feminino',
           birthDate: st.birthDate || '',
           category: st.category || 'Geral',
           sport: st.sport || '',
           phone: st.phone || '',
-          weight: Math.max(0, Number(st.weight) || 0),
-          height: Math.max(0, Number(st.height) || 0),
+          weight: Number(st.weight) || 0,
+          height: Number(st.height) || 0,
           goal: st.goal || '',
           notes: st.notes || '',
           activeWeekId,
@@ -739,32 +807,34 @@
       });
 
       const activeStudentId = students.some(s => s.id === raw.activeStudentId) ? raw.activeStudentId : students[0].id;
-
-      return {
-        activeView,
-        coachMode,
-        activeStudentId,
-        students
-      };
+      return { activeView, coachMode, activeStudentId, students };
     }
 
     function loadInitialState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          return sanitizeState(JSON.parse(saved));
-        }
+        if (saved) return sanitizeState(JSON.parse(saved));
       } catch (err) {
-        console.warn('Falha ao carregar estado local, iniciando base padrão:', err);
+        console.warn('Falha ao ler armazenamento local:', err);
       }
       return buildDefaultState();
     }
 
     let state = loadInitialState();
 
-    function getCloudDocRef(uid) {
-      if (!cloudDb || !uid) return null;
-      return doc(cloudDb, 'artifacts', appId, 'users', uid, 'workspace', 'telemetry_state');
+    function showToast(message, type = 'ok') {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      const el = document.createElement('div');
+      const toneClass = type === 'warn'
+        ? 'bg-amber-950/95 border-amber-400/50 text-amber-100'
+        : 'bg-[#0b1526]/95 border-cyan-400/45 text-cyan-100';
+      el.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl ${toneClass}`;
+      el.textContent = message;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 2800);
     }
 
     function setCloudSyncState(nextState) {
@@ -773,42 +843,37 @@
     }
 
     function updateCloudBadge() {
-      const btn = document.getElementById('modeToggleBtn');
-      const statusBadge = document.getElementById('cloudSyncStatusBadge');
-      const isCloudReady = Boolean(cloudUser);
-
-      if (statusBadge) {
-        if (!rawFirebaseConfig) {
-          statusBadge.textContent = 'Salvamento: Local';
-          statusBadge.className = 'px-3 py-1.5 rounded-xl bg-[#0f1726] text-slate-300 border border-cyan-400/20 text-xs font-semibold';
-        } else if (!isCloudReady || cloudSyncState === 'offline') {
-          statusBadge.textContent = 'Nuvem: Offline (Local)';
-          statusBadge.className = 'px-3 py-1.5 rounded-xl bg-amber-950/60 text-amber-200 border border-amber-400/35 text-xs font-semibold';
-        } else if (cloudSyncState === 'saving') {
-          statusBadge.textContent = 'Nuvem: Salvando...';
-          statusBadge.className = 'px-3 py-1.5 rounded-xl bg-cyan-950/70 text-cyan-200 border border-cyan-400/45 text-xs font-semibold animate-pulse';
-        } else {
-          statusBadge.textContent = 'Nuvem: Salvo ✓';
-          statusBadge.className = 'px-3 py-1.5 rounded-xl bg-emerald-950/60 text-emerald-200 border border-emerald-400/40 text-xs font-semibold';
-        }
-      }
-
-      if (btn) {
-        const statusText = isCloudReady ? 'Nuvem ativa' : 'Local';
-        btn.title = `Sincronização: ${statusText}`;
+      const badge = document.getElementById('cloudSyncStatusBadge');
+      if (!badge) return;
+      if (cloudSyncState === 'saving') {
+        badge.textContent = 'Nuvem: Salvando...';
+        badge.className = 'px-3 py-1.5 rounded-xl bg-amber-950/70 text-amber-200 border border-amber-400/40 text-xs font-semibold';
+      } else if (cloudSyncState === 'synced') {
+        badge.textContent = 'Nuvem: Salvo ✓';
+        badge.className = 'px-3 py-1.5 rounded-xl bg-emerald-950/70 text-emerald-200 border border-emerald-400/40 text-xs font-semibold';
+      } else if (cloudSyncState === 'offline') {
+        badge.textContent = 'Nuvem: Offline (Local)';
+        badge.className = 'px-3 py-1.5 rounded-xl bg-rose-950/60 text-rose-200 border border-rose-400/35 text-xs font-semibold';
+      } else {
+        badge.textContent = 'Salvamento: Local';
+        badge.className = 'px-3 py-1.5 rounded-xl bg-[#0f1726] text-slate-300 border border-cyan-400/20 text-xs font-semibold';
       }
     }
 
-    async function persistToCloudNow(snapshotState) {
-      if (!cloudUser || !cloudDb || isApplyingRemoteState) return;
-      const docRef = getCloudDocRef(cloudUser.uid);
-      if (!docRef) return;
-      setCloudSyncState('saving');
+    function getCloudDocRef(uid) {
+      return doc(cloudDb, 'artifacts', appId, 'users', uid, 'state', 'main');
+    }
+
+    async function persistToCloudNow(snapshot) {
+      if (!cloudDb || !cloudUser) {
+        setCloudSyncState('local');
+        return;
+      }
       try {
-        await setDoc(docRef, {
-          payloadJson: JSON.stringify(snapshotState),
+        await setDoc(getCloudDocRef(cloudUser.uid), {
+          stateJson: JSON.stringify(snapshot),
           updatedAt: Date.now()
-        }, { merge: true });
+        });
         setCloudSyncState('synced');
       } catch (err) {
         console.warn('Falha ao salvar na nuvem:', err);
@@ -820,68 +885,31 @@
       if (!cloudDb || !uid) return;
       if (typeof cloudUnsubscribe === 'function') {
         cloudUnsubscribe();
-        cloudUnsubscribe = null;
       }
-      const docRef = getCloudDocRef(uid);
-      if (!docRef) return;
-
-      getDoc(docRef)
-        .then((initialSnap) => {
-          if (initialSnap.exists() && initialSnap.data()?.payloadJson) {
-            try {
-              const sanitized = sanitizeState(JSON.parse(initialSnap.data().payloadJson));
-              const serialized = JSON.stringify(sanitized);
-              if (serialized !== JSON.stringify(state)) {
-                isApplyingRemoteState = true;
-                state = sanitized;
-                try {
-                  localStorage.setItem(STORAGE_KEY, serialized);
-                } catch (_) {}
-                render();
-                isApplyingRemoteState = false;
-              }
-              setCloudSyncState('synced');
-            } catch (_) {}
-          } else {
-            persistToCloudNow(state);
-          }
-        })
-        .catch(() => {
-          setCloudSyncState('offline');
-        });
-
-      cloudUnsubscribe = onSnapshot(
-        docRef,
-        (snap) => {
-          if (!snap.exists()) {
-            persistToCloudNow(state);
-            return;
-          }
-          const data = snap.data();
-          if (!data || !data.payloadJson) return;
-          try {
-            const parsed = JSON.parse(data.payloadJson);
-            const sanitized = sanitizeState(parsed);
-            const nextSerialized = JSON.stringify(sanitized);
-            if (nextSerialized !== JSON.stringify(state)) {
-              isApplyingRemoteState = true;
-              state = sanitized;
-              try {
-                localStorage.setItem(STORAGE_KEY, nextSerialized);
-              } catch (_) {}
-              render();
-              isApplyingRemoteState = false;
-            }
-            setCloudSyncState('synced');
-          } catch (err) {
-            console.warn('Erro ao processar dados da nuvem:', err);
-          }
-        },
-        (err) => {
-          console.warn('Erro na escuta da nuvem:', err);
-          setCloudSyncState('offline');
+      const ref = getCloudDocRef(uid);
+      cloudUnsubscribe = onSnapshot(ref, (snap) => {
+        if (!snap.exists()) {
+          persistToCloudNow(sanitizeState(JSON.parse(JSON.stringify(state))));
+          return;
         }
-      );
+        const data = snap.data();
+        if (!data || typeof data.stateJson !== 'string') return;
+        try {
+          const parsed = sanitizeState(JSON.parse(data.stateJson));
+          isApplyingRemoteState = true;
+          state = parsed;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          render();
+          setCloudSyncState('synced');
+        } catch (err) {
+          console.warn('Falha ao processar estado da nuvem:', err);
+        } finally {
+          isApplyingRemoteState = false;
+        }
+      }, (err) => {
+        console.warn('Erro de assinatura na nuvem:', err);
+        setCloudSyncState('offline');
+      });
     }
 
     async function initCloudSync() {
@@ -889,54 +917,50 @@
         setCloudSyncState('local');
         return;
       }
-      setCloudSyncState('saving');
       try {
-        const firebaseConfig = typeof rawFirebaseConfig === 'string' ? JSON.parse(rawFirebaseConfig) : rawFirebaseConfig;
-        const app = initializeApp(firebaseConfig);
+        const parsedConfig = typeof rawFirebaseConfig === 'string' ? JSON.parse(rawFirebaseConfig) : rawFirebaseConfig;
+        if (!parsedConfig || !parsedConfig.apiKey) {
+          setCloudSyncState('local');
+          return;
+        }
+        const app = initializeApp(parsedConfig);
         cloudAuth = getAuth(app);
         cloudDb = getFirestore(app);
+        setCloudSyncState('saving');
+
+        onAuthStateChanged(cloudAuth, async (user) => {
+          if (!user) {
+            cloudUser = null;
+            return;
+          }
+          cloudUser = user;
+          try {
+            const snap = await getDoc(getCloudDocRef(user.uid));
+            if (snap.exists() && snap.data() && typeof snap.data().stateJson === 'string') {
+              isApplyingRemoteState = true;
+              state = sanitizeState(JSON.parse(snap.data().stateJson));
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              render();
+              isApplyingRemoteState = false;
+            } else {
+              await persistToCloudNow(sanitizeState(JSON.parse(JSON.stringify(state))));
+            }
+          } catch (err) {
+            console.warn('Falha na leitura inicial da nuvem:', err);
+          }
+          subscribeToCloudState(user.uid);
+          setCloudSyncState('synced');
+        });
 
         if (initialAuthToken) {
           await signInWithCustomToken(cloudAuth, initialAuthToken);
         } else {
           await signInAnonymously(cloudAuth);
         }
-
-        cloudUser = cloudAuth.currentUser;
-        updateCloudBadge();
-
-        onAuthStateChanged(cloudAuth, (user) => {
-          cloudUser = user || null;
-          updateCloudBadge();
-          if (cloudUser) {
-            subscribeToCloudState(cloudUser.uid);
-          } else {
-            setCloudSyncState('offline');
-          }
-        });
-
-        if (cloudUser) {
-          subscribeToCloudState(cloudUser.uid);
-        }
       } catch (err) {
-        console.warn('Nuvem indisponível no momento; usando armazenamento local:', err);
+        console.warn('Nuvem indisponível, mantendo modo local:', err);
         setCloudSyncState('offline');
       }
-    }
-
-    function showToast(message, type = 'info') {
-      const box = document.getElementById('toastBox');
-      if (!box) return;
-      const el = document.createElement('div');
-      const toneClass = type === 'warn'
-        ? 'bg-amber-950/95 border-amber-400/50 text-amber-100'
-        : 'bg-[#0c1526]/95 border-cyan-400/45 text-cyan-100';
-      el.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md ${toneClass}`;
-      el.textContent = message;
-      box.appendChild(el);
-      setTimeout(() => {
-        el.remove();
-      }, 2800);
     }
 
     function getActiveStudent() {
@@ -953,14 +977,16 @@
 
     function computeAge(birthDateStr) {
       if (!birthDateStr) return null;
-      const parts = birthDateStr.split('-');
+      const parts = String(birthDateStr).split('-');
       if (parts.length !== 3) return null;
-      const birth = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      if (Number.isNaN(birth.getTime())) return null;
+      const year = Number(parts[0]);
+      const month = Number(parts[1]) - 1;
+      const day = Number(parts[2]);
+      if (!year || month < 0 || !day) return null;
       const today = new Date();
-      let age = today.getFullYear() - birth.getFullYear();
-      const m = today.getMonth() - birth.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+      let age = today.getFullYear() - year;
+      const m = today.getMonth() - month;
+      if (m < 0 || (m === 0 && today.getDate() < day)) {
         age--;
       }
       return age >= 0 ? age : null;
@@ -968,14 +994,14 @@
 
     function formatBirthDate(birthDateStr) {
       if (!birthDateStr) return '—';
-      const parts = birthDateStr.split('-');
+      const parts = String(birthDateStr).split('-');
       if (parts.length !== 3) return birthDateStr;
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
     function computeDaySRPE(day) {
-      const min = Number(day.minutes) || 0;
-      const rpe = Number(day.rpe) || 0;
+      const min = Math.max(0, Number(day.minutes) || 0);
+      const rpe = Math.max(0, Number(day.rpe) || 0);
       return Math.round(min * rpe);
     }
 
@@ -1000,29 +1026,145 @@
 
       DAY_DEFS.forEach(d => {
         const day = week.days[d.key];
-        if (!day) return;
-        const min = Number(day.minutes) || 0;
-        const sets = Number(day.sets) || 0;
-        const rpe = Number(day.rpe) || 0;
+        const min = Math.max(0, Number(day.minutes) || 0);
+        const sets = Math.max(0, Number(day.sets) || 0);
+        const rpe = Math.max(0, Number(day.rpe) || 0);
         const srpe = computeDaySRPE(day);
-        const jumps = computeDayJumpsTotal(day);
 
         totalMinutes += min;
         totalSets += sets;
         totalSRPE += srpe;
-        totalJumps += jumps;
 
-        if (min > 0 || sets > 0 || rpe > 0) {
+        if (min > 0 || sets > 0 || srpe > 0) {
           activeSessions++;
           rpeSum += rpe;
         }
-        if (day.jumps && day.jumps.cmj && day.jumps.cmj.performed) cmjCount += Number(day.jumps.cmj.contacts) || 0;
-        if (day.jumps && day.jumps.sj && day.jumps.sj.performed) sjCount += Number(day.jumps.sj.contacts) || 0;
-        if (day.jumps && day.jumps.dj && day.jumps.dj.performed) djCount += Number(day.jumps.dj.contacts) || 0;
+
+        const c = day.jumps.cmj && day.jumps.cmj.performed ? (Number(day.jumps.cmj.contacts) || 0) : 0;
+        const s = day.jumps.sj && day.jumps.sj.performed ? (Number(day.jumps.sj.contacts) || 0) : 0;
+        const dj = day.jumps.dj && day.jumps.dj.performed ? (Number(day.jumps.dj.contacts) || 0) : 0;
+        cmjCount += c;
+        sjCount += s;
+        djCount += dj;
+        totalJumps += c + s + dj;
       });
 
       const avgRpe = activeSessions > 0 ? (rpeSum / activeSessions).toFixed(1) : '0.0';
       return { totalMinutes, totalSets, totalSRPE, totalJumps, cmjCount, sjCount, djCount, avgRpe, activeSessions };
+    }
+
+    function computeFractionalSeriesByPattern(week) {
+      const totalsByPattern = {};
+      MOVEMENT_PATTERNS.forEach(p => {
+        totalsByPattern[p] = 0;
+      });
+      DAY_DEFS.forEach(d => {
+        const day = week.days[d.key];
+        if (!day || !Array.isArray(day.exercises)) return;
+        day.exercises.forEach(ex => {
+          const sets = Math.max(0, Number(ex.sets) || 0);
+          if (sets <= 0) return;
+          if (totalsByPattern[ex.primaryPattern] !== undefined) {
+            totalsByPattern[ex.primaryPattern] += sets;
+          }
+          if (ex.secondaryPattern && ex.secondaryPattern !== '—' && totalsByPattern[ex.secondaryPattern] !== undefined) {
+            totalsByPattern[ex.secondaryPattern] += sets * 0.5;
+          }
+        });
+      });
+      return totalsByPattern;
+    }
+
+    function computeWeekMeanAsymmetry(week) {
+      const vals = (week.kinologyTests || [])
+        .map(t => computeAsymmetryPct(t))
+        .filter(v => v !== null && !Number.isNaN(v));
+      if (vals.length === 0) return 0;
+      return Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1));
+    }
+
+    function computeOperationalAlerts(week) {
+      const alerts = [];
+      const activeDays = DAY_DEFS
+        .map(d => ({ key: d.key, label: d.label, srpe: computeDaySRPE(week.days[d.key]) }))
+        .filter(x => x.srpe > 0);
+
+      if (activeDays.length > 0) {
+        const avgLoad = activeDays.reduce((acc, item) => acc + item.srpe, 0) / activeDays.length;
+        activeDays.forEach(item => {
+          if (avgLoad > 0 && item.srpe > avgLoad * 1.35) {
+            alerts.push({
+              tone: 'amber',
+              text: `Pico de carga em ${item.label}: ${item.srpe} UA (média das sessões ativas: ${Math.round(avgLoad)} UA).`
+            });
+          }
+        });
+      }
+
+      (week.kinologyTests || []).forEach(t => {
+        const pct = computeAsymmetryPct(t);
+        if (pct !== null && pct > 20) {
+          alerts.push({
+            tone: 'rose',
+            text: `Assimetria elevada (>20%) em "${t.name}": ${pct}% (${t.region}).`
+          });
+        } else if (pct !== null && pct > 10) {
+          alerts.push({
+            tone: 'amber',
+            text: `Assimetria em faixa de atenção (10–20%) em "${t.name}": ${pct}% (${t.region}).`
+          });
+        }
+      });
+
+      return alerts;
+    }
+
+    function addSessionExercise(dayKey) {
+      if (!state.coachMode) return;
+      const week = getActiveWeek();
+      const day = week.days[dayKey];
+      if (!day) return;
+      if (!Array.isArray(day.exercises)) day.exercises = [];
+      const sample = EXERCISE_LIBRARY[day.exercises.length % EXERCISE_LIBRARY.length];
+      day.exercises.push({
+        id: 'ex-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        name: sample.name,
+        primaryPattern: sample.p1,
+        secondaryPattern: sample.p05,
+        sets: 3,
+        rir: '2',
+        vlPct: '15',
+        obs: ''
+      });
+      saveState();
+      render();
+    }
+
+    function updateSessionExercise(dayKey, exId, field, value) {
+      if (!state.coachMode) return;
+      const week = getActiveWeek();
+      const day = week.days[dayKey];
+      if (!day || !Array.isArray(day.exercises)) return;
+      const ex = day.exercises.find(item => item.id === exId);
+      if (!ex) return;
+
+      if (field === 'sets') {
+        ex.sets = Math.max(0.5, Number(value) || 0.5);
+      } else {
+        ex[field] = value;
+      }
+      saveState();
+      render();
+    }
+
+    function removeSessionExercise(dayKey, exId) {
+      if (!state.coachMode) return;
+      const week = getActiveWeek();
+      const day = week.days[dayKey];
+      if (!day || !Array.isArray(day.exercises)) return;
+      day.exercises = day.exercises.filter(item => item.id !== exId);
+      saveState();
+      render();
     }
 
     function computeAsymmetryPct(test) {
@@ -1323,6 +1465,7 @@
       const el = document.getElementById(modalId);
       if (el) el.classList.add('hidden');
     }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1497,6 +1640,21 @@
         </div>
       `;
 
+      const alerts = computeOperationalAlerts(week);
+      const alertsBox = document.getElementById('operationalAlertsBanner');
+      if (alertsBox) {
+        if (alerts.length === 0) {
+          alertsBox.innerHTML = '';
+        } else {
+          alertsBox.innerHTML = alerts.map(al => {
+            const cls = al.tone === 'rose'
+              ? 'bg-rose-950/65 border-rose-400/40 text-rose-200'
+              : 'bg-amber-950/60 border-amber-400/35 text-amber-200';
+            return `<div class="px-3.5 py-2.5 rounded-xl border text-xs font-semibold ${cls}">${al.text}</div>`;
+          }).join('');
+        }
+      }
+
       document.getElementById('dayCardsGrid').innerHTML = DAY_DEFS.map(d => {
         const day = week.days[d.key];
         const meta = getArchMeta(day.arch);
@@ -1584,8 +1742,24 @@
       const student = getActiveStudent();
       const week = getActiveWeek(student);
       const totals = computeWeekTotals(week);
+      const fractionalMap = computeFractionalSeriesByPattern(week);
 
       document.getElementById('microcycleStudentBanner').innerHTML = renderStudentBannerHTML(student, week);
+
+      document.getElementById('fractionalPatternsSummary').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="section-title text-xs uppercase tracking-wider">Séries Fracionadas na Semana (Primário 1,0 · Secundário 0,5)</span>
+          <span class="text-xs text-slate-400">Base metodológica Pelland et al.</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
+          ${MOVEMENT_PATTERNS.map(pat => `
+            <div class="p-2.5 rounded-xl bg-[#0b1220] border border-cyan-400/15">
+              <div class="text-[11px] text-slate-300 font-semibold truncate" title="${pat}">${pat}</div>
+              <div class="text-base font-extrabold text-cyan-300 mt-0.5">${Number(fractionalMap[pat] || 0).toFixed(1)} <span class="text-xs font-normal text-slate-400">séries</span></div>
+            </div>
+          `).join('')}
+        </div>
+      `;
 
       document.getElementById('microcycleTotalsBar').innerHTML = `
         <div class="sub-card p-3.5">
@@ -1728,6 +1902,125 @@
                 ` : `<p class="text-xs text-slate-500">Marque "Realizado" para lançar os números.</p>`}
               </div>
             </div>
+
+            <div class="p-3.5 rounded-xl bg-[#090f1b] border border-cyan-400/15 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="section-title text-xs uppercase tracking-wider">Exercícios Estruturados &amp; Séries Fracionadas (${(day.exercises || []).length})</span>
+                <button type="button" onclick="addSessionExercise('${d.key}')" class="coach-only px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 text-xs font-bold">+ Adicionar Exercício</button>
+              </div>
+              ${(day.exercises && day.exercises.length > 0) ? `
+                <div class="space-y-2">
+                  ${day.exercises.map(ex => `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-[#0d1627] border border-cyan-400/10 text-xs">
+                      <input type="text" value="${ex.name}" onchange="updateSessionExercise('${d.key}', '${ex.id}', 'name', this.value)" class="coach-editable field-input text-xs py-1.5 lg:col-span-3" placeholder="Exercício" />
+                      <select onchange="updateSessionExercise('${d.key}', '${ex.id}', 'primaryPattern', this.value)" class="coach-editable field-input text-xs py-1.5 lg:col-span-3">
+                        ${MOVEMENT_PATTERNS.map(p => `<option value="${p}" ${ex.primaryPattern === p ? 'selected' : ''}>1,0: ${p}</option>`).join('')}
+                      </select>
+                      <select onchange="updateSessionExercise('${d.key}', '${ex.id}', 'secondaryPattern', this.value)" class="coach-editable field-input text-xs py-1.5 lg:col-span-2">
+                        <option value="—" ${ex.secondaryPattern === '—' ? 'selected' : ''}>0,5: Nenhum</option>
+                        ${MOVEMENT_PATTERNS.map(p => `<option value="${p}" ${ex.secondaryPattern === p ? 'selected' : ''}>0,5: ${p}</option>`).join('')}
+                      </select>
+                      <input type="number" step="0.5" min="0.5" value="${ex.sets}" onchange="updateSessionExercise('${d.key}', '${ex.id}', 'sets', this.value)" class="coach-editable field-input text-xs py-1.5 lg:col-span-1" title="Séries" />
+                      <input type="text" value="${ex.rir}" onchange="updateSessionExercise('${d.key}', '${ex.id}', 'rir', this.value)" class="coach-editable field-input text-xs py-1.5 lg:col-span-1" placeholder="RIR" title="RIR" />
+                      <input type="text" value="${ex.vlPct}" onchange="updateSessionExercise('${d.key}', '${ex.id}', 'vlPct', this.value)" class="coach-editable field-input text-xs py-1.5 lg:col-span-1" placeholder="VL%" title="Perda de Velocidade %" />
+                      <button type="button" onclick="removeSessionExercise('${d.key}', '${ex.id}')" class="coach-only text-rose-300 hover:text-rose-200 font-bold text-center py-1 lg:col-span-1">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-xs text-slate-400">Nenhum exercício prescrito neste dia. Clique em "+ Adicionar Exercício" para contabilizar séries fracionadas.</p>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderKinologySection() {
+      const student = getActiveStudent();
+      const week = getActiveWeek(student);
+      const filterEl = document.getElementById('kinologyRegionFilter');
+      const regionFilter = filterEl ? filterEl.value : 'ALL';
+
+      const allTests = Array.isArray(week.kinologyTests) ? week.kinologyTests : [];
+      const visibleTests = regionFilter === 'ALL'
+        ? allTests
+        : allTests.filter(t => t.region === regionFilter);
+
+      const computedList = allTests.map(t => ({ test: t, pct: computeAsymmetryPct(t) }));
+      const validPcts = computedList.map(x => x.pct).filter(v => v !== null && !Number.isNaN(v));
+      const avgAsym = validPcts.length > 0
+        ? (validPcts.reduce((a, b) => a + b, 0) / validPcts.length).toFixed(1)
+        : '0.0';
+      const acceptableCount = validPcts.filter(v => v <= 10).length;
+      const attentionCount = validPcts.filter(v => v > 10 && v <= 20).length;
+      const interventionCount = validPcts.filter(v => v > 20).length;
+
+      document.getElementById('kinologySummaryStrip').innerHTML = `
+        <div class="sub-card p-3">
+          <div class="card-label-lg">Assimetria Média</div>
+          <div class="text-lg font-extrabold text-cyan-300 mt-0.5">${avgAsym}%</div>
+        </div>
+        <div class="sub-card p-3">
+          <div class="card-label-lg">Aceitável (≤ 10%)</div>
+          <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${acceptableCount}</div>
+        </div>
+        <div class="sub-card p-3">
+          <div class="card-label-lg">Atenção (10–20%)</div>
+          <div class="text-lg font-extrabold text-amber-300 mt-0.5">${attentionCount}</div>
+        </div>
+        <div class="sub-card p-3">
+          <div class="card-label-lg">Intervenção (&gt; 20%)</div>
+          <div class="text-lg font-extrabold text-rose-300 mt-0.5">${interventionCount}</div>
+        </div>
+      `;
+
+      const container = document.getElementById('kinologyTestsContainer');
+      if (!container) return;
+
+      if (visibleTests.length === 0) {
+        container.innerHTML = `<div class="sub-card p-4 text-xs text-slate-400 md:col-span-2">Nenhum teste encontrado para o filtro selecionado.</div>`;
+        return;
+      }
+
+      container.innerHTML = visibleTests.map(t => {
+        const pct = computeAsymmetryPct(t);
+        const badge = getAsymmetryBadge(pct);
+
+        return `
+          <div class="sub-card p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1 flex-1">
+                <input type="text" value="${t.name}" onchange="updateKinologyTest('${t.id}', 'name', this.value)" class="coach-editable field-input text-xs font-bold py-1.5" />
+                <div class="flex flex-wrap items-center gap-2">
+                  <select onchange="updateKinologyTest('${t.id}', 'region', this.value)" class="coach-editable field-input !w-auto text-[11px] py-1">
+                    <option value="MMII" ${t.region === 'MMII' ? 'selected' : ''}>MMII</option>
+                    <option value="MMSS" ${t.region === 'MMSS' ? 'selected' : ''}>MMSS</option>
+                  </select>
+                  <select onchange="updateKinologyTest('${t.id}', 'unit', this.value)" class="coach-editable field-input !w-auto text-[11px] py-1">
+                    <option value="kg" ${t.unit === 'kg' ? 'selected' : ''}>kg</option>
+                    <option value="N" ${t.unit === 'N' ? 'selected' : ''}>N</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="arch-badge ${badge.cls}">${badge.label}</span>
+                <button type="button" onclick="removeKinologyTestRow('${t.id}')" class="coach-only text-rose-300 hover:text-rose-200 text-xs font-bold px-1.5 py-1">✕</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-0.5">Esquerdo (${t.unit})</label>
+                <input type="number" step="0.1" min="0" value="${t.leftVal}" onchange="updateKinologyTest('${t.id}', 'leftVal', this.value)" class="coach-editable field-input text-xs py-1.5" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-0.5">Direito (${t.unit})</label>
+                <input type="number" step="0.1" min="0" value="${t.rightVal}" onchange="updateKinologyTest('${t.id}', 'rightVal', this.value)" class="coach-editable field-input text-xs py-1.5" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-0.5">Assimetria Direta (%)</label>
+                <input type="number" step="0.1" min="0" value="${t.manualPct}" onchange="updateKinologyTest('${t.id}', 'manualPct', this.value)" class="coach-editable field-input text-xs py-1.5" placeholder="${pct !== null ? pct : 'Auto'}" />
+              </div>
+            </div>
           </div>
         `;
       }).join('');
@@ -1740,68 +2033,93 @@
 
       document.getElementById('assessmentsStudentBanner').innerHTML = renderStudentBannerHTML(student, week);
 
+      const cmjHeights = [];
+      const sjHeights = [];
+      const djHeights = [];
+      DAY_DEFS.forEach(d => {
+        const j = week.days[d.key].jumps || {};
+        if (j.cmj && j.cmj.performed && j.cmj.heightCm !== '' && Number.isFinite(Number(j.cmj.heightCm))) {
+          cmjHeights.push(Number(j.cmj.heightCm));
+        }
+        if (j.sj && j.sj.performed && j.sj.heightCm !== '' && Number.isFinite(Number(j.sj.heightCm))) {
+          sjHeights.push(Number(j.sj.heightCm));
+        }
+        if (j.dj && j.dj.performed && j.dj.heightCm !== '' && Number.isFinite(Number(j.dj.heightCm))) {
+          djHeights.push(Number(j.dj.heightCm));
+        }
+      });
+
+      const avgCmj = cmjHeights.length > 0 ? (cmjHeights.reduce((a, b) => a + b, 0) / cmjHeights.length).toFixed(1) + ' cm' : '—';
+      const avgSj = sjHeights.length > 0 ? (sjHeights.reduce((a, b) => a + b, 0) / sjHeights.length).toFixed(1) + ' cm' : '—';
+      const avgDj = djHeights.length > 0 ? (djHeights.reduce((a, b) => a + b, 0) / djHeights.length).toFixed(1) + ' cm' : '—';
+
       document.getElementById('jumpsWeeklySummary').innerHTML = `
         <div class="sub-card p-3.5">
-          <div class="text-xs font-bold text-cyan-300">CMJ na Semana</div>
-          <div class="text-xl font-extrabold text-slate-100 mt-1">${totals.cmjCount} saltos</div>
+          <div class="card-label-lg">CMJ na Semana</div>
+          <div class="text-xl font-extrabold text-cyan-300 mt-1">${totals.cmjCount} saltos <span class="text-xs font-semibold text-slate-300">(Média: ${avgCmj})</span></div>
         </div>
         <div class="sub-card p-3.5">
-          <div class="text-xs font-bold text-emerald-300">Squat Jump (SJ) na Semana</div>
-          <div class="text-xl font-extrabold text-slate-100 mt-1">${totals.sjCount} saltos</div>
+          <div class="card-label-lg">Squat Jump (SJ) na Semana</div>
+          <div class="text-xl font-extrabold text-emerald-300 mt-1">${totals.sjCount} saltos <span class="text-xs font-semibold text-slate-300">(Média: ${avgSj})</span></div>
         </div>
         <div class="sub-card p-3.5">
-          <div class="text-xs font-bold text-amber-300">Drop Jump (DJ) na Semana</div>
-          <div class="text-xl font-extrabold text-slate-100 mt-1">${totals.djCount} saltos</div>
+          <div class="card-label-lg">Drop Jump (DJ) na Semana</div>
+          <div class="text-xl font-extrabold text-amber-300 mt-1">${totals.djCount} saltos <span class="text-xs font-semibold text-slate-300">(Média: ${avgDj})</span></div>
         </div>
       `;
 
       document.getElementById('jumpsDailyGrid').innerHTML = DAY_DEFS.map(d => {
         const day = week.days[d.key];
-        const j = day.jumps;
+        const j = day.jumps || {};
+        const cmj = j.cmj || { performed: false, heightCm: '', contacts: 0 };
+        const sj = j.sj || { performed: false, heightCm: '', contacts: 0 };
+        const dj = j.dj || { performed: false, heightCm: '', contactMs: '', contacts: 0 };
+        const dayTotal = computeDayJumpsTotal(day);
+
         return `
           <div class="sub-card p-4 space-y-3">
             <div class="flex items-center justify-between border-b border-cyan-400/15 pb-2">
-              <h4 class="section-title text-sm">${d.label}</h4>
-              <span class="text-xs font-bold text-cyan-300">${computeDayJumpsTotal(day)} saltos</span>
+              <span class="section-title text-sm">${d.label} (${d.short})</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-200 border border-cyan-400/30">${dayTotal} saltos</span>
             </div>
 
             <div class="space-y-2 text-xs">
               <div class="p-2.5 rounded-xl bg-[#0b1220] border border-cyan-400/10 space-y-1.5">
-                <label class="flex items-center justify-between font-semibold text-slate-200 cursor-pointer">
+                <label class="flex items-center justify-between font-semibold text-cyan-200 cursor-pointer">
                   <span>CMJ</span>
-                  <input type="checkbox" ${j.cmj.performed ? 'checked' : ''} onchange="updateJumpField('${d.key}', 'cmj', 'performed', this.checked)" class="coach-editable accent-cyan-400" />
+                  <input type="checkbox" ${cmj.performed ? 'checked' : ''} onchange="updateJumpField('${d.key}', 'cmj', 'performed', this.checked)" class="coach-editable accent-cyan-400" />
                 </label>
-                ${j.cmj.performed ? `
-                  <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.1" value="${j.cmj.heightCm}" onchange="updateJumpField('${d.key}', 'cmj', 'heightCm', this.value)" class="coach-editable field-input text-xs py-1 px-2" placeholder="Altura cm" />
-                    <input type="number" min="0" value="${j.cmj.contacts}" onchange="updateJumpField('${d.key}', 'cmj', 'contacts', this.value)" class="coach-editable field-input text-xs py-1 px-2" placeholder="Saltos" />
+                ${cmj.performed ? `
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" step="0.1" value="${cmj.heightCm}" onchange="updateJumpField('${d.key}', 'cmj', 'heightCm', this.value)" class="coach-editable field-input text-xs py-1 px-2" placeholder="Alt. cm" />
+                    <input type="number" min="0" value="${cmj.contacts}" onchange="updateJumpField('${d.key}', 'cmj', 'contacts', this.value)" class="coach-editable field-input text-xs py-1 px-2" placeholder="Saltos" />
                   </div>
                 ` : `<div class="text-[11px] text-slate-500">Não realizado</div>`}
               </div>
 
               <div class="p-2.5 rounded-xl bg-[#0b1220] border border-cyan-400/10 space-y-1.5">
-                <label class="flex items-center justify-between font-semibold text-slate-200 cursor-pointer">
-                  <span>Squat Jump</span>
-                  <input type="checkbox" ${j.sj.performed ? 'checked' : ''} onchange="updateJumpField('${d.key}', 'sj', 'performed', this.checked)" class="coach-editable accent-cyan-400" />
+                <label class="flex items-center justify-between font-semibold text-emerald-200 cursor-pointer">
+                  <span>Squat Jump (SJ)</span>
+                  <input type="checkbox" ${sj.performed ? 'checked' : ''} onchange="updateJumpField('${d.key}', 'sj', 'performed', this.checked)" class="coach-editable accent-emerald-400" />
                 </label>
-                ${j.sj.performed ? `
-                  <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.1" value="${j.sj.heightCm}" onchange="updateJumpField('${d.key}', 'sj', 'heightCm', this.value)" class="coach-editable field-input text-xs py-1 px-2" placeholder="Altura cm" />
-                    <input type="number" min="0" value="${j.sj.contacts}" onchange="updateJumpField('${d.key}', 'sj', 'contacts', this.value)" class="coach-editable field-input text-xs py-1 px-2" placeholder="Saltos" />
+                ${sj.performed ? `
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" step="0.1" value="${sj.heightCm}" onchange="updateJumpField('${d.key}', 'sj', 'heightCm', this.value)" class="coach-editable field-input text-xs py-1 px-2" placeholder="Alt. cm" />
+                    <input type="number" min="0" value="${sj.contacts}" onchange="updateJumpField('${d.key}', 'sj', 'contacts', this.value)" class="coach-editable field-input text-xs py-1 px-2" placeholder="Saltos" />
                   </div>
                 ` : `<div class="text-[11px] text-slate-500">Não realizado</div>`}
               </div>
 
               <div class="p-2.5 rounded-xl bg-[#0b1220] border border-cyan-400/10 space-y-1.5">
-                <label class="flex items-center justify-between font-semibold text-slate-200 cursor-pointer">
-                  <span>Drop Jump</span>
-                  <input type="checkbox" ${j.dj.performed ? 'checked' : ''} onchange="updateJumpField('${d.key}', 'dj', 'performed', this.checked)" class="coach-editable accent-cyan-400" />
+                <label class="flex items-center justify-between font-semibold text-amber-200 cursor-pointer">
+                  <span>Drop Jump (DJ)</span>
+                  <input type="checkbox" ${dj.performed ? 'checked' : ''} onchange="updateJumpField('${d.key}', 'dj', 'performed', this.checked)" class="coach-editable accent-amber-400" />
                 </label>
-                ${j.dj.performed ? `
-                  <div class="grid grid-cols-3 gap-1.5">
-                    <input type="number" step="0.1" value="${j.dj.heightCm}" onchange="updateJumpField('${d.key}', 'dj', 'heightCm', this.value)" class="coach-editable field-input text-xs py-1 px-1.5" placeholder="cm" />
-                    <input type="number" min="0" value="${j.dj.contactMs}" onchange="updateJumpField('${d.key}', 'dj', 'contactMs', this.value)" class="coach-editable field-input text-xs py-1 px-1.5" placeholder="ms" />
-                    <input type="number" min="0" value="${j.dj.contacts}" onchange="updateJumpField('${d.key}', 'dj', 'contacts', this.value)" class="coach-editable field-input text-xs py-1 px-1.5" placeholder="Saltos" />
+                ${dj.performed ? `
+                  <div class="grid grid-cols-3 gap-1">
+                    <input type="number" step="0.1" value="${dj.heightCm}" onchange="updateJumpField('${d.key}', 'dj', 'heightCm', this.value)" class="coach-editable field-input text-xs py-1 px-1.5" placeholder="cm" />
+                    <input type="number" min="0" value="${dj.contactMs}" onchange="updateJumpField('${d.key}', 'dj', 'contactMs', this.value)" class="coach-editable field-input text-xs py-1 px-1.5" placeholder="ms" />
+                    <input type="number" min="0" value="${dj.contacts}" onchange="updateJumpField('${d.key}', 'dj', 'contacts', this.value)" class="coach-editable field-input text-xs py-1 px-1.5" placeholder="Qtd" />
                   </div>
                 ` : `<div class="text-[11px] text-slate-500">Não realizado</div>`}
               </div>
@@ -1811,93 +2129,6 @@
       }).join('');
 
       renderKinologySection();
-    }
-
-    function renderKinologySection() {
-      const week = getActiveWeek();
-      const filterEl = document.getElementById('kinologyRegionFilter');
-      const regionFilter = filterEl ? filterEl.value : 'ALL';
-      const list = (week.kinologyTests || []).filter(t => regionFilter === 'ALL' || t.region === regionFilter);
-
-      let okCount = 0;
-      let warnCount = 0;
-      let alertCount = 0;
-      const validPcts = [];
-
-      list.forEach(t => {
-        const pct = computeAsymmetryPct(t);
-        if (pct !== null) {
-          validPcts.push(pct);
-          if (pct <= 10) okCount++;
-          else if (pct <= 20) warnCount++;
-          else alertCount++;
-        }
-      });
-
-      const meanPct = validPcts.length > 0
-        ? (validPcts.reduce((a, b) => a + b, 0) / validPcts.length).toFixed(1) + '%'
-        : '—';
-
-      document.getElementById('kinologySummaryStrip').innerHTML = `
-        <div class="sub-card p-3">
-          <div class="text-[11px] text-slate-400">Assimetria Média (Filtrada)</div>
-          <div class="text-lg font-extrabold text-cyan-300 mt-0.5">${meanPct}</div>
-        </div>
-        <div class="sub-card p-3">
-          <div class="text-[11px] text-emerald-300">≤ 10% (Aceitável)</div>
-          <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${okCount}</div>
-        </div>
-        <div class="sub-card p-3">
-          <div class="text-[11px] text-amber-300">10% – 20% (Atenção)</div>
-          <div class="text-lg font-extrabold text-amber-300 mt-0.5">${warnCount}</div>
-        </div>
-        <div class="sub-card p-3">
-          <div class="text-[11px] text-rose-300">&gt; 20% (Intervenção)</div>
-          <div class="text-lg font-extrabold text-rose-300 mt-0.5">${alertCount}</div>
-        </div>
-      `;
-
-      document.getElementById('kinologyTestsContainer').innerHTML = list.map(t => {
-        const pct = computeAsymmetryPct(t);
-        const badge = getAsymmetryBadge(pct);
-
-        return `
-          <div class="sub-card p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="space-y-1 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#132036] text-cyan-200 border border-cyan-400/25">${t.region}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badge.cls}">${badge.label}</span>
-                </div>
-                <input type="text" value="${t.name}" onchange="updateKinologyTest('${t.id}', 'name', this.value)" class="coach-editable field-input text-xs font-bold mt-1" />
-              </div>
-              <button type="button" onclick="removeKinologyTestRow('${t.id}')" class="coach-only text-xs text-rose-300 hover:text-rose-200 px-2 py-1 rounded-lg bg-rose-950/40 border border-rose-500/25">✕</button>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Esquerdo (${t.unit || 'kg'})</label>
-                <input type="number" step="0.1" min="0" value="${t.leftVal}" onchange="updateKinologyTest('${t.id}', 'leftVal', this.value)" class="coach-editable field-input text-xs py-1.5" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Direito (${t.unit || 'kg'})</label>
-                <input type="number" step="0.1" min="0" value="${t.rightVal}" onchange="updateKinologyTest('${t.id}', 'rightVal', this.value)" class="coach-editable field-input text-xs py-1.5" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Assimetria % (Direta)</label>
-                <input type="number" step="0.1" min="0" value="${t.manualPct}" onchange="updateKinologyTest('${t.id}', 'manualPct', this.value)" placeholder="${pct !== null ? pct : 'Auto'}" class="coach-editable field-input text-xs py-1.5" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Unidade</label>
-                <select onchange="updateKinologyTest('${t.id}', 'unit', this.value)" class="coach-editable field-input text-xs py-1.5">
-                  <option value="kg" ${t.unit === 'kg' ? 'selected' : ''}>kg</option>
-                  <option value="N" ${t.unit === 'N' ? 'selected' : ''}>N</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     function renderStudentsTab() {
@@ -2013,9 +2244,43 @@
           chartPseLoadInstance.destroy();
           chartPseLoadInstance = null;
         }
+        if (chartLongitudinalInstance) {
+          chartLongitudinalInstance.destroy();
+          chartLongitudinalInstance = null;
+        }
 
+        const ctxLong = document.getElementById('chartLongitudinalWeeks');
         const ctx1 = document.getElementById('chartMinutesSets');
         const ctx2 = document.getElementById('chartPseLoad');
+
+        if (ctxLong) {
+          const wkLabels = student.weeks.map(w => w.label);
+          const wkSrpeSeries = student.weeks.map(w => computeWeekTotals(w).totalSRPE);
+          const wkJumpsSeries = student.weeks.map(w => computeWeekTotals(w).totalJumps);
+          const wkAsymSeries = student.weeks.map(w => computeWeekMeanAsymmetry(w));
+
+          chartLongitudinalInstance = new Chart(ctxLong, {
+            type: 'line',
+            data: {
+              labels: wkLabels,
+              datasets: [
+                { label: 'Carga Semanal sRPE (UA)', data: wkSrpeSeries, borderColor: '#22d3ee', backgroundColor: 'rgba(34, 211, 238, 0.14)', tension: 0.3, yAxisID: 'y' },
+                { label: 'Saltos na Semana', data: wkJumpsSeries, borderColor: '#34d399', backgroundColor: '#34d399', tension: 0.3, yAxisID: 'y' },
+                { label: 'Assimetria Média (%)', data: wkAsymSeries, borderColor: '#fbbf24', backgroundColor: '#fbbf24', tension: 0.3, yAxisID: 'y1' }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: '#cbd5e1' } } },
+              scales: {
+                x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(34, 211, 238, 0.08)' } },
+                y: { position: 'left', ticks: { color: '#94a3b8' }, grid: { color: 'rgba(34, 211, 238, 0.08)' } },
+                y1: { position: 'right', min: 0, ticks: { color: '#fcd34d' }, grid: { drawOnChartArea: false } }
+              }
+            }
+          });
+        }
 
         if (ctx1) {
           chartMinutesSetsInstance = new Chart(ctx1, {
@@ -2096,6 +2361,9 @@
       window.updateKinologyTest = updateKinologyTest;
       window.addKinologyTestRow = addKinologyTestRow;
       window.removeKinologyTestRow = removeKinologyTestRow;
+      window.addSessionExercise = addSessionExercise;
+      window.updateSessionExercise = updateSessionExercise;
+      window.removeSessionExercise = removeSessionExercise;
       window.openStudentModal = openStudentModal;
       window.saveStudentFromModal = saveStudentFromModal;
       window.deleteStudent = deleteStudent;
