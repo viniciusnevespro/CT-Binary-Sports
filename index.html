@@ -55,6 +55,13 @@
       -webkit-text-fill-color: transparent;
     }
 
+    .brand-banner-backdrop {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.14), rgba(16, 185, 129, 0.08) 48%, rgba(11, 20, 36, 0.72) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 10px 30px -12px rgba(2, 6, 23, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
     .font-mono-tabular {
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
@@ -220,18 +227,34 @@
   <!-- CABEÇALHO EM DUAS LINHAS: TÍTULO EXCLUSIVO COM DESTAQUE TIPOGRÁFICO + LINHA DE ALUNO E CONTROLES ABAIXO -->
   <header class="sticky top-0 z-40 bg-[#070c16]/95 backdrop-blur-md border-b border-slate-800/80">
     <div class="max-w-[1560px] mx-auto px-4 sm:px-6 pt-4 pb-3 space-y-4">
-      <!-- LINHA 1: BLOCO EXCLUSIVO DA MARCA COM QUEBRA DE LINHA E ESPAÇAMENTO EXTRA -->
-      <div class="flex items-start sm:items-center gap-3.5 pb-4 mb-1 border-b border-slate-800/80">
-        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-emerald-500/25 to-sky-500/25 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-mono-tabular font-bold text-sm tracking-wider shrink-0 shadow-[0_0_24px_rgba(16,185,129,0.14)]">
-          VSL
-        </div>
-        <div class="min-w-0">
-          <h1 class="brand-display-title">
-            Vinícius Sports Lab
-          </h1>
-          <p class="text-xs sm:text-sm font-semibold tracking-wide text-sky-300/90 mt-1">
-            Gestão de carga e ciência do esporte
-          </p>
+      <!-- LINHA 1: BLOCO CENTRALIZADO DA MARCA COM FUNDO SUTIL E LOGO SVG DE CIÊNCIA DO ESPORTE & TECNOLOGIA -->
+      <div class="pb-4 mb-1 border-b border-slate-800/80 flex justify-center">
+        <div class="brand-banner-backdrop rounded-2xl px-5 sm:px-8 py-3.5 sm:py-4 inline-flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 text-center sm:text-left">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-950/85 border border-sky-400/35 flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(56,189,248,0.18)]" aria-hidden="true">
+            <svg viewBox="0 0 64 64" class="w-9 h-9 sm:w-10 sm:h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="vslLogoGrad" x1="8" y1="54" x2="56" y2="10" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#10b981" />
+                  <stop offset="55%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#e0f2fe" />
+                </linearGradient>
+              </defs>
+              <circle cx="32" cy="32" r="24" stroke="url(#vslLogoGrad)" stroke-width="2" stroke-dasharray="5 4" opacity="0.75" />
+              <!-- Subida progressiva constante com "V" integrado na base/inflexão -->
+              <path d="M12 43H18L22.5 34L27 42L31.5 33L41 25L51 17" stroke="url(#vslLogoGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M44.5 17H51V23.5" stroke="#6ee7b7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="27" cy="42" r="2.5" fill="#6ee7b7" />
+              <path d="M18 51H46" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="brand-display-title">
+              Vinícius Sports Lab
+            </h1>
+            <p class="text-xs sm:text-sm font-semibold tracking-wide text-sky-300/90 mt-1">
+              Gestão de carga e ciência do esporte
+            </p>
+          </div>
         </div>
       </div>
 
