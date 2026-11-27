@@ -508,204 +508,224 @@
 
   <div id="toastBox"></div>
 
-  <script>
-    const STORAGE_KEY = 'vsl_binary_ct_telemetry_v1';
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const ARCHITECTURES = [
-      { name: 'Recuperação', bg: 'rgba(56, 189, 248, 0.14)', border: 'rgba(56, 189, 248, 0.35)', text: '#7dd3fc' },
-      { name: 'Hipertrofia', bg: 'rgba(16, 185, 129, 0.14)', border: 'rgba(16, 185, 129, 0.35)', text: '#6ee7b7' },
-      { name: 'Força', bg: 'rgba(245, 158, 11, 0.14)', border: 'rgba(245, 158, 11, 0.35)', text: '#fcd34d' },
-      { name: 'Potência', bg: 'rgba(34, 211, 238, 0.16)', border: 'rgba(34, 211, 238, 0.42)', text: '#67e8f9' },
-      { name: 'Manutenção', bg: 'rgba(168, 85, 247, 0.14)', border: 'rgba(168, 85, 247, 0.35)', text: '#d8b4fe' },
-      { name: 'Folga', bg: 'rgba(148, 163, 184, 0.12)', border: 'rgba(148, 163, 184, 0.28)', text: '#cbd5e1' }
-    ];
+    const STORAGE_KEY = 'vsl_binary_ct_telemetry_v1';
+    const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'vinicius-sports-lab';
+    const rawFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config ? __firebase_config : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' && __initial_auth_token ? __initial_auth_token : null;
+
+    let cloudDb = null;
+    let cloudAuth = null;
+    let cloudUser = null;
+    let cloudUnsubscribe = null;
+    let isApplyingRemoteState = false;
+    let cloudSaveTimer = null;
+    let chartMinutesSetsInstance = null;
+    let chartPseLoadInstance = null;
 
     const DAY_DEFS = [
-      { key: 'seg', label: 'Segunda-feira', short: 'SEG' },
-      { key: 'ter', label: 'Terça-feira', short: 'TER' },
-      { key: 'qua', label: 'Quarta-feira', short: 'QUA' },
-      { key: 'qui', label: 'Quinta-feira', short: 'QUI' },
-      { key: 'sex', label: 'Sexta-feira', short: 'SEX' },
-      { key: 'sab', label: 'Sábado', short: 'SÁB' },
-      { key: 'dom', label: 'Domingo', short: 'DOM' }
+      { key: 'seg', short: 'SEG', label: 'Segunda-feira' },
+      { key: 'ter', short: 'TER', label: 'Terça-feira' },
+      { key: 'qua', short: 'QUA', label: 'Quarta-feira' },
+      { key: 'qui', short: 'QUI', label: 'Quinta-feira' },
+      { key: 'sex', short: 'SEX', label: 'Sexta-feira' },
+      { key: 'sab', short: 'SÁB', label: 'Sábado' },
+      { key: 'dom', short: 'DOM', label: 'Domingo' }
     ];
 
-    const KINOLOGY_PROTOCOL_TEMPLATES = [
-      { id: 'kin-quad-ext', region: 'MMII', name: 'Extensão de Joelho (Quadríceps)', unit: 'kg', leftVal: 48.0, rightVal: 45.5, manualPct: '' },
-      { id: 'kin-ham-flex', region: 'MMII', name: 'Flexão de Joelho (Posterior de Coxa)', unit: 'kg', leftVal: 36.0, rightVal: 33.0, manualPct: '' },
-      { id: 'kin-glut-ext', region: 'MMII', name: 'Extensão de Quadril (Glúteos)', unit: 'kg', leftVal: 52.0, rightVal: 50.0, manualPct: '' },
-      { id: 'kin-add-hip', region: 'MMII', name: 'Adução de Quadril (Adutores)', unit: 'kg', leftVal: 34.0, rightVal: 31.0, manualPct: '' },
-      { id: 'kin-abd-hip', region: 'MMII', name: 'Abdução de Quadril (Abdutores / Glúteo Médio)', unit: 'kg', leftVal: 33.0, rightVal: 32.0, manualPct: '' },
-      { id: 'kin-calf-pf', region: 'MMII', name: 'Flexão Plantar / Tornozelo (Panturrilha)', unit: 'kg', leftVal: 61.0, rightVal: 58.0, manualPct: '' },
-      { id: 'kin-sh-abd', region: 'MMSS', name: 'Abdução de Ombro (Deltóide / Supraespinal)', unit: 'kg', leftVal: 18.5, rightVal: 17.8, manualPct: '' },
-      { id: 'kin-sh-er', region: 'MMSS', name: 'Rotação Externa de Ombro', unit: 'kg', leftVal: 14.0, rightVal: 13.5, manualPct: '' },
-      { id: 'kin-sh-ir', region: 'MMSS', name: 'Rotação Interna de Ombro', unit: 'kg', leftVal: 17.0, rightVal: 16.5, manualPct: '' },
-      { id: 'kin-el-flex', region: 'MMSS', name: 'Flexão de Cotovelo (Bíceps / Braços)', unit: 'kg', leftVal: 26.0, rightVal: 25.0, manualPct: '' },
-      { id: 'kin-el-ext', region: 'MMSS', name: 'Extensão de Cotovelo (Tríceps / Braços)', unit: 'kg', leftVal: 22.0, rightVal: 21.5, manualPct: '' }
+    const ARCHITECTURES = [
+      { name: '1. Recuperação (Regenerativo Ativo)', bg: 'rgba(14, 165, 233, 0.14)', border: 'rgba(56, 189, 248, 0.45)', text: '#7dd3fc' },
+      { name: '1B. Bloco Estrutural / Hipertrofia', bg: 'rgba(16, 185, 129, 0.14)', border: 'rgba(52, 211, 153, 0.45)', text: '#6ee7b7' },
+      { name: '2. Aquisição de Força (Máx / Estrutural)', bg: 'rgba(34, 211, 238, 0.15)', border: 'rgba(34, 211, 238, 0.48)', text: '#67e8f9' },
+      { name: '3. Aquisição de Potência (RFD / VBT)', bg: 'rgba(245, 158, 11, 0.15)', border: 'rgba(251, 191, 36, 0.45)', text: '#fcd34d' },
+      { name: '4. Manutenção / Microdose / Priming', bg: 'rgba(168, 85, 247, 0.15)', border: 'rgba(192, 132, 252, 0.45)', text: '#d8b4fe' }
     ];
+
+    function buildDefaultKinologyTests() {
+      return [
+        { id: 'kin-quad', region: 'MMII', name: 'Extensão de Joelho (Quadríceps · Isométrico)', unit: 'kg', leftVal: 42, rightVal: 44, manualPct: '' },
+        { id: 'kin-ham', region: 'MMII', name: 'Flexão de Joelho (Isquiotibiais / Posterior)', unit: 'kg', leftVal: 31, rightVal: 35, manualPct: '' },
+        { id: 'kin-glut', region: 'MMII', name: 'Extensão de Quadril (Glúteo Máximo)', unit: 'kg', leftVal: 38, rightVal: 40, manualPct: '' },
+        { id: 'kin-add', region: 'MMII', name: 'Adução de Quadril (Adutores · Squeeze)', unit: 'kg', leftVal: 29, rightVal: 30, manualPct: '' },
+        { id: 'kin-abd', region: 'MMII', name: 'Abdução de Quadril (Glúteo Médio / Abdutores)', unit: 'kg', leftVal: 27, rightVal: 28, manualPct: '' },
+        { id: 'kin-calf', region: 'MMII', name: 'Flexão Plantar (Panturrilha / Tríceps Sural)', unit: 'kg', leftVal: 68, rightVal: 72, manualPct: '' },
+        { id: 'kin-sh-er', region: 'MMSS', name: 'Rotação Externa de Ombro', unit: 'kg', leftVal: 14, rightVal: 15, manualPct: '' },
+        { id: 'kin-elbow', region: 'MMSS', name: 'Flexão/Extensão de Cotovelo (Braços)', unit: 'kg', leftVal: 22, rightVal: 23, manualPct: '' }
+      ];
+    }
 
     function buildDefaultDays() {
-      const defaults = {
-        seg: { arch: 'Força', objective: 'Força máxima MMII + estabilidade de tronco', minutes: 75, sets: 16, rpe: 7.5, notes: 'Trap bar + búlgaro + core' },
-        ter: { arch: 'Potência', objective: 'Potência de salto + aceleração e pliometria', minutes: 80, sets: 14, rpe: 8.0, notes: 'CMJ, Squat Jump e deslocamentos' },
-        qua: { arch: 'Recuperação', objective: 'Mobilidade articular, soltura e ativação leve', minutes: 40, sets: 6, rpe: 3.5, notes: 'Foco em recuperação ativa' },
-        qui: { arch: 'Hipertrofia', objective: 'Volume estrutural posterior de coxa, glúteos e MMSS', minutes: 70, sets: 18, rpe: 7.5, notes: 'RDL, hip thrust, puxada e supino' },
-        sex: { arch: 'Potência', objective: 'Reatividade, drop jump e coordenação', minutes: 60, sets: 12, rpe: 7.0, notes: 'Controle de tempo de contato' },
-        sab: { arch: 'Manutenção', objective: 'Sessão técnico-física e microdose neuromuscular', minutes: 50, sets: 8, rpe: 6.0, notes: 'Manter velocidade de execução' },
-        dom: { arch: 'Folga', objective: 'Descanso completo e recuperação biológica', minutes: 0, sets: 0, rpe: 0, notes: 'Dia off' }
+      const preset = {
+        seg: { arch: '2. Aquisição de Força (Máx / Estrutural)', minutes: 75, sets: 18, rpe: 7.5, objective: 'Força máxima MMII + estabilidade de tronco', notes: 'Foco em intenção concêntrica.', cmj: { performed: true, heightCm: 38.4, contacts: 12 }, sj: { performed: false, heightCm: '', contacts: 0 }, dj: { performed: false, heightCm: '', contactMs: '', contacts: 0 } },
+        ter: { arch: '3. Aquisição de Potência (RFD / VBT)', minutes: 65, sets: 15, rpe: 7.0, objective: 'Potência de salto e aceleração linear (VL ≤ 10%)', notes: 'Corte imediato por perda de velocidade.', cmj: { performed: true, heightCm: 39.1, contacts: 18 }, sj: { performed: true, heightCm: 34.8, contacts: 12 }, dj: { performed: true, heightCm: 36.2, contactMs: 215, contacts: 10 } },
+        qua: { arch: '1. Recuperação (Regenerativo Ativo)', minutes: 45, sets: 8, rpe: 3.5, objective: 'Mobilidade articular, isometrias e recuperação ativa', notes: 'Sem falha ou fadiga residual.', cmj: { performed: false, heightCm: '', contacts: 0 }, sj: { performed: false, heightCm: '', contacts: 0 }, dj: { performed: false, heightCm: '', contactMs: '', contacts: 0 } },
+        qui: { arch: '1B. Bloco Estrutural / Hipertrofia', minutes: 80, sets: 20, rpe: 8.0, objective: 'Volume estrutural e equilíbrio escapular/MMII', notes: 'Controle de RIR 1–2.', cmj: { performed: true, heightCm: 37.9, contacts: 10 }, sj: { performed: false, heightCm: '', contacts: 0 }, dj: { performed: false, heightCm: '', contactMs: '', contacts: 0 } },
+        sex: { arch: '3. Aquisição de Potência (RFD / VBT)', minutes: 60, sets: 14, rpe: 6.5, objective: 'Contraste neuromuscular e reatividade pliométrica', notes: 'Intervalos completos entre séries.', cmj: { performed: true, heightCm: 39.5, contacts: 15 }, sj: { performed: true, heightCm: 35.2, contacts: 10 }, dj: { performed: true, heightCm: 37.0, contactMs: 208, contacts: 12 } },
+        sab: { arch: '4. Manutenção / Microdose / Priming', minutes: 40, sets: 9, rpe: 5.0, objective: 'Priming neuromuscular e ajustes técnicos', notes: 'Baixo volume, alta qualidade.', cmj: { performed: true, heightCm: 38.8, contacts: 8 }, sj: { performed: false, heightCm: '', contacts: 0 }, dj: { performed: false, heightCm: '', contactMs: '', contacts: 0 } },
+        dom: { arch: '1. Recuperação (Regenerativo Ativo)', minutes: 0, sets: 0, rpe: 0, objective: 'Descanso completo / recuperação', notes: 'Monitorar sono e prontidão.', cmj: { performed: false, heightCm: '', contacts: 0 }, sj: { performed: false, heightCm: '', contacts: 0 }, dj: { performed: false, heightCm: '', contactMs: '', contacts: 0 } }
       };
 
-      const obj = {};
-      DAY_DEFS.forEach((d, idx) => {
-        const base = defaults[d.key] || { arch: 'Força', objective: '', minutes: 60, sets: 12, rpe: 7, notes: '' };
-        obj[d.key] = {
-          ...base,
+      const days = {};
+      DAY_DEFS.forEach(d => {
+        const p = preset[d.key];
+        days[d.key] = {
+          arch: p.arch,
+          minutes: p.minutes,
+          sets: p.sets,
+          rpe: p.rpe,
+          objective: p.objective,
+          notes: p.notes,
           jumps: {
-            cmj: { performed: idx === 1 || idx === 4, heightCm: idx === 1 ? 39.4 : (idx === 4 ? 40.1 : ''), contacts: idx === 1 ? 9 : (idx === 4 ? 6 : 0) },
-            sj: { performed: idx === 1, heightCm: idx === 1 ? 35.8 : '', contacts: idx === 1 ? 6 : 0 },
-            dj: { performed: idx === 4, heightCm: idx === 4 ? 37.2 : '', contactMs: idx === 4 ? 215 : '', contacts: idx === 4 ? 8 : 0 }
+            cmj: { ...p.cmj },
+            sj: { ...p.sj },
+            dj: { ...p.dj }
           }
         };
       });
-      return obj;
+      return days;
     }
 
     function buildDefaultWeek(label = 'Semana 01 · Base & Potência') {
       return {
         id: 'wk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         label,
-        objective: 'Desenvolver potência de salto, força assimétrica controlada e carga interna progressiva',
-        directive: 'Monitorar assimetrias <= 10% no dinamômetro Kinology e registrar saltos quando realizados.',
+        objective: 'Desenvolver força aplicada, potência de salto e controle de carga sRPE',
+        directive: 'Monitorar PSE pós-sessão, contatos pliométricos e assimetrias na Kinology',
         days: buildDefaultDays(),
-        kinologyTests: JSON.parse(JSON.stringify(KINOLOGY_PROTOCOL_TEMPLATES))
+        kinologyTests: buildDefaultKinologyTests()
       };
     }
 
     function buildDefaultState() {
-      const week1 = buildDefaultWeek('Semana 01 · Base & Potência');
-      const week2 = buildDefaultWeek('Semana 02 · Intensificação');
-      const student1 = {
-        id: 'st-rhania',
-        name: 'Rhânia Camile de Sousa Silva',
-        sex: 'Feminino',
-        birthDate: '1998-04-18',
-        category: 'Adulto',
-        sport: 'Voleibol · Ponteira',
-        phone: '(11) 98888-1234',
-        weight: 73,
-        height: 178,
-        goal: 'Força aplicada, potência de salto e controle de sRPE',
-        notes: 'Acompanhamento de saltos verticais e equilíbrio bilateral MMII/MMSS.',
-        activeWeekId: week1.id,
-        selectedDayKey: 'ter',
-        weeks: [week1, week2]
-      };
-
-      const wkLucas = buildDefaultWeek('Semana 01 · Pré-Temporada');
-      const student2 = {
-        id: 'st-lucas',
-        name: 'Lucas Henrique Mendes',
-        sex: 'Masculino',
-        birthDate: '2003-09-12',
-        category: 'Sub-23',
-        sport: 'Futebol · Meio-campo',
-        phone: '(21) 97777-4321',
-        weight: 75.5,
-        height: 179,
-        goal: 'Resistência intermitente, potência e prevenção de lesões',
-        notes: 'Foco em adutores, isquiotibiais e repetição de sprints.',
-        activeWeekId: wkLucas.id,
-        selectedDayKey: 'seg',
-        weeks: [wkLucas]
-      };
-
+      const w1 = buildDefaultWeek('Semana 01 · Base & Potência');
+      const w2 = buildDefaultWeek('Semana 01 · Controle de Carga');
       return {
-        coachMode: true,
         activeView: 'quadro',
-        activeStudentId: student1.id,
-        students: [student1, student2]
+        coachMode: true,
+        activeStudentId: 'st-rhania',
+        students: [
+          {
+            id: 'st-rhania',
+            name: 'Rhânia Camile de Sousa Silva',
+            sex: 'Feminino',
+            birthDate: '1998-04-18',
+            category: 'Adulto',
+            sport: 'Voleibol · Ponteira',
+            phone: '(11) 98888-1234',
+            weight: 73.0,
+            height: 178,
+            goal: 'Força aplicada, potência de salto e controle de sRPE',
+            notes: 'Acompanhamento de saltos verticais e assimetrias de joelho/quadril.',
+            activeWeekId: w1.id,
+            selectedDayKey: 'seg',
+            weeks: [w1]
+          },
+          {
+            id: 'st-lucas',
+            name: 'Lucas Henrique Mendes',
+            sex: 'Masculino',
+            birthDate: '2003-09-12',
+            category: 'Sub-23',
+            sport: 'Futebol · Meio-campo',
+            phone: '(21) 97777-4321',
+            weight: 75.5,
+            height: 179,
+            goal: 'Resistência intermitente, potência e prevenção de lesões',
+            notes: 'Foco em isquiotibiais, adutores e carga interna semanal.',
+            activeWeekId: w2.id,
+            selectedDayKey: 'seg',
+            weeks: [w2]
+          }
+        ]
       };
     }
 
     function sanitizeState(raw) {
       const fallback = buildDefaultState();
-      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.students) || raw.students.length === 0) {
-        return fallback;
-      }
+      if (!raw || typeof raw !== 'object') return fallback;
 
-      const validViews = ['quadro', 'microciclo', 'avaliacoes', 'alunos', 'graficos'];
-      const students = raw.students.map((st, sIdx) => {
-        const weeks = Array.isArray(st.weeks) && st.weeks.length > 0
-          ? st.weeks.map((wk, wIdx) => {
-              const days = {};
-              const defDays = buildDefaultDays();
-              DAY_DEFS.forEach(d => {
-                const srcDay = (wk && wk.days && wk.days[d.key]) || defDays[d.key];
-                const srcJumps = (srcDay && srcDay.jumps) || {};
-                days[d.key] = {
-                  arch: srcDay.arch || 'Força',
-                  objective: srcDay.objective || '',
-                  minutes: Number.isFinite(Number(srcDay.minutes)) ? Math.max(0, Number(srcDay.minutes)) : 0,
-                  sets: Number.isFinite(Number(srcDay.sets)) ? Math.max(0, Number(srcDay.sets)) : 0,
-                  rpe: Number.isFinite(Number(srcDay.rpe)) ? Math.min(10, Math.max(0, Number(srcDay.rpe))) : 0,
-                  notes: srcDay.notes || '',
-                  jumps: {
-                    cmj: {
-                      performed: Boolean(srcJumps.cmj && srcJumps.cmj.performed),
-                      heightCm: srcJumps.cmj && srcJumps.cmj.heightCm !== '' ? srcJumps.cmj.heightCm : '',
-                      contacts: Number.isFinite(Number(srcJumps.cmj && srcJumps.cmj.contacts)) ? Math.max(0, Number(srcJumps.cmj.contacts)) : 0
-                    },
-                    sj: {
-                      performed: Boolean(srcJumps.sj && srcJumps.sj.performed),
-                      heightCm: srcJumps.sj && srcJumps.sj.heightCm !== '' ? srcJumps.sj.heightCm : '',
-                      contacts: Number.isFinite(Number(srcJumps.sj && srcJumps.sj.contacts)) ? Math.max(0, Number(srcJumps.sj.contacts)) : 0
-                    },
-                    dj: {
-                      performed: Boolean(srcJumps.dj && srcJumps.dj.performed),
-                      heightCm: srcJumps.dj && srcJumps.dj.heightCm !== '' ? srcJumps.dj.heightCm : '',
-                      contactMs: srcJumps.dj && srcJumps.dj.contactMs !== '' ? srcJumps.dj.contactMs : '',
-                      contacts: Number.isFinite(Number(srcJumps.dj && srcJumps.dj.contacts)) ? Math.max(0, Number(srcJumps.dj.contacts)) : 0
-                    }
-                  }
-                };
-              });
+      const allowedViews = ['quadro', 'microciclo', 'avaliacoes', 'alunos', 'graficos'];
+      const activeView = allowedViews.includes(raw.activeView) ? raw.activeView : 'quadro';
+      const coachMode = typeof raw.coachMode === 'boolean' ? raw.coachMode : true;
 
-              const kinologyTests = Array.isArray(wk.kinologyTests) && wk.kinologyTests.length > 0
-                ? wk.kinologyTests.map((kt, kIdx) => ({
-                    id: kt.id || `kin-${kIdx}-${Date.now()}`,
-                    region: kt.region === 'MMSS' ? 'MMSS' : 'MMII',
-                    name: kt.name || 'Teste Dinamômetro Kinology',
-                    unit: kt.unit || 'kg',
-                    leftVal: kt.leftVal !== undefined ? kt.leftVal : '',
-                    rightVal: kt.rightVal !== undefined ? kt.rightVal : '',
-                    manualPct: kt.manualPct !== undefined ? kt.manualPct : ''
-                  }))
-                : JSON.parse(JSON.stringify(KINOLOGY_PROTOCOL_TEMPLATES));
+      const rawStudents = Array.isArray(raw.students) && raw.students.length > 0 ? raw.students : fallback.students;
+      const students = rawStudents.map((st, idx) => {
+        const baseStudent = fallback.students[idx % fallback.students.length];
+        const rawWeeks = Array.isArray(st.weeks) && st.weeks.length > 0 ? st.weeks : [buildDefaultWeek('Semana 01')];
+        const weeks = rawWeeks.map((wk, wIdx) => {
+          const cleanDays = {};
+          DAY_DEFS.forEach(d => {
+            const srcDay = (wk.days && wk.days[d.key]) || {};
+            const srcJumps = srcDay.jumps || {};
+            cleanDays[d.key] = {
+              arch: srcDay.arch || ARCHITECTURES[2].name,
+              minutes: Math.max(0, Number(srcDay.minutes) || 0),
+              sets: Math.max(0, Number(srcDay.sets) || 0),
+              rpe: Math.min(10, Math.max(0, Number(srcDay.rpe) || 0)),
+              objective: typeof srcDay.objective === 'string' ? srcDay.objective : '',
+              notes: typeof srcDay.notes === 'string' ? srcDay.notes : '',
+              jumps: {
+                cmj: {
+                  performed: Boolean(srcJumps.cmj && srcJumps.cmj.performed),
+                  heightCm: srcJumps.cmj ? (srcJumps.cmj.heightCm ?? '') : '',
+                  contacts: Math.max(0, Number(srcJumps.cmj && srcJumps.cmj.contacts) || 0)
+                },
+                sj: {
+                  performed: Boolean(srcJumps.sj && srcJumps.sj.performed),
+                  heightCm: srcJumps.sj ? (srcJumps.sj.heightCm ?? '') : '',
+                  contacts: Math.max(0, Number(srcJumps.sj && srcJumps.sj.contacts) || 0)
+                },
+                dj: {
+                  performed: Boolean(srcJumps.dj && srcJumps.dj.performed),
+                  heightCm: srcJumps.dj ? (srcJumps.dj.heightCm ?? '') : '',
+                  contactMs: srcJumps.dj ? (srcJumps.dj.contactMs ?? '') : '',
+                  contacts: Math.max(0, Number(srcJumps.dj && srcJumps.dj.contacts) || 0)
+                }
+              }
+            };
+          });
 
-              return {
-                id: wk.id || `wk-${sIdx}-${wIdx}-${Date.now()}`,
-                label: wk.label || `Semana ${wIdx + 1}`,
-                objective: wk.objective || '',
-                directive: wk.directive || '',
-                days,
-                kinologyTests
-              };
-            })
-          : [buildDefaultWeek('Semana 01')];
+          const kinologyTests = Array.isArray(wk.kinologyTests) && wk.kinologyTests.length > 0
+            ? wk.kinologyTests.map((kt, kIdx) => ({
+                id: kt.id || `kin-${wIdx}-${kIdx}`,
+                region: kt.region === 'MMSS' ? 'MMSS' : 'MMII',
+                name: kt.name || 'Teste Kinology',
+                unit: kt.unit === 'N' ? 'N' : 'kg',
+                leftVal: kt.leftVal === '' || kt.leftVal === null || kt.leftVal === undefined ? '' : Math.max(0, Number(kt.leftVal) || 0),
+                rightVal: kt.rightVal === '' || kt.rightVal === null || kt.rightVal === undefined ? '' : Math.max(0, Number(kt.rightVal) || 0),
+                manualPct: kt.manualPct === '' || kt.manualPct === null || kt.manualPct === undefined ? '' : Math.max(0, Number(kt.manualPct) || 0)
+              }))
+            : buildDefaultKinologyTests();
 
-        const activeWeekId = weeks.some(w => w.id === st.activeWeekId) ? st.activeWeekId : weeks[0].id;
-        const selectedDayKey = DAY_DEFS.some(d => d.key === st.selectedDayKey) ? st.selectedDayKey : 'seg';
+          return {
+            id: wk.id || `wk-${idx}-${wIdx}`,
+            label: wk.label || `Semana 0${wIdx + 1}`,
+            objective: typeof wk.objective === 'string' ? wk.objective : '',
+            directive: typeof wk.directive === 'string' ? wk.directive : '',
+            days: cleanDays,
+            kinologyTests
+          };
+        });
+
+        const validWeekIds = weeks.map(w => w.id);
+        const activeWeekId = validWeekIds.includes(st.activeWeekId) ? st.activeWeekId : weeks[0].id;
+        const validDayKeys = DAY_DEFS.map(d => d.key);
+        const selectedDayKey = validDayKeys.includes(st.selectedDayKey) ? st.selectedDayKey : 'seg';
 
         return {
-          id: st.id || `st-${sIdx}-${Date.now()}`,
-          name: st.name || `Aluno ${sIdx + 1}`,
+          id: st.id || baseStudent.id || `st-${idx}`,
+          name: st.name || 'Atleta sem nome',
           sex: st.sex || 'Feminino',
           birthDate: st.birthDate || '',
-          category: st.category || 'Adulto',
+          category: st.category || 'Geral',
           sport: st.sport || '',
           phone: st.phone || '',
-          weight: Number.isFinite(Number(st.weight)) ? Number(st.weight) : 70,
-          height: Number.isFinite(Number(st.height)) ? Number(st.height) : 175,
+          weight: Math.max(0, Number(st.weight) || 0),
+          height: Math.max(0, Number(st.height) || 0),
           goal: st.goal || '',
           notes: st.notes || '',
           activeWeekId,
@@ -715,37 +735,130 @@
       });
 
       const activeStudentId = students.some(s => s.id === raw.activeStudentId) ? raw.activeStudentId : students[0].id;
-      const activeView = validViews.includes(raw.activeView) ? raw.activeView : 'quadro';
 
       return {
-        coachMode: raw.coachMode !== undefined ? Boolean(raw.coachMode) : true,
         activeView,
+        coachMode,
         activeStudentId,
         students
       };
     }
 
-    function loadState() {
+    function loadInitialState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           return sanitizeState(JSON.parse(saved));
         }
       } catch (err) {
-        console.warn('Falha ao ler armazenamento local:', err);
+        console.warn('Falha ao carregar estado local, iniciando base padrão:', err);
       }
       return buildDefaultState();
     }
 
-    let state = loadState();
-    let chartMinutesSetsInstance = null;
-    let chartPseLoadInstance = null;
+    let state = loadInitialState();
 
-    function saveState() {
+    function getCloudDocRef(uid) {
+      if (!cloudDb || !uid) return null;
+      return doc(cloudDb, 'artifacts', appId, 'users', uid, 'workspace', 'telemetry_state');
+    }
+
+    function updateCloudBadge() {
+      const btn = document.getElementById('modeToggleBtn');
+      if (!btn) return;
+      const statusText = cloudUser ? 'Nuvem ativa' : 'Local';
+      btn.title = `Sincronização: ${statusText}`;
+    }
+
+    async function persistToCloudNow(snapshotState) {
+      if (!cloudUser || !cloudDb || isApplyingRemoteState) return;
+      const docRef = getCloudDocRef(cloudUser.uid);
+      if (!docRef) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        await setDoc(docRef, {
+          payloadJson: JSON.stringify(snapshotState),
+          updatedAt: Date.now()
+        }, { merge: true });
       } catch (err) {
-        console.warn('Falha ao salvar no armazenamento local:', err);
+        console.warn('Falha ao salvar na nuvem:', err);
+      }
+    }
+
+    function subscribeToCloudState(uid) {
+      if (!cloudDb || !uid) return;
+      if (typeof cloudUnsubscribe === 'function') {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+      const docRef = getCloudDocRef(uid);
+      if (!docRef) return;
+
+      cloudUnsubscribe = onSnapshot(
+        docRef,
+        (snap) => {
+          if (!snap.exists()) {
+            persistToCloudNow(state);
+            return;
+          }
+          const data = snap.data();
+          if (!data || !data.payloadJson) return;
+          try {
+            const parsed = JSON.parse(data.payloadJson);
+            const sanitized = sanitizeState(parsed);
+            const nextSerialized = JSON.stringify(sanitized);
+            if (nextSerialized !== JSON.stringify(state)) {
+              isApplyingRemoteState = true;
+              state = sanitized;
+              try {
+                localStorage.setItem(STORAGE_KEY, nextSerialized);
+              } catch (_) {}
+              render();
+              isApplyingRemoteState = false;
+            }
+          } catch (err) {
+            console.warn('Erro ao processar dados da nuvem:', err);
+          }
+        },
+        (err) => {
+          console.warn('Erro na escuta da nuvem:', err);
+        }
+      );
+    }
+
+    async function initCloudSync() {
+      if (!rawFirebaseConfig) {
+        updateCloudBadge();
+        return;
+      }
+      try {
+        const firebaseConfig = typeof rawFirebaseConfig === 'string' ? JSON.parse(rawFirebaseConfig) : rawFirebaseConfig;
+        const app = initializeApp(firebaseConfig);
+        cloudAuth = getAuth(app);
+        cloudDb = getFirestore(app);
+
+        if (initialAuthToken) {
+          await signInWithCustomToken(cloudAuth, initialAuthToken);
+        } else {
+          await signInAnonymously(cloudAuth);
+        }
+
+        cloudUser = cloudAuth.currentUser;
+        updateCloudBadge();
+
+        onAuthStateChanged(cloudAuth, (user) => {
+          cloudUser = user || null;
+          updateCloudBadge();
+          if (cloudUser) {
+            subscribeToCloudState(cloudUser.uid);
+          }
+        });
+
+        if (cloudUser) {
+          subscribeToCloudState(cloudUser.uid);
+        }
+      } catch (err) {
+        console.warn('Nuvem indisponível no momento; usando armazenamento local:', err);
+        updateCloudBadge();
       }
     }
 
@@ -1148,19 +1261,39 @@
       const el = document.getElementById(modalId);
       if (el) el.classList.add('hidden');
     }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Falha ao salvar no armazenamento local:', err);
+      }
+      updateCloudBadge();
+      if (cloudUser && !isApplyingRemoteState) {
+        clearTimeout(cloudSaveTimer);
+        const snapshot = sanitizeState(JSON.parse(JSON.stringify(state)));
+        cloudSaveTimer = setTimeout(() => {
+          persistToCloudNow(snapshot);
+        }, 250);
+      }
+    }
 
     function exportJSON() {
       try {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const serialized = JSON.stringify(state, null, 2);
+        const blob = new Blob([serialized], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `vinicius-sports-lab-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
+        const link = document.createElement('a');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        link.href = url;
+        link.download = `vinicius-sports-lab-${dateStamp}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
         URL.revokeObjectURL(url);
-        showToast('Backup JSON exportado.');
+        showToast('Backup JSON exportado com sucesso.');
       } catch (err) {
-        showToast('Erro ao exportar JSON.', 'warn');
+        console.warn('Falha ao exportar JSON:', err);
+        showToast('Não foi possível exportar o JSON.', 'warn');
       }
     }
 
@@ -1884,11 +2017,45 @@
       renderStudentsTab();
       renderAnalyticsTab();
       applyCoachModeUI();
+      updateCloudBadge();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function exposeGlobalActions() {
+      window.switchView = switchView;
+      window.toggleMode = toggleMode;
+      window.selectStudent = selectStudent;
+      window.selectWeek = selectWeek;
+      window.selectDay = selectDay;
+      window.updateWeekField = updateWeekField;
+      window.updateDayField = updateDayField;
+      window.updateJumpField = updateJumpField;
+      window.updateKinologyTest = updateKinologyTest;
+      window.addKinologyTestRow = addKinologyTestRow;
+      window.removeKinologyTestRow = removeKinologyTestRow;
+      window.openStudentModal = openStudentModal;
+      window.saveStudentFromModal = saveStudentFromModal;
+      window.deleteStudent = deleteStudent;
+      window.openWeekModal = openWeekModal;
+      window.createWeekFromModal = createWeekFromModal;
+      window.closeModal = closeModal;
+      window.exportJSON = exportJSON;
+      window.importJSON = importJSON;
+      window.resetDemoData = resetDemoData;
+      window.renderKinologySection = renderKinologySection;
+      window.renderStudentsTab = renderStudentsTab;
+    }
+
+    exposeGlobalActions();
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        render();
+        initCloudSync();
+      });
+    } else {
       render();
-    });
+      initCloudSync();
+    }
   </script>
 </body>
 </html>
