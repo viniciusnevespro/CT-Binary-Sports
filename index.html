@@ -139,7 +139,7 @@
             <div class="font-extrabold text-sm tracking-tight text-white leading-tight">VINÍCIUS SPORTS LAB</div>
             <div class="flex items-center gap-1.5">
               <span class="text-[11px] font-mono font-bold text-emerald-400 tracking-wider">BINARY CT · PRO</span>
-              <span id="cloudSyncBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cloud: Local</span>
+              <span id="cloudSyncBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cloud: Local</span><button type="button" onclick="forceCloudSyncNow()" title="Forçar sincronização com o Firestore" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30">Sync</button>
             </div>
           </div>
         </div>
@@ -934,32 +934,41 @@
       }
     }
 
-    async function syncFromCloudOnStartup() {
-      if (!db) return;
+    async function syncFromCloudOnStartup(forcePush = false) {
+      if (!db) {
+        updateCloudBadge('Cloud: Sem SDK', 'err');
+        return;
+      }
       try {
         updateCloudBadge('Cloud: Sincronizando...', 'sync');
         const docSnap = await db.collection('vsl_workspaces').doc('vinicius_sports_lab_main').get();
-        if (docSnap.exists) {
+        if (docSnap.exists && !forcePush) {
           const cloudDoc = docSnap.data();
           const normalized = normalizeLoadedState(cloudDoc && cloudDoc.data);
           if (normalized) {
-            const localRaw = localStorage.getItem(STORAGE_KEY);
-            if (!localRaw || JSON.stringify(state) !== JSON.stringify(normalized)) {
-              state = normalized;
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              renderAll();
-            }
+            state = normalized;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+    syncFromCloudOnStartup();
             updateCloudBadge('Cloud: Online', 'ok');
             return;
           }
         }
-        // First time in Firestore: push initial state to cloud
         await pushStateToCloud();
         updateCloudBadge('Cloud: Online', 'ok');
       } catch (e) {
-        console.warn('Firestore load error:', e);
-        updateCloudBadge('Cloud: Local/Offline', 'err');
+        console.warn('Firestore load/sync error:', e);
+        const code = (e && e.code) ? e.code : 'erro';
+        updateCloudBadge(`Cloud: Offline (${code})`, 'err');
+        if (forcePush) {
+          alert(`Não foi possível gravar no Firestore (${code}). Verifique as Regras de Segurança do banco (default) no console do Firebase.`);
+        }
       }
+    }
+
+    async function forceCloudSyncNow() {
+      await syncFromCloudOnStartup(true);
+      showToast('Tentativa de sincronização com Firestore executada.');
     }
 
     function getCurrentAthlete() {
