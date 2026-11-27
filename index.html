@@ -179,6 +179,9 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <span id="cloudSyncStatusBadge" class="px-3 py-1.5 rounded-xl bg-[#0f1726] text-slate-300 border border-cyan-400/20 text-xs font-semibold">
+            Salvamento: Local
+          </span>
           <button type="button" onclick="toggleMode()" id="modeToggleBtn" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 text-xs font-semibold transition"></button>
           <button type="button" onclick="exportJSON()" class="px-3 py-1.5 rounded-xl bg-[#0f1726] hover:bg-[#172236] text-slate-200 border border-cyan-400/20 text-xs font-semibold transition">Exportar JSON</button>
           <label class="px-3 py-1.5 rounded-xl bg-[#0f1726] hover:bg-[#172236] text-slate-200 border border-cyan-400/20 text-xs font-semibold cursor-pointer transition">
@@ -511,7 +514,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const STORAGE_KEY = 'vsl_binary_ct_telemetry_v1';
     const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'vinicius-sports-lab';
@@ -524,6 +527,7 @@
     let cloudUnsubscribe = null;
     let isApplyingRemoteState = false;
     let cloudSaveTimer = null;
+    let cloudSyncState = 'local'; // 'local' | 'saving' | 'synced' | 'offline'
     let chartMinutesSetsInstance = null;
     let chartPseLoadInstance = null;
 
@@ -763,24 +767,52 @@
       return doc(cloudDb, 'artifacts', appId, 'users', uid, 'workspace', 'telemetry_state');
     }
 
+    function setCloudSyncState(nextState) {
+      cloudSyncState = nextState;
+      updateCloudBadge();
+    }
+
     function updateCloudBadge() {
       const btn = document.getElementById('modeToggleBtn');
-      if (!btn) return;
-      const statusText = cloudUser ? 'Nuvem ativa' : 'Local';
-      btn.title = `Sincronização: ${statusText}`;
+      const statusBadge = document.getElementById('cloudSyncStatusBadge');
+      const isCloudReady = Boolean(cloudUser);
+
+      if (statusBadge) {
+        if (!rawFirebaseConfig) {
+          statusBadge.textContent = 'Salvamento: Local';
+          statusBadge.className = 'px-3 py-1.5 rounded-xl bg-[#0f1726] text-slate-300 border border-cyan-400/20 text-xs font-semibold';
+        } else if (!isCloudReady || cloudSyncState === 'offline') {
+          statusBadge.textContent = 'Nuvem: Offline (Local)';
+          statusBadge.className = 'px-3 py-1.5 rounded-xl bg-amber-950/60 text-amber-200 border border-amber-400/35 text-xs font-semibold';
+        } else if (cloudSyncState === 'saving') {
+          statusBadge.textContent = 'Nuvem: Salvando...';
+          statusBadge.className = 'px-3 py-1.5 rounded-xl bg-cyan-950/70 text-cyan-200 border border-cyan-400/45 text-xs font-semibold animate-pulse';
+        } else {
+          statusBadge.textContent = 'Nuvem: Salvo ✓';
+          statusBadge.className = 'px-3 py-1.5 rounded-xl bg-emerald-950/60 text-emerald-200 border border-emerald-400/40 text-xs font-semibold';
+        }
+      }
+
+      if (btn) {
+        const statusText = isCloudReady ? 'Nuvem ativa' : 'Local';
+        btn.title = `Sincronização: ${statusText}`;
+      }
     }
 
     async function persistToCloudNow(snapshotState) {
       if (!cloudUser || !cloudDb || isApplyingRemoteState) return;
       const docRef = getCloudDocRef(cloudUser.uid);
       if (!docRef) return;
+      setCloudSyncState('saving');
       try {
         await setDoc(docRef, {
           payloadJson: JSON.stringify(snapshotState),
           updatedAt: Date.now()
         }, { merge: true });
+        setCloudSyncState('synced');
       } catch (err) {
         console.warn('Falha ao salvar na nuvem:', err);
+        setCloudSyncState('offline');
       }
     }
 
@@ -792,6 +824,31 @@
       }
       const docRef = getCloudDocRef(uid);
       if (!docRef) return;
+
+      getDoc(docRef)
+        .then((initialSnap) => {
+          if (initialSnap.exists() && initialSnap.data()?.payloadJson) {
+            try {
+              const sanitized = sanitizeState(JSON.parse(initialSnap.data().payloadJson));
+              const serialized = JSON.stringify(sanitized);
+              if (serialized !== JSON.stringify(state)) {
+                isApplyingRemoteState = true;
+                state = sanitized;
+                try {
+                  localStorage.setItem(STORAGE_KEY, serialized);
+                } catch (_) {}
+                render();
+                isApplyingRemoteState = false;
+              }
+              setCloudSyncState('synced');
+            } catch (_) {}
+          } else {
+            persistToCloudNow(state);
+          }
+        })
+        .catch(() => {
+          setCloudSyncState('offline');
+        });
 
       cloudUnsubscribe = onSnapshot(
         docRef,
@@ -815,21 +872,24 @@
               render();
               isApplyingRemoteState = false;
             }
+            setCloudSyncState('synced');
           } catch (err) {
             console.warn('Erro ao processar dados da nuvem:', err);
           }
         },
         (err) => {
           console.warn('Erro na escuta da nuvem:', err);
+          setCloudSyncState('offline');
         }
       );
     }
 
     async function initCloudSync() {
       if (!rawFirebaseConfig) {
-        updateCloudBadge();
+        setCloudSyncState('local');
         return;
       }
+      setCloudSyncState('saving');
       try {
         const firebaseConfig = typeof rawFirebaseConfig === 'string' ? JSON.parse(rawFirebaseConfig) : rawFirebaseConfig;
         const app = initializeApp(firebaseConfig);
@@ -850,6 +910,8 @@
           updateCloudBadge();
           if (cloudUser) {
             subscribeToCloudState(cloudUser.uid);
+          } else {
+            setCloudSyncState('offline');
           }
         });
 
@@ -858,7 +920,7 @@
         }
       } catch (err) {
         console.warn('Nuvem indisponível no momento; usando armazenamento local:', err);
-        updateCloudBadge();
+        setCloudSyncState('offline');
       }
     }
 
@@ -1267,13 +1329,15 @@
       } catch (err) {
         console.warn('Falha ao salvar no armazenamento local:', err);
       }
-      updateCloudBadge();
       if (cloudUser && !isApplyingRemoteState) {
+        setCloudSyncState('saving');
         clearTimeout(cloudSaveTimer);
         const snapshot = sanitizeState(JSON.parse(JSON.stringify(state)));
         cloudSaveTimer = setTimeout(() => {
           persistToCloudNow(snapshot);
         }, 250);
+      } else {
+        updateCloudBadge();
       }
     }
 
