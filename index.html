@@ -7,21 +7,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          }
-        }
-      }
-    }
-  </script>
   <style>
     :root {
       --bg-app: #07090d;
@@ -32,31 +17,30 @@
       --border-strong: #2d384e;
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
-      --accent-emerald: #10b981;
-      --accent-cyan: #06b6d4;
-      --accent-amber: #f59e0b;
-      --accent-rose: #f43f5e;
-      --accent-violet: #8b5cf6;
     }
 
     * { box-sizing: border-box; }
     body {
       background-color: var(--bg-app);
       color: var(--text-primary);
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
 
-    .glass-card {
-      background: linear-gradient(180deg, rgba(16, 20, 29, 0.96) 0%, rgba(12, 15, 22, 0.98) 100%);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+    input, select, textarea, button, table, th, td {
+      font-family: inherit;
+    }
+
+    .section-card {
+      background: linear-gradient(180deg, rgba(16, 20, 29, 0.98) 0%, rgba(12, 16, 24, 0.99) 100%);
+      border: 1px solid #242f42;
+      box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.8);
     }
 
     .elevated-box {
       background-color: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid #253044;
     }
 
     .input-lab {
@@ -68,18 +52,18 @@
     .input-lab:focus {
       outline: none;
       border-color: #10b981;
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
     }
     .input-lab:disabled {
       opacity: 0.65;
       cursor: not-allowed;
     }
 
-    .arch-pill-hipertrofia { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .arch-pill-forca { background: rgba(244, 63, 94, 0.14); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); }
-    .arch-pill-potencia { background: rgba(6, 182, 212, 0.14); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.35); }
-    .arch-pill-manutencao { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .arch-pill-recuperacao { background: rgba(139, 92, 246, 0.14); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.35); }
+    .arch-pill-hipertrofia { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .arch-pill-forca { background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .arch-pill-potencia { background: rgba(6, 182, 212, 0.16); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); }
+    .arch-pill-manutencao { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .arch-pill-recuperacao { background: rgba(139, 92, 246, 0.16); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.4); }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #07090d; }
@@ -88,7 +72,7 @@
     @media print {
       body { background: #ffffff !important; color: #0f172a !important; }
       .no-print { display: none !important; }
-      .glass-card, .elevated-box {
+      .section-card, .elevated-box {
         background: #ffffff !important;
         border: 1px solid #cbd5e1 !important;
         color: #0f172a !important;
@@ -126,7 +110,7 @@
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
 
-  <!-- LEFT SIDEBAR NAVIGATION (CLASSIC LAB LAYOUT) -->
+  <!-- LEFT SIDEBAR NAVIGATION -->
   <aside class="w-full lg:w-64 bg-[#0b0e14] border-b lg:border-b-0 lg:border-r border-[#1f2737] flex flex-col justify-between shrink-0 no-print">
     <div class="p-4 space-y-5">
       <!-- Brand -->
@@ -137,15 +121,16 @@
           </div>
           <div>
             <div class="font-extrabold text-sm tracking-tight text-white leading-tight">VINÍCIUS SPORTS LAB</div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-mono font-bold text-emerald-400 tracking-wider">BINARY CT · PRO</span>
-              <span id="cloudSyncBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cloud: Local</span><button type="button" onclick="forceCloudSyncNow()" title="Forçar sincronização com o Firestore" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30">Sync</button>
+            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+              <span class="text-xs font-bold text-emerald-400">BINARY CT · PRO</span>
+              <span id="cloudSyncBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cloud: Local</span>
+              <button type="button" onclick="forceCloudSyncNow()" title="Forçar sincronização com o Firestore" class="text-xs font-bold px-2 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30">Sync</button>
             </div>
           </div>
         </div>
 
         <!-- Mobile Mode Toggle -->
-        <button onclick="toggleAccessMode()" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-[#161c28] border border-[#2d384e] text-[11px] font-semibold flex items-center gap-1.5">
+        <button onclick="toggleAccessMode()" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-[#161c28] border border-[#2d384e] text-xs font-semibold flex items-center gap-1.5">
           <span class="mode-dot w-2 h-2 rounded-full bg-emerald-400"></span>
           <span class="mode-label">Treinador</span>
         </button>
@@ -154,14 +139,14 @@
       <!-- Athlete Selector Box -->
       <div class="bg-[#10141d] border border-[#1f2737] rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Atleta Selecionado</span>
+          <span class="text-xs font-bold uppercase tracking-wide text-slate-300">Atleta Selecionado</span>
           <div class="flex items-center gap-1">
-            <button onclick="openAthleteModal('create')" class="coach-only px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-extrabold text-[11px]">+ Novo</button>
-            <button onclick="openAthleteModal('edit')" class="coach-only px-2 py-0.5 rounded bg-[#1c2433] hover:bg-[#263042] text-slate-200 text-[11px]">Editar</button>
+            <button onclick="openAthleteModal('create')" class="coach-only px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-extrabold text-xs">+ Novo</button>
+            <button onclick="openAthleteModal('edit')" class="coach-only px-2 py-0.5 rounded bg-[#1c2433] hover:bg-[#263042] text-slate-200 text-xs font-semibold">Editar</button>
           </div>
         </div>
         <select id="athleteSelect" onchange="selectAthlete(this.value)" class="input-lab w-full rounded-lg px-2.5 py-2 text-xs font-bold"></select>
-        <div id="sidebarAthleteMeta" class="text-[11px] text-slate-400 leading-snug"></div>
+        <div id="sidebarAthleteMeta" class="text-xs text-slate-400 leading-snug"></div>
       </div>
 
       <!-- Navigation Menu -->
@@ -192,13 +177,13 @@
           <span class="mode-dot w-2 h-2 rounded-full bg-emerald-400"></span>
           <span class="mode-label">Modo Treinador</span>
         </span>
-        <span class="text-[10px] text-slate-400">PIN</span>
+        <span class="text-xs text-slate-400">PIN</span>
       </button>
       <div class="grid grid-cols-2 gap-1.5">
-        <button onclick="exportXLSX()" class="px-2.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">Excel .xlsx</button>
-        <button onclick="copyWhatsAppSummary()" class="px-2.5 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-[11px] font-bold">WhatsApp</button>
-        <button onclick="window.print()" class="px-2.5 py-2 rounded-lg bg-[#161c28] hover:bg-[#1e2636] text-slate-300 text-[11px] font-semibold">Imprimir</button>
-        <button onclick="openBackupModal()" class="px-2.5 py-2 rounded-lg bg-[#161c28] hover:bg-[#1e2636] text-slate-300 text-[11px] font-semibold">Backup</button>
+        <button onclick="exportXLSX()" class="px-2.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold">Excel .xlsx</button>
+        <button onclick="copyWhatsAppSummary()" class="px-2.5 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-bold">WhatsApp</button>
+        <button onclick="window.print()" class="px-2.5 py-2 rounded-lg bg-[#161c28] hover:bg-[#1e2636] text-slate-300 text-xs font-semibold">Imprimir</button>
+        <button onclick="openBackupModal()" class="px-2.5 py-2 rounded-lg bg-[#161c28] hover:bg-[#1e2636] text-slate-300 text-xs font-semibold">Backup</button>
       </div>
     </div>
   </aside>
@@ -220,34 +205,76 @@
 
         <!-- Mobile Quick Exports -->
         <div class="flex lg:hidden items-center gap-1.5">
-          <button onclick="exportXLSX()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">Excel</button>
-          <button onclick="copyWhatsAppSummary()" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[11px] font-bold">WhatsApp</button>
-          <button onclick="openBackupModal()" class="px-2.5 py-1.5 rounded-lg bg-[#161c28] text-slate-300 text-[11px] font-semibold">Backup</button>
+          <button onclick="exportXLSX()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">Excel</button>
+          <button onclick="copyWhatsAppSummary()" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold">WhatsApp</button>
+          <button onclick="openBackupModal()" class="px-2.5 py-1.5 rounded-lg bg-[#161c28] text-slate-300 text-xs font-semibold">Backup</button>
         </div>
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- INCREASED SPACING BETWEEN MAJOR SECTIONS -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-8">
 
-      <!-- WEEKLY ARCHITECTURE & TELEMETRY BANNER -->
-      <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#1f2737] pb-3.5">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 id="mainAthleteHeading" class="text-lg sm:text-xl font-extrabold text-white">Atleta</h1>
-              <span id="weekArchPill" class="text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider arch-pill-forca">Bloco: Força</span>
+      <!-- HORIZONTAL ATHLETE HERO HEADER WITH VSL BADGE, NAME, SEX, BIRTH, CATEGORY & GOAL -->
+      <section class="section-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0 flex-1">
+            <!-- Horizontal VSL Initial Block -->
+            <div class="w-20 h-14 sm:w-24 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 flex items-center justify-center font-extrabold text-slate-950 text-xl sm:text-2xl tracking-widest shrink-0 shadow-lg shadow-emerald-950/60">
+              VSL
             </div>
-            <p id="mainAthleteNotes" class="text-xs text-slate-400 mt-0.5"></p>
+
+            <div class="space-y-2.5 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h1 id="mainAthleteHeading" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Atleta</h1>
+                <span id="weekArchPill" class="text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wide arch-pill-forca">Bloco: Força</span>
+              </div>
+
+              <!-- Horizontal Profile Strip: Sex, Birth Date, Category, Goal -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-0.5">
+                <div class="bg-[#0b0e14] border border-[#242f42] rounded-xl px-3 py-2">
+                  <div class="text-xs font-bold text-slate-400">Sexo</div>
+                  <div id="heroAthleteSex" class="text-sm font-bold text-white mt-0.5">Não informado</div>
+                </div>
+                <div class="bg-[#0b0e14] border border-[#242f42] rounded-xl px-3 py-2">
+                  <div class="text-xs font-bold text-slate-400">Data de Nascimento</div>
+                  <div id="heroAthleteBirth" class="text-sm font-bold text-cyan-300 mt-0.5">Não informada</div>
+                </div>
+                <div class="bg-[#0b0e14] border border-[#242f42] rounded-xl px-3 py-2">
+                  <div class="text-xs font-bold text-slate-400">Categoria</div>
+                  <div id="heroAthleteCategory" class="text-sm font-bold text-emerald-300 mt-0.5">Geral</div>
+                </div>
+                <div class="bg-[#0b0e14] border border-[#242f42] rounded-xl px-3 py-2">
+                  <div class="text-xs font-bold text-slate-400">Objetivo</div>
+                  <div id="heroAthleteGoal" class="text-sm font-bold text-amber-300 mt-0.5 line-clamp-1">Performance e carga</div>
+                </div>
+              </div>
+
+              <p id="mainAthleteNotes" class="text-xs sm:text-sm text-slate-400 leading-relaxed"></p>
+            </div>
           </div>
-          <button onclick="applyWeekArchToAllDays()" class="coach-only self-start md:self-auto px-3 py-2 rounded-xl bg-[#161c28] hover:bg-[#1e2636] border border-[#2d384e] text-xs font-semibold text-slate-200 no-print">
-            Aplicar Arquitetura da Semana aos Dias Ativos
-          </button>
+
+          <div class="flex flex-wrap xl:flex-col items-stretch sm:items-end gap-2 shrink-0 no-print">
+            <button onclick="openAthleteModal('edit')" class="coach-only px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">
+              Editar Perfil do Atleta
+            </button>
+            <button onclick="applyWeekArchToAllDays()" class="coach-only px-4 py-2.5 rounded-xl bg-[#161c28] hover:bg-[#1e2636] border border-[#2d384e] text-xs font-bold text-slate-200">
+              Aplicar Arquitetura da Semana aos Dias Ativos
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: WEEKLY ARCHITECTURE & TELEMETRY -->
+      <section class="section-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="border-b border-[#242f42] pb-3.5">
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Arquitetura do Microciclo e Telemetria Semanal</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Defina o bloco predominante, a diretriz geral da semana e acompanhe os indicadores consolidados</p>
         </div>
 
-        <!-- Architecture of the Week + Objective -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div class="md:col-span-4">
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Arquitetura da Semana (Bloco)</label>
+            <label class="block text-xs font-extrabold text-slate-200 mb-1.5">Arquitetura da Semana (Bloco)</label>
             <select id="weekArchitectureSelect" onchange="updateWeekArchitecture(this.value)" class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm font-bold">
               <option value="Hipertrofia">Hipertrofia (Acúmulo Estrutural)</option>
               <option value="Força">Força (Força Máxima / Neural)</option>
@@ -257,147 +284,158 @@
             </select>
           </div>
           <div class="md:col-span-8">
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Diretriz / Foco Geral do Microciclo</label>
+            <label class="block text-xs font-extrabold text-slate-200 mb-1.5">Diretriz / Foco Geral do Microciclo</label>
             <input id="weekObjectiveInput" type="text" onchange="updateWeekObjective(this.value)" placeholder="Ex.: Semana competitiva MD-4 a MD · Força máxima + Cardio-jogo + Controle sRPE" class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm" />
           </div>
         </div>
 
         <!-- 5 Lab Telemetry KPIs -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
-          <div class="elevated-box rounded-xl p-3">
-            <div class="text-[11px] text-slate-400 font-medium">Carga Interna Total (sRPE)</div>
-            <div id="kpiTotalSRPE" class="text-lg font-mono font-extrabold text-amber-400 mt-0.5">0 UA</div>
-            <div id="kpiAvgRPE" class="text-[11px] text-slate-400 mt-0.5">PSE Média: 0.0</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 pt-1">
+          <div class="elevated-box rounded-xl p-3.5">
+            <div class="text-xs font-bold text-slate-300">Carga Interna Total (sRPE)</div>
+            <div id="kpiTotalSRPE" class="text-xl font-extrabold text-amber-400 mt-1">0 UA</div>
+            <div id="kpiAvgRPE" class="text-xs text-slate-400 mt-0.5">PSE Média: 0.0</div>
           </div>
-          <div class="elevated-box rounded-xl p-3">
-            <div class="text-[11px] text-slate-400 font-medium">Tempo Total (Força + Cardio)</div>
-            <div id="kpiTotalDuration" class="text-lg font-mono font-extrabold text-cyan-400 mt-0.5">0 min</div>
-            <div id="kpiCardioMinutes" class="text-[11px] text-slate-400 mt-0.5">Cardio/Jogo: 0 min</div>
+          <div class="elevated-box rounded-xl p-3.5">
+            <div class="text-xs font-bold text-slate-300">Tempo Total (Força + Cardio)</div>
+            <div id="kpiTotalDuration" class="text-xl font-extrabold text-cyan-400 mt-1">0 min</div>
+            <div id="kpiCardioMinutes" class="text-xs text-slate-400 mt-0.5">Cardio/Jogo: 0 min</div>
           </div>
-          <div class="elevated-box rounded-xl p-3">
-            <div class="text-[11px] text-slate-400 font-medium">Monotonia &amp; Strain</div>
-            <div id="kpiMonotony" class="text-lg font-mono font-extrabold text-violet-400 mt-0.5">0.00</div>
-            <div id="kpiStrain" class="text-[11px] text-slate-400 mt-0.5">Strain: 0 UA</div>
+          <div class="elevated-box rounded-xl p-3.5">
+            <div class="text-xs font-bold text-slate-300">Monotonia &amp; Strain</div>
+            <div id="kpiMonotony" class="text-xl font-extrabold text-violet-400 mt-1">0.00</div>
+            <div id="kpiStrain" class="text-xs text-slate-400 mt-0.5">Strain: 0 UA</div>
           </div>
-          <div class="elevated-box rounded-xl p-3">
-            <div class="text-[11px] text-slate-400 font-medium">Sessões Ativas na Semana</div>
-            <div id="kpiActiveDays" class="text-lg font-mono font-extrabold text-white mt-0.5">0 dias</div>
-            <div id="kpiCardioCount" class="text-[11px] text-emerald-400 mt-0.5">0 sessões de cardio/jogo</div>
+          <div class="elevated-box rounded-xl p-3.5">
+            <div class="text-xs font-bold text-slate-300">Sessões Ativas na Semana</div>
+            <div id="kpiActiveDays" class="text-xl font-extrabold text-white mt-1">0 dias</div>
+            <div id="kpiCardioCount" class="text-xs text-emerald-400 mt-0.5">0 sessões de cardio/jogo</div>
           </div>
-          <div class="elevated-box rounded-xl p-3 col-span-2 sm:col-span-1">
-            <div class="text-[11px] text-slate-400 font-medium">Volume Força (Séries / Carga)</div>
-            <div id="kpiTotalSets" class="text-lg font-mono font-extrabold text-emerald-400 mt-0.5">0 séries</div>
-            <div id="kpiTotalTonnage" class="text-[11px] text-slate-400 mt-0.5">Tonelagem: 0 kg</div>
+          <div class="elevated-box rounded-xl p-3.5 col-span-2 sm:col-span-1">
+            <div class="text-xs font-bold text-slate-300">Volume Força (Séries / Carga)</div>
+            <div id="kpiTotalSets" class="text-xl font-extrabold text-emerald-400 mt-1">0 séries</div>
+            <div id="kpiTotalTonnage" class="text-xs text-slate-400 mt-0.5">Tonelagem: 0 kg</div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 1: DAILY PLANNER (ARCHITECTURE PER DAY, WHAT TO WORK, DURATION, sRPE, CARDIO SESSIONS & STRENGTH EXERCISES) -->
-      <section id="view-planner" class="space-y-5">
+      <!-- TAB 1: DAILY PLANNER WITH CLEAR SEPARATION BETWEEN SESSIONS -->
+      <section id="view-planner" class="space-y-8">
 
-        <!-- 7-Day Selector Strip -->
-        <div class="glass-card rounded-2xl p-3.5 space-y-2.5 no-print">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Selecione o Dia da Semana (Sessão de Treino)</span>
-            <span class="text-[11px] text-slate-400">Cada dia possui arquitetura própria, o que trabalhar, tempo, sRPE, sessão de cardio e força</span>
+        <!-- SEPARATE SECTION: 7-DAY SELECTOR STRIP -->
+        <div class="section-card rounded-2xl p-5 sm:p-6 space-y-4 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#242f42] pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">Dias da Semana — Sessões de Treino</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Selecione um dia para configurar arquitetura própria, objetivos da sessão, tempo, sRPE, cardio e força</p>
+            </div>
           </div>
-          <div id="daySelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+          <div id="daySelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3"></div>
         </div>
 
-        <!-- Active Day Workspace -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-5">
+        <!-- SEPARATE SECTION: ACTIVE DAY WORKSPACE -->
+        <div id="activeDayWorkspace" class="section-card rounded-2xl p-5 sm:p-6 space-y-7">
           <!-- Day Header -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1f2737] pb-3.5">
-            <div class="flex items-center gap-3">
-              <div id="dayBadgeCode" class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center font-mono font-extrabold text-emerald-400 text-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#242f42] pb-4">
+            <div class="flex items-center gap-3.5">
+              <div id="dayBadgeCode" class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center font-extrabold text-emerald-300 text-sm">
                 SEG
               </div>
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h2 id="selectedDayTitle" class="text-lg font-extrabold text-white">Segunda-feira</h2>
-                  <span id="selectedDayArchPill" class="text-xs px-2.5 py-0.5 rounded-full font-bold arch-pill-forca">Força</span>
-                  <span id="selectedDaySRPEPill" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 font-bold">sRPE: 0 UA</span>
+                  <h2 id="selectedDayTitle" class="text-lg sm:text-xl font-extrabold text-white">Segunda-feira</h2>
+                  <span id="selectedDayArchPill" class="text-xs px-3 py-0.5 rounded-full font-bold arch-pill-forca">Força</span>
+                  <span id="selectedDaySRPEPill" class="text-xs px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 font-extrabold">sRPE: 0 UA</span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Configure a arquitetura do treino, o que será trabalhado, tempo, sRPE, sessão de cardio e exercícios</p>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Gerencie os objetivos da sessão, o cardio/jogo do dia e a prescrição neuromuscular</p>
               </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 no-print">
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 bg-[#161c28] border border-[#2d384e] px-3 py-2 rounded-xl cursor-pointer">
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-200 bg-[#161c28] border border-[#2d384e] px-3.5 py-2 rounded-xl cursor-pointer">
                 <input id="dayIsRestCheckbox" type="checkbox" onchange="toggleDayRest(this.checked)" class="coach-input accent-emerald-500 rounded" />
                 <span>Dia Off / Descanso</span>
               </label>
-              <button onclick="copyDayToAnother()" class="coach-only px-3 py-2 rounded-xl bg-[#161c28] hover:bg-[#1e2636] border border-[#2d384e] text-xs font-semibold text-slate-200">Copiar Dia</button>
+              <button onclick="copyDayToAnother()" class="coach-only px-3.5 py-2 rounded-xl bg-[#161c28] hover:bg-[#1e2636] border border-[#2d384e] text-xs font-bold text-slate-200">Copiar Dia</button>
             </div>
           </div>
 
-          <!-- DAY ARCHITECTURE, CONTENT TO WORK, SESSION TIME & sRPE -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-            <div class="md:col-span-3">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Arquitetura deste Treino</label>
-              <select id="dayArchitectureSelect" onchange="updateDayField('architecture', this.value)" class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm font-bold">
-                <option value="Hipertrofia">Hipertrofia (Acúmulo Estrutural)</option>
-                <option value="Força">Força (Força Máxima / Neural)</option>
-                <option value="Potência">Potência (VBT / Velocidade / Balístico)</option>
-                <option value="Manutenção">Manutenção (Densidade Competitiva)</option>
-                <option value="Recuperação">Recuperação (Regenerativo / Polimento)</option>
-              </select>
-            </div>
-
-            <div class="md:col-span-2">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Código / Turno</label>
-              <input id="dayTagInput" type="text" onchange="updateDayField('tag', this.value)" placeholder="Ex.: MD-4" class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm font-mono" />
-            </div>
-
-            <div class="md:col-span-2">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tempo Sessão (min)</label>
-              <input id="dayDurationInput" type="number" min="0" max="480" step="5" oninput="updateDaySRPEInputs()" placeholder="60" class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm font-mono font-bold text-cyan-300" />
-            </div>
-
-            <div class="md:col-span-2">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">PSE Sessão (0–10)</label>
-              <input id="dayRPEInput" type="number" min="0" max="10" step="0.5" oninput="updateDaySRPEInputs()" placeholder="7.0" class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm font-mono font-bold text-amber-300" />
-            </div>
-
-            <div class="md:col-span-3">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">sRPE Linkada ao Dia (UA)</label>
-              <div class="w-full bg-amber-500/10 border border-amber-500/35 rounded-xl px-3 py-2.5 flex items-center justify-between">
-                <span id="dayCalculatedSRPE" class="text-base font-mono font-extrabold text-amber-300">0 UA</span>
-                <span id="dayRPEZoneLabel" class="text-[11px] font-semibold text-amber-200/80">Sem carga</span>
+          <!-- REDESIGNED BLOCK A: DISTRIBUIÇÃO DOS OBJETIVOS DA SESSÃO, ARQUITETURA & CARGA sRPE -->
+          <div class="bg-[#0b0e14] border border-[#253044] rounded-2xl p-4 sm:p-5 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1f2737] pb-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-emerald-300">Distribuição dos Objetivos da Sessão &amp; Carga Interna</h3>
+                <p class="text-xs text-slate-400">Defina a arquitetura do dia, duração, PSE, carga sRPE e os focos de trabalho da sessão</p>
+              </div>
+              <div class="flex items-center gap-2 bg-amber-500/10 border border-amber-500/35 rounded-xl px-3.5 py-2">
+                <span class="text-xs font-bold text-amber-200">sRPE do Dia:</span>
+                <span id="dayCalculatedSRPE" class="text-base font-extrabold text-amber-300">0 UA</span>
+                <span id="dayRPEZoneLabel" class="text-xs font-semibold text-amber-200/80">· Sem carga</span>
               </div>
             </div>
 
-            <!-- What to Work on this day -->
-            <div class="md:col-span-12 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">O que será trabalhado neste dia (Conteúdo &amp; Objetivo da Sessão)</label>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <div class="md:col-span-4">
+                <label class="block text-xs font-extrabold text-slate-200 mb-1.5">Arquitetura deste Treino</label>
+                <select id="dayArchitectureSelect" onchange="updateDayField('architecture', this.value)" class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm font-bold">
+                  <option value="Hipertrofia">Hipertrofia (Acúmulo Estrutural)</option>
+                  <option value="Força">Força (Força Máxima / Neural)</option>
+                  <option value="Potência">Potência (VBT / Velocidade / Balístico)</option>
+                  <option value="Manutenção">Manutenção (Densidade Competitiva)</option>
+                  <option value="Recuperação">Recuperação (Regenerativo / Polimento)</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-extrabold text-slate-200 mb-1.5">Código / Turno</label>
+                <input id="dayTagInput" type="text" onchange="updateDayField('tag', this.value)" placeholder="Ex.: MD-4" class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm font-semibold" />
+              </div>
+
+              <div class="md:col-span-3">
+                <label class="block text-xs font-extrabold text-cyan-300 mb-1.5">Tempo da Sessão (min)</label>
+                <input id="dayDurationInput" type="number" min="0" max="480" step="5" oninput="updateDaySRPEInputs()" placeholder="60" class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm font-bold text-cyan-300" />
+              </div>
+
+              <div class="md:col-span-3">
+                <label class="block text-xs font-extrabold text-amber-300 mb-1.5">PSE da Sessão (0–10)</label>
+                <input id="dayRPEInput" type="number" min="0" max="10" step="0.5" oninput="updateDaySRPEInputs()" placeholder="7.0" class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm font-bold text-amber-300" />
+              </div>
+            </div>
+
+            <!-- Redesigned Objective Distribution Area -->
+            <div class="bg-[#10141d] border border-[#242f42] rounded-xl p-4 space-y-3">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                <div>
+                  <label class="block text-xs font-extrabold text-white">Objetivos e Conteúdos Trabalhados na Sessão</label>
+                  <span class="text-xs text-slate-400">Clique nos atalhos abaixo para compor ou distribuir os objetivos do dia</span>
+                </div>
                 <div class="flex flex-wrap gap-1.5 no-print">
-                  <button type="button" onclick="appendDayFocus('Força Máxima MMII + Excêntrica Isquios')" class="coach-only text-[11px] px-2 py-0.5 rounded-md bg-[#161c28] hover:bg-[#1e2636] border border-[#2d384e] text-slate-300">+ Força MMII / Isquios</button>
-                  <button type="button" onclick="appendDayFocus('Potência / VBT + Pliometria')" class="coach-only text-[11px] px-2 py-0.5 rounded-md bg-[#161c28] hover:bg-[#1e2636] border border-[#2d384e] text-slate-300">+ Potência / VBT</button>
-                  <button type="button" onclick="appendDayFocus('Core Anti-Rotação + Adutores')" class="coach-only text-[11px] px-2 py-0.5 rounded-md bg-[#161c28] hover:bg-[#1e2636] border border-[#2d384e] text-slate-300">+ Core &amp; Adutores</button>
-                  <button type="button" onclick="appendDayFocus('Campo L2: Aceleração & COD')" class="coach-only text-[11px] px-2 py-0.5 rounded-md bg-[#161c28] hover:bg-[#1e2636] border border-[#2d384e] text-slate-300">+ Campo L2 / COD</button>
+                  <button type="button" onclick="appendDayFocus('Força Máxima MMII + Excêntrica Isquios')" class="coach-only text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300">+ Força MMII / Isquios</button>
+                  <button type="button" onclick="appendDayFocus('Potência / VBT + Pliometria')" class="coach-only text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300">+ Potência / VBT</button>
+                  <button type="button" onclick="appendDayFocus('Core Anti-Rotação + Adutores')" class="coach-only text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300">+ Core &amp; Adutores</button>
+                  <button type="button" onclick="appendDayFocus('Campo L2: Aceleração & COD')" class="coach-only text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300">+ Campo L2 / COD</button>
                 </div>
               </div>
-              <textarea id="dayFocusInput" rows="2" onchange="updateDayField('focus', this.value)" placeholder="Descreva os conteúdos neuromusculares, técnicos ou metabólicos trabalhados neste treino..." class="coach-input input-lab w-full rounded-xl px-3 py-2 text-sm"></textarea>
+              <textarea id="dayFocusInput" rows="2" onchange="updateDayField('focus', this.value)" placeholder="Descreva os objetivos neuromusculares, técnicos, táticos ou metabólicos desta sessão..." class="coach-input input-lab w-full rounded-xl px-3 py-2.5 text-sm"></textarea>
             </div>
           </div>
 
-          <!-- DEDICATED CARDIO / GAME SESSION SECTION LINKED TO THE DAY -->
-          <div class="bg-[#0b0e14] border border-cyan-500/30 rounded-2xl p-4 space-y-3.5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1f2737] pb-2.5">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-                <h3 class="text-sm font-extrabold text-cyan-300 uppercase tracking-wide">Sessão de Cardio &amp; Jogo do Dia</h3>
-                <span id="dayCardioSummaryBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">0 sessões</span>
+          <!-- REDESIGNED BLOCK B: SESSÃO DE CARDIO & JOGO DO DIA -->
+          <div class="bg-[#0b0e14] border border-cyan-500/35 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1f2737] pb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+                <h3 class="text-sm sm:text-base font-extrabold text-cyan-300">Sessão de Cardio &amp; Jogo do Dia</h3>
+                <span id="dayCardioSummaryBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">0 sessões</span>
               </div>
-              <span class="text-[11px] text-slate-400">Cardio-jogo, Jogo competitivo/amistoso, Recuperativo, HIIT, Bike, Caminhadas e Corrida</span>
+              <span class="text-xs text-slate-400">Cardio-jogo, Jogo competitivo/amistoso, Recuperativo, HIIT, Bike, Caminhadas e Corrida</span>
             </div>
 
             <!-- Add Cardio Session Bar -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end no-print">
+            <div class="bg-[#10141d] border border-[#242f42] rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end no-print">
               <div class="sm:col-span-4">
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Modalidade de Cardio / Jogo</label>
-                <select id="cardioTypeSelect" class="coach-input input-lab w-full rounded-xl px-2.5 py-2 text-xs font-semibold">
+                <label class="block text-xs font-bold text-slate-200 mb-1">Modalidade de Cardio / Jogo</label>
+                <select id="cardioTypeSelect" class="coach-input input-lab w-full rounded-xl px-3 py-2 text-xs font-bold">
                   <option value="Cardio-jogo">Cardio-jogo (JRR / Espaço Reduzido)</option>
                   <option value="Jogo competitivo">Jogo competitivo</option>
                   <option value="Jogo amistoso">Jogo amistoso</option>
@@ -411,38 +449,38 @@
                 </select>
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Duração (min)</label>
-                <input id="cardioDurationInput" type="number" min="1" max="300" value="30" class="coach-input input-lab w-full rounded-xl px-2.5 py-2 text-xs font-mono text-cyan-300 text-center" />
+                <label class="block text-xs font-bold text-slate-200 mb-1">Duração (min)</label>
+                <input id="cardioDurationInput" type="number" min="1" max="300" value="30" class="coach-input input-lab w-full rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-300 text-center" />
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">PSE Cardio (0–10)</label>
-                <input id="cardioRPEInput" type="number" min="0" max="10" step="0.5" value="6.0" class="coach-input input-lab w-full rounded-xl px-2.5 py-2 text-xs font-mono text-amber-300 text-center" />
+                <label class="block text-xs font-bold text-slate-200 mb-1">PSE Cardio (0–10)</label>
+                <input id="cardioRPEInput" type="number" min="0" max="10" step="0.5" value="6.0" class="coach-input input-lab w-full rounded-xl px-2.5 py-2 text-xs font-bold text-amber-300 text-center" />
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Distância / Zona</label>
+                <label class="block text-xs font-bold text-slate-200 mb-1">Distância / Zona</label>
                 <input id="cardioZoneInput" type="text" placeholder="Ex.: Z2 / 5km / 140bpm" class="coach-input input-lab w-full rounded-xl px-2.5 py-2 text-xs" />
               </div>
               <div class="sm:col-span-2">
-                <button type="button" onclick="addCardioToSelectedDay()" class="coach-only w-full py-2 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold">
+                <button type="button" onclick="addCardioToSelectedDay()" class="coach-only w-full py-2.5 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold">
                   + Add Cardio
                 </button>
               </div>
             </div>
 
             <!-- List of Cardio Sessions on Selected Day -->
-            <div id="dayCardioList" class="space-y-2"></div>
+            <div id="dayCardioList" class="space-y-2.5"></div>
           </div>
 
-          <!-- STRENGTH / NEUROMUSCULAR EXERCISES SECTION -->
-          <div class="space-y-3.5 pt-2 border-t border-[#1f2737]">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 no-print">
+          <!-- REDESIGNED BLOCK C: PRESCRIÇÃO NEUROMUSCULAR / FORÇA & VBT -->
+          <div class="bg-[#0b0e14] border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-[#1f2737] pb-3.5 no-print">
               <div>
-                <h3 class="text-sm font-extrabold text-emerald-400 uppercase tracking-wide">Prescrição Neuromuscular / Força &amp; VBT</h3>
-                <p class="text-[11px] text-slate-400">Adicione exercícios e registre séries, repetições, carga (kg), VBT (m/s) e RIR</p>
+                <h3 class="text-sm sm:text-base font-extrabold text-emerald-300">Prescrição Neuromuscular / Força &amp; VBT</h3>
+                <p class="text-xs text-slate-400">Adicione exercícios e registre séries, repetições, carga (kg), VBT (m/s) e RIR</p>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 flex-1 max-w-3xl">
+              <div class="bg-[#10141d] border border-[#242f42] rounded-xl p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 flex-1 max-w-3xl">
                 <div class="sm:col-span-4">
-                  <select id="quickPatternFilter" onchange="renderExercisePickerOptions()" class="input-lab w-full rounded-xl px-2.5 py-2 text-xs">
+                  <select id="quickPatternFilter" onchange="renderExercisePickerOptions()" class="input-lab w-full rounded-xl px-2.5 py-2 text-xs font-semibold">
                     <option value="ALL">Todos os Padrões</option>
                     <option value="DOM_JOELHO">Dominância de Joelho</option>
                     <option value="DOM_QUADRIL">Dominância de Quadril / Isquios</option>
@@ -453,7 +491,7 @@
                   </select>
                 </div>
                 <div class="sm:col-span-5">
-                  <select id="exercisePickerSelect" class="input-lab w-full rounded-xl px-2.5 py-2 text-xs"></select>
+                  <select id="exercisePickerSelect" class="input-lab w-full rounded-xl px-2.5 py-2 text-xs font-semibold"></select>
                 </div>
                 <div class="sm:col-span-3">
                   <button onclick="addExerciseToSelectedDay()" class="coach-only w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
@@ -463,38 +501,40 @@
               </div>
             </div>
 
-            <div id="dayExercisesList" class="space-y-3"></div>
+            <div id="dayExercisesList" class="space-y-3.5"></div>
           </div>
         </div>
 
-        <!-- CONSOLIDATED WEEKLY TABLE -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-          <div>
-            <h3 class="text-base font-extrabold text-white">Quadro Geral da Semana (Arquitetura, Conteúdo, Cardios, Tempo &amp; sRPE)</h3>
-            <p class="text-xs text-slate-400">Visão integrada de todos os 7 dias do microciclo — clique em qualquer linha para editar o dia</p>
+        <!-- SEPARATE SECTION: INTERACTIVE WEEKLY OVERVIEW TABLE ("QUADRO GERAL DA SEMANA") -->
+        <div class="section-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#242f42] pb-3.5">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">Quadro Geral da Semana</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Tabela interativa: clique em qualquer linha do microciclo para selecionar, destacar e rolar até a sessão correspondente</p>
+            </div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+          <div class="overflow-x-auto rounded-xl border border-[#242f42]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
-                <tr class="border-b border-[#1f2737] text-slate-400 uppercase text-[10px] tracking-wider">
-                  <th class="py-2.5 px-3">Dia / Turno</th>
-                  <th class="py-2.5 px-3">Arquitetura</th>
-                  <th class="py-2.5 px-3">O que Trabalhar</th>
-                  <th class="py-2.5 px-3">Sessão de Cardio / Jogo</th>
-                  <th class="py-2.5 px-3 text-right">Tempo</th>
-                  <th class="py-2.5 px-3 text-right">PSE</th>
-                  <th class="py-2.5 px-3 text-right">sRPE (UA)</th>
-                  <th class="py-2.5 px-3 text-right">Séries</th>
+                <tr class="bg-[#161c28] border-b border-[#2d384e] text-slate-200 text-xs font-extrabold">
+                  <th class="py-3 px-3.5">Dia / Turno</th>
+                  <th class="py-3 px-3">Arquitetura</th>
+                  <th class="py-3 px-3">O que Trabalhar</th>
+                  <th class="py-3 px-3">Sessão de Cardio / Jogo</th>
+                  <th class="py-3 px-3 text-right">Tempo</th>
+                  <th class="py-3 px-3 text-right">PSE</th>
+                  <th class="py-3 px-3 text-right">sRPE (UA)</th>
+                  <th class="py-3 px-3 text-right">Séries</th>
                 </tr>
               </thead>
-              <tbody id="weeklyOverviewTableBody" class="divide-y divide-[#1f2737]/70"></tbody>
+              <tbody id="weeklyOverviewTableBody" class="divide-y divide-[#1f2737] bg-[#0d1119]"></tbody>
               <tfoot>
-                <tr class="border-t-2 border-[#2d384e] font-extrabold text-white bg-[#161c28]/80 font-mono">
-                  <td class="py-2.5 px-3 font-sans" colspan="4">TOTAL DO MICROCICLO</td>
-                  <td id="tfootDuration" class="py-2.5 px-3 text-right text-cyan-400">0 min</td>
-                  <td id="tfootAvgRPE" class="py-2.5 px-3 text-right text-slate-300">0.0</td>
-                  <td id="tfootSRPE" class="py-2.5 px-3 text-right text-amber-400">0 UA</td>
-                  <td id="tfootSets" class="py-2.5 px-3 text-right text-emerald-400">0</td>
+                <tr class="border-t-2 border-[#2d384e] font-extrabold text-white bg-[#161c28]">
+                  <td class="py-3 px-3.5" colspan="4">TOTAL DO MICROCICLO</td>
+                  <td id="tfootDuration" class="py-3 px-3 text-right text-cyan-400">0 min</td>
+                  <td id="tfootAvgRPE" class="py-3 px-3 text-right text-slate-200">0.0</td>
+                  <td id="tfootSRPE" class="py-3 px-3 text-right text-amber-400">0 UA</td>
+                  <td id="tfootSets" class="py-3 px-3 text-right text-emerald-400">0</td>
                 </tr>
               </tfoot>
             </table>
@@ -503,15 +543,15 @@
       </section>
 
       <!-- TAB 2: MOVEMENT PATTERNS (1.0 / 0.5) -->
-      <section id="view-patterns" class="hidden space-y-4">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <section id="view-patterns" class="hidden space-y-6">
+        <div class="section-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#242f42] pb-3.5">
             <div>
-              <h3 class="text-base font-extrabold text-white">Contabilização Fracionada por Padrão Motor (1,0 Primário · 0,5 Secundário)</h3>
-              <p class="text-xs text-slate-400">Volume semanal acumulado de séries efetivas vs. metas prescritas</p>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">Contabilização Fracionada por Padrão Motor (1,0 Primário · 0,5 Secundário)</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Volume semanal acumulado de séries efetivas vs. metas prescritas</p>
             </div>
-            <button onclick="autoAdjustTargetsByArchitecture()" class="coach-only px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-bold">
-              Sugerir Metas pela Arquitetura (${getCurrentWeek().architecture})
+            <button id="suggestTargetsBtn" onclick="autoAdjustTargetsByArchitecture()" class="coach-only px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-extrabold">
+              Sugerir Metas pela Arquitetura
             </button>
           </div>
           <div id="patternVolumeCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -519,28 +559,28 @@
       </section>
 
       <!-- TAB 3: ANALYTICS & CHARTS -->
-      <section id="view-analytics" class="hidden space-y-4">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <h3 class="text-sm font-extrabold text-white mb-0.5">Carga Interna Diária (sRPE em UA) &amp; Tempo Total</h3>
-            <p class="text-xs text-slate-400 mb-3">Ondulação de carga ao longo do microciclo</p>
+      <section id="view-analytics" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="section-card rounded-2xl p-5 sm:p-6">
+            <h2 class="text-base font-extrabold text-white mb-0.5">Carga Interna Diária (sRPE em UA) &amp; Tempo Total</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mb-4">Ondulação de carga ao longo do microciclo</p>
             <div class="h-64"><canvas id="srpeDailyChart"></canvas></div>
           </div>
-          <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <h3 class="text-sm font-extrabold text-white mb-0.5">Séries Efetivas vs. Meta por Padrão Motor</h3>
-            <p class="text-xs text-slate-400 mb-3">Equilíbrio estrutural e neuromuscular</p>
+          <div class="section-card rounded-2xl p-5 sm:p-6">
+            <h2 class="text-base font-extrabold text-white mb-0.5">Séries Efetivas vs. Meta por Padrão Motor</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mb-4">Equilíbrio estrutural e neuromuscular</p>
             <div class="h-64"><canvas id="patternVolumeChart"></canvas></div>
           </div>
         </div>
       </section>
 
       <!-- TAB 4: EXERCISE & CARDIO LIBRARY -->
-      <section id="view-library" class="hidden space-y-4">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section id="view-library" class="hidden space-y-6">
+        <div class="section-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#242f42] pb-3.5">
             <div>
-              <h3 class="text-base font-extrabold text-white">Biblioteca de Exercícios &amp; Modalidades de Cardio</h3>
-              <p class="text-xs text-slate-400">Gerencie o banco de exercícios de força, futebol e modalidades aeróbias/anaeróbias</p>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">Biblioteca de Exercícios &amp; Modalidades de Cardio</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Gerencie o banco de exercícios de força, futebol, voleibol e modalidades aeróbias/anaeróbias</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <input id="librarySearchInput" type="text" oninput="renderLibraryTable()" placeholder="Buscar exercício..." class="input-lab rounded-xl px-3 py-2 text-xs" />
@@ -556,7 +596,7 @@
             </div>
           </div>
 
-          <div class="coach-only grid grid-cols-1 sm:grid-cols-12 gap-2.5 elevated-box p-3 rounded-xl">
+          <div class="coach-only grid grid-cols-1 sm:grid-cols-12 gap-2.5 elevated-box p-3.5 rounded-xl">
             <div class="sm:col-span-4">
               <input id="newExName" type="text" placeholder="Nome do novo exercício" class="input-lab w-full rounded-lg px-2.5 py-2 text-xs" />
             </div>
@@ -586,9 +626,9 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto max-h-[460px]">
+          <div class="overflow-x-auto max-h-[460px] rounded-xl border border-[#242f42]">
             <table class="w-full text-left border-collapse text-xs">
-              <thead class="sticky top-0 bg-[#10141d] border-b border-[#1f2737] text-slate-400 uppercase text-[10px]">
+              <thead class="sticky top-0 bg-[#161c28] border-b border-[#2d384e] text-slate-200 font-extrabold">
                 <tr>
                   <th class="py-2.5 px-3">Exercício</th>
                   <th class="py-2.5 px-3">Padrão Primário (1,0)</th>
@@ -597,7 +637,7 @@
                   <th class="py-2.5 px-3 text-right">Ação</th>
                 </tr>
               </thead>
-              <tbody id="libraryTableBody" class="divide-y divide-[#1f2737]/70"></tbody>
+              <tbody id="libraryTableBody" class="divide-y divide-[#1f2737]/80"></tbody>
             </table>
           </div>
         </div>
@@ -606,34 +646,56 @@
     </main>
   </div>
 
-  <!-- ATHLETE MODAL -->
+  <!-- ATHLETE MODAL WITH SEX, BIRTH DATE, CATEGORY & GOAL -->
   <div id="athleteModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-4">
-      <h3 id="athleteModalTitle" class="text-base font-extrabold text-white">Novo Atleta</h3>
+    <div class="section-card rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <h3 id="athleteModalTitle" class="text-base sm:text-lg font-extrabold text-white">Novo Atleta</h3>
       <div class="space-y-3">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Nome do Atleta</label>
-          <input id="modalAthleteName" type="text" class="input-lab w-full rounded-xl px-3 py-2 text-sm" placeholder="Ex.: Lucas Silva" />
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nome do Atleta</label>
+          <input id="modalAthleteName" type="text" class="input-lab w-full rounded-xl px-3 py-2 text-sm" placeholder="Ex.: Rhânia Camile de Sousa Silva" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Modalidade / Posição</label>
-            <input id="modalAthleteSport" type="text" class="input-lab w-full rounded-xl px-3 py-2 text-sm" placeholder="Futebol · Volante" />
+            <label class="block text-xs font-bold text-slate-300 mb-1">Sexo</label>
+            <select id="modalAthleteSex" class="input-lab w-full rounded-xl px-3 py-2 text-sm">
+              <option value="Feminino">Feminino</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Não informado">Não informado</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Massa Corporal (kg)</label>
-            <input id="modalAthleteWeight" type="number" step="0.1" class="input-lab w-full rounded-xl px-3 py-2 text-sm font-mono" placeholder="76.5" />
+            <label class="block text-xs font-bold text-slate-300 mb-1">Data de Nascimento</label>
+            <input id="modalAthleteBirth" type="date" class="input-lab w-full rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Categoria</label>
+            <input id="modalAthleteCategory" type="text" class="input-lab w-full rounded-xl px-3 py-2 text-sm" placeholder="Ex.: Adulto / Profissional" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Modalidade / Posição</label>
+            <input id="modalAthleteSport" type="text" class="input-lab w-full rounded-xl px-3 py-2 text-sm" placeholder="Ex.: Voleibol · Ponteira" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Massa Corporal (kg)</label>
+            <input id="modalAthleteWeight" type="number" step="0.1" class="input-lab w-full rounded-xl px-3 py-2 text-sm" placeholder="73.0" />
           </div>
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Observações Fisiológicas</label>
-          <textarea id="modalAthleteNotes" rows="2" class="input-lab w-full rounded-xl px-3 py-2 text-sm" placeholder="Ex.: Controle de carga aguda/crônica e VBT"></textarea>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Objetivo do Atleta</label>
+          <input id="modalAthleteGoal" type="text" class="input-lab w-full rounded-xl px-3 py-2 text-sm" placeholder="Ex.: Potência de salto, força de membros e controle sRPE" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Observações Clínicas / Fisiológicas</label>
+          <textarea id="modalAthleteNotes" rows="2" class="input-lab w-full rounded-xl px-3 py-2 text-sm" placeholder="Histórico médico, ciclo, exames ou observações..."></textarea>
         </div>
       </div>
       <div class="flex items-center justify-between pt-2">
-        <button id="deleteAthleteBtn" onclick="deleteCurrentAthlete()" class="hidden px-3 py-2 rounded-xl bg-rose-950/70 border border-rose-800 text-rose-300 text-xs font-semibold">Excluir</button>
+        <button id="deleteAthleteBtn" onclick="deleteCurrentAthlete()" class="hidden px-3 py-2 rounded-xl bg-rose-950/70 border border-rose-800 text-rose-300 text-xs font-bold">Excluir</button>
         <div class="flex items-center gap-2 ml-auto">
-          <button onclick="closeModal('athleteModal')" class="px-3 py-2 rounded-xl bg-[#161c28] text-slate-300 text-xs font-semibold">Cancelar</button>
+          <button onclick="closeModal('athleteModal')" class="px-3.5 py-2 rounded-xl bg-[#161c28] text-slate-300 text-xs font-semibold">Cancelar</button>
           <button onclick="saveAthleteModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Salvar</button>
         </div>
       </div>
@@ -642,17 +704,17 @@
 
   <!-- BACKUP / PIN MODAL -->
   <div id="backupModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-4">
-      <h3 class="text-base font-extrabold text-white">Backup JSON &amp; PIN do Treinador</h3>
+    <div class="section-card rounded-2xl max-w-md w-full p-5 space-y-4">
+      <h3 class="text-base sm:text-lg font-extrabold text-white">Backup JSON &amp; PIN do Treinador</h3>
       <div class="space-y-3">
-        <div class="elevated-box rounded-xl p-3 space-y-2">
+        <div class="elevated-box rounded-xl p-3.5 space-y-2">
           <div class="text-xs font-bold text-slate-200">PIN de Acesso (Modo Treinador)</div>
           <div class="flex gap-2">
             <input id="coachPinInput" type="password" maxlength="8" placeholder="Novo PIN (padrão: 1234)" class="input-lab flex-1 rounded-lg px-3 py-1.5 text-xs" />
             <button onclick="updateCoachPin()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold">Salvar PIN</button>
           </div>
         </div>
-        <div class="elevated-box rounded-xl p-3 space-y-2">
+        <div class="elevated-box rounded-xl p-3.5 space-y-2">
           <div class="text-xs font-bold text-slate-200">Exportar / Restaurar Dados</div>
           <div class="flex flex-wrap gap-2">
             <button onclick="downloadJSONBackup()" class="px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Baixar Backup (.json)</button>
@@ -673,7 +735,7 @@
   <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden bg-[#10141d] border border-emerald-500/50 text-emerald-300 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-bold"></div>
 
   <script>
-    const STORAGE_KEY = 'vsl_binary_ct_v4';
+const STORAGE_KEY = 'vsl_binary_ct_v4';
 
     const CARDIO_TYPES = [
       'Cardio-jogo',
@@ -809,7 +871,7 @@
       };
     }
 
-    function createDefaultAthlete(name = 'Atleta Modelo — Futebol', sport = 'Futebol · Profissional', weight = 76.0, notes = 'Monitoramento semanal por arquitetura de bloco, VBT, cardio/jogo e sRPE diária.') {
+    function createDefaultAthlete(name = 'Atleta Modelo — Futebol', sport = 'Futebol · Profissional', weight = 76.0, notes = 'Monitoramento semanal por arquitetura de bloco, VBT, cardio/jogo e sRPE diária.', sex = 'Masculino', birthDate = '1999-05-14', category = 'Profissional', goal = 'Otimização de força, potência neuromuscular e controle de carga sRPE') {
       const wk1 = createDefaultWeek('Microciclo 01', 'Força');
       wk1.days[0].exercises.push({
         uid: 'item-' + Date.now(),
@@ -837,6 +899,10 @@
         sport,
         weight,
         notes,
+        sex: sex || 'Não informado',
+        birthDate: birthDate || '',
+        category: category || sport || 'Geral',
+        goal: goal || 'Desempenho físico e controle de carga'
         selectedWeekId: wk1.id,
         weeks: [wk1]
       };
@@ -849,6 +915,10 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.athletes) && parsed.athletes.length > 0) {
             parsed.athletes.forEach(a => {
+          if (!a.sex) a.sex = 'Não informado';
+          if (!a.birthDate) a.birthDate = '';
+          if (!a.category) a.category = a.sport || 'Geral';
+          if (!a.goal) a.goal = 'Controle de carga, performance e recuperação';
               (a.weeks || []).forEach(w => {
                 (w.days || []).forEach(d => {
                   if (!Array.isArray(d.cardios)) d.cardios = [];
@@ -1086,6 +1156,10 @@
       document.getElementById('modalAthleteName').value = mode === 'create' ? '' : ath.name;
       document.getElementById('modalAthleteSport').value = mode === 'create' ? '' : ath.sport;
       document.getElementById('modalAthleteWeight').value = mode === 'create' ? '' : ath.weight;
+      if (document.getElementById('modalAthleteSex')) document.getElementById('modalAthleteSex').value = mode === 'create' ? 'Masculino' : (ath.sex || 'Não informado');
+      if (document.getElementById('modalAthleteBirth')) document.getElementById('modalAthleteBirth').value = mode === 'create' ? '' : (ath.birthDate || '');
+      if (document.getElementById('modalAthleteCategory')) document.getElementById('modalAthleteCategory').value = mode === 'create' ? '' : (ath.category || '');
+      if (document.getElementById('modalAthleteGoal')) document.getElementById('modalAthleteGoal').value = mode === 'create' ? '' : (ath.goal || '');
       document.getElementById('modalAthleteNotes').value = mode === 'create' ? '' : ath.notes;
       document.getElementById('deleteAthleteBtn').classList.toggle('hidden', mode === 'create' || state.athletes.length <= 1);
       document.getElementById('athleteModal').classList.remove('hidden');
@@ -1096,10 +1170,14 @@
       if (!name) return alert('Informe o nome do atleta.');
       const sport = document.getElementById('modalAthleteSport').value.trim() || 'Futebol';
       const weight = parseFloat(document.getElementById('modalAthleteWeight').value) || 75;
+      const sex = document.getElementById('modalAthleteSex') ? document.getElementById('modalAthleteSex').value : 'Não informado';
+      const birthDate = document.getElementById('modalAthleteBirth') ? document.getElementById('modalAthleteBirth').value : '';
+      const category = document.getElementById('modalAthleteCategory') ? document.getElementById('modalAthleteCategory').value.trim() : sport;
+      const goal = document.getElementById('modalAthleteGoal') ? document.getElementById('modalAthleteGoal').value.trim() : '';
       const notes = document.getElementById('modalAthleteNotes').value.trim();
 
       if (athleteModalMode === 'create') {
-        const newAth = createDefaultAthlete(name, sport, weight, notes);
+        const newAth = createDefaultAthlete(name, sport, weight, notes, sex, birthDate, category, goal);
         state.athletes.push(newAth);
         state.selectedAthleteId = newAth.id;
         showToast('Atleta criado!');
@@ -1108,6 +1186,10 @@
         ath.name = name;
         ath.sport = sport;
         ath.weight = weight;
+        ath.sex = sex;
+        ath.birthDate = birthDate;
+        ath.category = category || sport;
+        ath.goal = goal || ath.goal || '';
         ath.notes = notes;
         showToast('Atleta atualizado!');
       }
@@ -1212,6 +1294,12 @@
     }
 
     // DAY CONFIGURATION
+    function focusDayFromTable(dayKey) {
+      selectDay(dayKey);
+      const el = document.getElementById('activeDayWorkspace');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function selectDay(dayKey) {
       const wk = getCurrentWeek();
       wk.selectedDayKey = dayKey;
@@ -1549,6 +1637,28 @@
       applyAccessPermissions();
     }
 
+    function formatBirthAndAge(birthDateStr) {
+      if (!birthDateStr) return 'Não informada';
+      const parts = birthDateStr.split('-');
+      let formatted = birthDateStr;
+      let ageText = '';
+      if (parts.length === 3) {
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        const dt = new Date(y, m, d);
+        if (!isNaN(dt.getTime())) {
+          formatted = dt.toLocaleDateString('pt-BR');
+          const today = new Date();
+          let age = today.getFullYear() - y;
+          const mDiff = today.getMonth() - m;
+          if (mDiff < 0 || (mDiff === 0 && today.getDate() < d)) age--;
+          if (age >= 0 && age < 120) ageText = ` (${age} anos)`;
+        }
+      }
+      return `${formatted}${ageText}`;
+    }
+
     function renderAthleteHeader() {
       const select = document.getElementById('athleteSelect');
       select.innerHTML = state.athletes.map(a => `<option value="${a.id}" ${a.id === state.selectedAthleteId ? 'selected' : ''}>${a.name}</option>`).join('');
@@ -1557,11 +1667,27 @@
       const wk = getCurrentWeek();
       document.getElementById('sidebarAthleteMeta').textContent = `${ath.sport} · ${ath.weight} kg`;
       document.getElementById('mainAthleteHeading').textContent = ath.name;
-      document.getElementById('mainAthleteNotes').textContent = ath.notes || 'Sem observações fisiológicas cadastradas.';
+      document.getElementById('mainAthleteNotes').textContent = ath.notes || 'Sem observações clínicas ou fisiológicas cadastradas.';
+
+      if (document.getElementById('heroAthleteSex')) {
+        document.getElementById('heroAthleteSex').textContent = ath.sex || 'Não informado';
+      }
+      if (document.getElementById('heroAthleteBirth')) {
+        document.getElementById('heroAthleteBirth').textContent = formatBirthAndAge(ath.birthDate);
+      }
+      if (document.getElementById('heroAthleteCategory')) {
+        document.getElementById('heroAthleteCategory').textContent = ath.category || ath.sport || 'Geral';
+      }
+      if (document.getElementById('heroAthleteGoal')) {
+        document.getElementById('heroAthleteGoal').textContent = ath.goal || wk.objective || 'Desempenho físico e controle de carga';
+      }
+      if (document.getElementById('suggestTargetsBtn')) {
+        document.getElementById('suggestTargetsBtn').textContent = `Sugerir Metas pela Arquitetura (${wk.architecture})`;
+      }
 
       const pill = document.getElementById('weekArchPill');
       pill.textContent = `Bloco: ${wk.architecture}`;
-      pill.className = `text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${getArchPillClass(wk.architecture)}`;
+      pill.className = `text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wide ${getArchPillClass(wk.architecture)}`;
 
       document.getElementById('weekArchitectureSelect').value = wk.architecture;
       document.getElementById('weekObjectiveInput').value = wk.objective || '';
@@ -1766,21 +1892,28 @@
         const cardiosText = (d.cardios || []).length > 0
           ? d.cardios.map(c => `${c.type} (${c.duration}m)`).join(', ')
           : '—';
+        const isCurr = d.key === wk.selectedDayKey;
         return `
-          <tr onclick="selectDay('${d.key}')" class="cursor-pointer hover:bg-[#161c28] transition ${d.key === wk.selectedDayKey ? 'bg-emerald-950/20' : ''}">
-            <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">${d.short} <span class="text-slate-400 font-normal">(${d.tag || '-'})</span></td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
+          <tr onclick="focusDayFromTable('${d.key}')" title="Clique para abrir e editar ${d.name}" class="cursor-pointer transition border-l-4 ${isCurr ? 'bg-emerald-500/10 border-l-emerald-400 hover:bg-emerald-500/15' : 'border-l-transparent hover:bg-[#1a2232]'}">
+            <td class="py-3 px-3.5 font-semibold text-white whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-[#0b0e14] border border-[#2d384e] text-xs font-bold text-emerald-300">${d.short}</span>
+                <span class="text-slate-400 text-xs">${d.tag || '-'}</span>
+                ${isCurr ? '<span class="text-xs font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full">Ativo</span>' : ''}
+              </div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
               ${d.isRest
-                ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[11px]">Dia Off</span>'
-                : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${getArchPillClass(d.architecture)}">${d.architecture}</span>`
+                ? '<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-semibold">Dia Off</span>'
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${getArchPillClass(d.architecture)}">${d.architecture}</span>`
               }
             </td>
-            <td class="py-2.5 px-3 text-slate-200">${d.isRest ? 'Descanso / Recuperação' : (d.focus || '—')}</td>
-            <td class="py-2.5 px-3 text-cyan-300 font-medium">${d.isRest ? '—' : cardiosText}</td>
-            <td class="py-2.5 px-3 text-right font-mono text-cyan-400 font-semibold whitespace-nowrap">${d.isRest ? 0 : (d.duration || 0)} min</td>
-            <td class="py-2.5 px-3 text-right font-mono text-slate-300 whitespace-nowrap">${d.isRest ? '0.0' : (Number(d.rpe) || 0).toFixed(1)}</td>
-            <td class="py-2.5 px-3 text-right font-mono font-extrabold text-amber-400 whitespace-nowrap">${srpe} UA</td>
-            <td class="py-2.5 px-3 text-right font-mono text-emerald-400 font-semibold">${setsCount}</td>
+            <td class="py-3 px-3 text-slate-200 font-medium">${d.isRest ? 'Descanso / Recuperação' : (d.focus || '—')}</td>
+            <td class="py-3 px-3 text-cyan-300 font-semibold">${d.isRest ? '—' : cardiosText}</td>
+            <td class="py-3 px-3 text-right font-semibold text-cyan-300 whitespace-nowrap">${d.isRest ? 0 : (d.duration || 0)} min</td>
+            <td class="py-3 px-3 text-right text-slate-200 whitespace-nowrap">${d.isRest ? '0.0' : (Number(d.rpe) || 0).toFixed(1)}</td>
+            <td class="py-3 px-3 text-right font-bold text-amber-300 whitespace-nowrap">${srpe} UA</td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-300">${setsCount}</td>
           </tr>
         `;
       }).join('');
@@ -2041,6 +2174,7 @@
     }
 
     renderAll();
+  
   </script>
 </body>
 </html>
