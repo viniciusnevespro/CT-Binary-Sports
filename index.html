@@ -288,7 +288,7 @@
       <div id="studentEmptyWorkoutState" class="hidden lab-card p-8 text-center space-y-2">
         <h3 class="lab-heading text-base sm:text-lg">Não há treino disponível ainda para esta semana</h3>
         <p class="lab-subtitle max-w-xl mx-auto">
-          O treinador ainda não programou treinos com séries, duração, intensidade ou exercícios para este atleta na semana selecionada.
+          O treinador ainda não programou treinos com séries, duração, intensidade, cardio ou exercícios para este atleta na semana selecionada.
         </p>
       </div>
 
@@ -433,7 +433,7 @@
           <div id="kpiWeekJumps" class="text-xl font-bold text-slate-100 font-mono-num mt-1"></div>
           <div class="text-xs text-slate-400 mt-0.5">Demanda pliométrica</div>
         </div>
-        <div class="lab-card p-4">
+        <div class="lab-card p-4 col-span-2 lg:col-span-1">
           <div class="text-xs text-slate-400">Sessões Ativas</div>
           <div id="kpiWeekSessions" class="text-xl font-bold text-violet-300 font-mono-num mt-1"></div>
           <div class="text-xs text-slate-400 mt-0.5">Dias com programação</div>
@@ -461,6 +461,25 @@
       <div id="microAlertsBox" class="hidden lab-card p-4 border-amber-500/35 bg-amber-950/15 space-y-2">
         <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Alertas de Carga &amp; Assimetria</h3>
         <ul id="microAlertsList" class="space-y-1 text-xs sm:text-sm text-amber-100/90 list-disc list-inside"></ul>
+      </div>
+
+      <div class="lab-card p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div>
+            <h3 class="lab-heading text-base">Controle Semanal (Segunda a Domingo)</h3>
+            <p class="lab-subtitle !text-xs">Visualize a distribuição da semana inteira ou filtre entre Segunda a Sexta e dias específicos.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="filterDaysAllBtn" onclick="setWeekDayFilter('all')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-xs font-semibold transition">
+              Semana Completa (7d)
+            </button>
+            <button type="button" id="filterDaysWorkweekBtn" onclick="setWeekDayFilter('workweek')" class="clean-btn">
+              Seg a Sex (5d)
+            </button>
+          </div>
+        </div>
+
+        <div id="weeklyStripContainer" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
       </div>
 
       <div id="daysGridContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -657,13 +676,13 @@
     const PIN_LOCKOUT_MS = 30 * 1000;
 
     const DAYS_OF_WEEK = [
-      { key: 'seg', label: 'Segunda-feira' },
-      { key: 'ter', label: 'Terça-feira' },
-      { key: 'qua', label: 'Quarta-feira' },
-      { key: 'qui', label: 'Quinta-feira' },
-      { key: 'sex', label: 'Sexta-feira' },
-      { key: 'sab', label: 'Sábado' },
-      { key: 'dom', label: 'Domingo' }
+      { key: 'seg', short: 'Seg', label: 'Segunda-feira' },
+      { key: 'ter', short: 'Ter', label: 'Terça-feira' },
+      { key: 'qua', short: 'Qua', label: 'Quarta-feira' },
+      { key: 'qui', short: 'Qui', label: 'Quinta-feira' },
+      { key: 'sex', short: 'Sex', label: 'Sexta-feira' },
+      { key: 'sab', short: 'Sáb', label: 'Sábado' },
+      { key: 'dom', short: 'Dom', label: 'Domingo' }
     ];
 
     const ARCHITECTURES = [
@@ -674,13 +693,95 @@
       { id: '5', label: '5. Manutenção / Microdose / Priming', pillClass: 'arch-sky' },
       { id: '6', label: '6. Jogo Competitivo', pillClass: 'arch-rose' },
       { id: '7', label: '7. Jogo Amistoso', pillClass: 'arch-amber' },
-      { id: '8', label: '8. Treino Campo/Quadra', pillClass: 'arch-slate' }
+      { id: '8', label: '8. Treino Campo/Quadra', pillClass: 'arch-slate' },
+      { id: '9', label: '9. Bloco Estrutural: Força & Hipertrofia (Acúmulo)', pillClass: 'arch-violet' }
     ];
+
+    const CARDIO_TYPES = [
+      { id: 'none', label: 'Sem Cardio Programado', badgeClass: 'arch-slate' },
+      { id: 'jogo', label: 'Cardio Jogo', badgeClass: 'arch-rose' },
+      { id: 'hiit', label: 'Cardio HIIT', badgeClass: 'arch-amber' },
+      { id: 'recuperativo', label: 'Cardio Recuperativo', badgeClass: 'arch-emerald' },
+      { id: 'volume', label: 'Cardio para Volume', badgeClass: 'arch-sky' }
+    ];
+
+    const EXERCISE_LIBRARY = [
+      {
+        category: 'Joelho Dominante (Força & Potência)',
+        items: [
+          { name: 'Agachamento Livre com Barra (Back Squat)', pattern: 'Joelho Dominante', sets: 4, reps: '6-8', rir: '2', vl: '12%' },
+          { name: 'Agachamento Frontal (Front Squat)', pattern: 'Joelho Dominante', sets: 4, reps: '5-6', rir: '2', vl: '10%' },
+          { name: 'Agachamento Barra Hexagonal (Trap Bar)', pattern: 'Joelho / Quadril', sets: 4, reps: '5', rir: '2', vl: '10%' },
+          { name: 'Agachamento Búlgaro (Rear Foot Elevated Split Squat)', pattern: 'Unilateral Joelho', sets: 3, reps: '8/lado', rir: '2', vl: '12%' },
+          { name: 'Afundo / Passada com Halteres', pattern: 'Unilateral Joelho', sets: 3, reps: '8/lado', rir: '2', vl: '12%' },
+          { name: 'Step-Up Explosivo na Caixa', pattern: 'Unilateral Potência', sets: 3, reps: '6/lado', rir: '3', vl: '8%' },
+          { name: 'Leg Press 45° (Ênfase Concêntrica Rápida)', pattern: 'Joelho Dominante', sets: 3, reps: '8-10', rir: '2', vl: '15%' },
+          { name: 'Cadeira Extensora Isométrica / Concêntrica', pattern: 'Isolado Quadríceps', sets: 3, reps: '10-12', rir: '2', vl: '15%' }
+        ]
+      },
+      {
+        category: 'Quadril Dominante & Cadeia Posterior',
+        items: [
+          { name: 'Levantamento Terra (Deadlift)', pattern: 'Quadril Dominante', sets: 4, reps: '4-5', rir: '2', vl: '10%' },
+          { name: 'RDL (Romanian Deadlift) com Barra', pattern: 'Quadril Dominante', sets: 3, reps: '8', rir: '2', vl: '10%' },
+          { name: 'RDL Unilateral com Halter / Kettlebell', pattern: 'Unilateral Quadril', sets: 3, reps: '8/lado', rir: '2', vl: '10%' },
+          { name: 'Hip Thrust com Barra (Elevação Pélvica)', pattern: 'Extensão de Quadril', sets: 4, reps: '6-8', rir: '2', vl: '12%' },
+          { name: 'Nordic Hamstring Curl (Nórdico Excêntrico)', pattern: 'Prevenção Isquiotibiais', sets: 3, reps: '5-6', rir: '2', vl: '—' },
+          { name: 'Mesa Flexora (Ênfase Excêntrica 3s)', pattern: 'Flexão de Joelho', sets: 3, reps: '8-10', rir: '2', vl: '15%' },
+          { name: 'Kettlebell Swing (Potência de Quadril)', pattern: 'Balístico Quadril', sets: 4, reps: '10-12', rir: '3', vl: '8%' }
+        ]
+      },
+      {
+        category: 'Pliometria, Saltos & Potência (RFD)',
+        items: [
+          { name: 'CMJ (Salto Vertical com Contramovimento)', pattern: 'Pliometria Vertical', sets: 4, reps: '4-5', rir: '4', vl: '5%' },
+          { name: 'Squat Jump (Salto sem Contramovimento)', pattern: 'Potência Concêntrica', sets: 4, reps: '4-5', rir: '4', vl: '5%' },
+          { name: 'Drop Jump (Salto em Profundidade — Reatividade)', pattern: 'Ciclo Alongamento-Encurtamento', sets: 3, reps: '5', rir: '4', vl: '5%' },
+          { name: 'Box Jump (Salto na Caixa)', pattern: 'Pliometria Baixo Impacto', sets: 3, reps: '5', rir: '4', vl: '5%' },
+          { name: 'Saltos Horizontais (Broad Jump / Bounds)', pattern: 'Pliometria Horizontal', sets: 3, reps: '4-6', rir: '4', vl: '5%' },
+          { name: 'Pogo Jumps (Saltitos Reativos de Tornozelo)', pattern: 'Rigidez Tendínea', sets: 3, reps: '12-15', rir: '4', vl: '5%' },
+          { name: 'Lançamento de Medicine Ball (Chest / Rotational Pass)', pattern: 'Potência Membros Superiores', sets: 3, reps: '6', rir: '4', vl: '5%' }
+        ]
+      },
+      {
+        category: 'Empurrar (Horizontal & Vertical)',
+        items: [
+          { name: 'Supino Reto com Barra', pattern: 'Empurrar Horizontal', sets: 4, reps: '6-8', rir: '2', vl: '12%' },
+          { name: 'Supino Inclinado com Halteres', pattern: 'Empurrar Horizontal', sets: 3, reps: '8-10', rir: '2', vl: '15%' },
+          { name: 'Flexão de Braços Pliométrica / Explosiva', pattern: 'Potência Empurrar', sets: 3, reps: '6-8', rir: '3', vl: '8%' },
+          { name: 'Desenvolvimento Militar (Overhead Press)', pattern: 'Empurrar Vertical', sets: 3, reps: '6-8', rir: '2', vl: '12%' },
+          { name: 'Landmine Press Unilateral', pattern: 'Empurrar Diagonal / Core', sets: 3, reps: '8/lado', rir: '2', vl: '10%' }
+        ]
+      },
+      {
+        category: 'Puxar (Horizontal & Vertical)',
+        items: [
+          { name: 'Barra Fixa (Pull-Up / Chin-Up)', pattern: 'Puxar Vertical', sets: 4, reps: '6-8', rir: '2', vl: '12%' },
+          { name: 'Puxada Alta na Polia (Lat Pulldown)', pattern: 'Puxar Vertical', sets: 3, reps: '8-10', rir: '2', vl: '15%' },
+          { name: 'Remada Curvada com Barra', pattern: 'Puxar Horizontal', sets: 4, reps: '6-8', rir: '2', vl: '12%' },
+          { name: 'Remada Unilateral com Halter (Serrote)', pattern: 'Puxar Unilateral', sets: 3, reps: '8-10/lado', rir: '2', vl: '12%' },
+          { name: 'Face Pull na Polia (Estabilidade Escapular)', pattern: 'Saúde do Ombro', sets: 3, reps: '12-15', rir: '3', vl: '—' }
+        ]
+      },
+      {
+        category: 'Core, Estabilidade & Regenerativo',
+        items: [
+          { name: 'Pallof Press (Anti-Rotação)', pattern: 'Estabilidade Core', sets: 3, reps: '10/lado', rir: '3', vl: '—' },
+          { name: 'Copenhagen Plank (Adutores & Pelve)', pattern: 'Prevenção Pubalgia', sets: 3, reps: '20-30s/lado', rir: '3', vl: '—' },
+          { name: 'Prancha Abdominal / RKC Plank', pattern: 'Anti-Extensão Core', sets: 3, reps: '30-45s', rir: '3', vl: '—' },
+          { name: 'Farmer Walk (Caminhada do Fazendeiro)', pattern: 'Estabilidade Global', sets: 3, reps: '25-30m', rir: '3', vl: '—' },
+          { name: 'Mobilidade Torácica e Quadril (Fluxo Regenerativo)', pattern: 'Regenerativo / Mobilidade', sets: 2, reps: '8-10', rir: '—', vl: '—' }
+        ]
+      }
+    ];
+
+    const FLAT_EXERCISE_LIBRARY = EXERCISE_LIBRARY.flatMap(g => g.items);
 
     let chartLongitudinal = null;
     let chartVolume = null;
     let chartLoad = null;
     let studentModalMode = 'create';
+    let weekDayFilter = 'all';
     let isCoachAuthenticated = false;
     let portalMode = 'student';
     let cloudStatus = { state: 'local', message: 'Modo local ativo.', lastSyncedAt: 0 };
@@ -794,6 +895,10 @@
       return ARCHITECTURES.find(a => a.id === String(archId)) || ARCHITECTURES[0];
     }
 
+    function getCardioInfo(cardioType) {
+      return CARDIO_TYPES.find(c => c.id === String(cardioType)) || CARDIO_TYPES[0];
+    }
+
     function computeDayJumpsTotal(day) {
       if (!day || typeof day !== 'object') return 0;
       const direct = Number(day.jumps) || 0;
@@ -844,7 +949,17 @@
       const hasRpe = (Number(day.rpe) || 0) > 0;
       const hasExercises = Array.isArray(day.exercises) && day.exercises.length > 0;
       const hasObjective = Boolean((day.objective || '').trim());
-      return hasMinutes || hasSets || hasJumps || hasRpe || hasExercises || hasObjective;
+      const hasCardio = Boolean(day.cardio && day.cardio.type && day.cardio.type !== 'none');
+      return hasMinutes || hasSets || hasJumps || hasRpe || hasExercises || hasObjective || hasCardio;
+    }
+
+    function createEmptyDayCardio() {
+      return {
+        type: 'none',
+        durationMin: 0,
+        intensity: '',
+        notes: ''
+      };
     }
 
     function createEmptyDayFeedback() {
@@ -870,6 +985,7 @@
         sets: 0,
         rpe: 0,
         jumps: 0,
+        cardio: createEmptyDayCardio(),
         exercises: [],
         feedback: createEmptyDayFeedback()
       };
@@ -886,9 +1002,15 @@
             sets: 18,
             rpe: 6.5,
             jumps: 24,
+            cardio: {
+              type: 'recuperativo',
+              durationMin: 15,
+              intensity: 'Zona 1-2 (60-70% FCmáx)',
+              notes: 'Bike leve pós-sessão para soltura'
+            },
             exercises: [
-              { id: 'ex-1', name: 'Agachamento Barra Guiada / Livre', pattern: 'Joelho Dominante', sets: 4, rir: '2', vl: '12%', notes: 'Cadência controlada' },
-              { id: 'ex-2', name: 'RDL com Halteres', pattern: 'Quadril Dominante', sets: 3, rir: '2', vl: '10%', notes: 'Ênfase alongamento' }
+              { id: 'ex-1', name: 'Agachamento Livre com Barra (Back Squat)', pattern: 'Joelho Dominante', sets: 4, reps: '6-8', rir: '2', vl: '12%', notes: 'Cadência controlada' },
+              { id: 'ex-2', name: 'RDL (Romanian Deadlift) com Barra', pattern: 'Quadril Dominante', sets: 3, reps: '8', rir: '2', vl: '10%', notes: 'Ênfase alongamento' }
             ],
             feedback: createEmptyDayFeedback()
           };
@@ -961,7 +1083,18 @@
                       sets: Number(srcDay.sets) || 0,
                       rpe: Number(srcDay.rpe) || 0,
                       jumps: Number(srcDay.jumps) || 0,
-                      exercises: Array.isArray(srcDay.exercises) ? srcDay.exercises : [],
+                      cardio: {
+                        type: CARDIO_TYPES.some(c => c.id === String(srcDay.cardio?.type)) ? String(srcDay.cardio.type) : 'none',
+                        durationMin: Number(srcDay.cardio?.durationMin) || 0,
+                        intensity: String(srcDay.cardio?.intensity || ''),
+                        notes: String(srcDay.cardio?.notes || '')
+                      },
+                      exercises: Array.isArray(srcDay.exercises)
+                        ? srcDay.exercises.map(ex => ({
+                            ...ex,
+                            reps: String(ex.reps || '')
+                          }))
+                        : [],
                       feedback: {
                         completed: Boolean(srcDay.feedback?.completed),
                         actualRpe: srcDay.feedback?.actualRpe ?? '',
@@ -1168,6 +1301,11 @@
       render();
     };
 
+    window.setWeekDayFilter = function(filterValue) {
+      weekDayFilter = filterValue || 'all';
+      renderMicrocycleTab();
+    };
+
     window.updateWeekMeta = function(field, value) {
       if (!isCoachAuthenticated || !state.coachMode) return;
       const week = getActiveWeek();
@@ -1252,20 +1390,83 @@
       renderPrintTab();
     };
 
+    window.updateDayCardio = function(dayKey, field, value) {
+      if (!isCoachAuthenticated || !state.coachMode) return;
+      const week = getActiveWeek();
+      const day = week?.days?.[dayKey];
+      if (!day) return;
+      if (!day.cardio || typeof day.cardio !== 'object') {
+        day.cardio = createEmptyDayCardio();
+      }
+      if (field === 'type') {
+        day.cardio.type = CARDIO_TYPES.some(c => c.id === String(value)) ? String(value) : 'none';
+        if (day.cardio.type === 'jogo' && !day.cardio.intensity) {
+          day.cardio.intensity = 'Demanda intermitente de partida';
+        } else if (day.cardio.type === 'hiit' && !day.cardio.intensity) {
+          day.cardio.intensity = '90-95% FCmáx / vVO2máx';
+        } else if (day.cardio.type === 'recuperativo' && !day.cardio.intensity) {
+          day.cardio.intensity = 'Zona 1-2 (60-70% FCmáx)';
+        } else if (day.cardio.type === 'volume' && !day.cardio.intensity) {
+          day.cardio.intensity = 'Zona 2-3 (70-82% FCmáx)';
+        }
+      } else if (field === 'durationMin') {
+        day.cardio.durationMin = Math.max(0, Number(value) || 0);
+      } else if (field === 'intensity') {
+        day.cardio.intensity = String(value);
+      } else if (field === 'notes') {
+        day.cardio.notes = String(value);
+      }
+      saveLocalState();
+      renderMicrocycleTab();
+      renderStudentPortalView();
+      renderPrintTab();
+    };
+
     window.addDayExercise = function(dayKey) {
       if (!isCoachAuthenticated || !state.coachMode) return;
       const week = getActiveWeek();
       if (!week || !week.days[dayKey]) return;
       if (!Array.isArray(week.days[dayKey].exercises)) week.days[dayKey].exercises = [];
+      const defaultLib = FLAT_EXERCISE_LIBRARY[0];
       week.days[dayKey].exercises.push({
         id: `ex-${Date.now()}`,
-        name: 'Novo Exercício',
-        pattern: 'Força / Controle',
-        sets: 3,
-        rir: '2',
-        vl: '',
+        name: defaultLib.name,
+        pattern: defaultLib.pattern,
+        sets: defaultLib.sets,
+        reps: defaultLib.reps,
+        rir: defaultLib.rir,
+        vl: defaultLib.vl,
         notes: ''
       });
+      saveLocalState();
+      renderMicrocycleTab();
+      renderStudentPortalView();
+      renderPrintTab();
+    };
+
+    window.selectExerciseFromLibrary = function(dayKey, exId, selectedName) {
+      if (!isCoachAuthenticated || !state.coachMode) return;
+      const week = getActiveWeek();
+      const day = week?.days?.[dayKey];
+      if (!day || !Array.isArray(day.exercises)) return;
+      const ex = day.exercises.find(item => item.id === exId);
+      if (!ex) return;
+
+      if (selectedName === '__CUSTOM__') {
+        ex.name = '';
+        ex.isCustom = true;
+      } else {
+        ex.name = selectedName;
+        ex.isCustom = false;
+        const preset = FLAT_EXERCISE_LIBRARY.find(item => item.name === selectedName);
+        if (preset) {
+          ex.pattern = preset.pattern;
+          ex.sets = preset.sets;
+          ex.reps = preset.reps;
+          ex.rir = preset.rir;
+          ex.vl = preset.vl;
+        }
+      }
       saveLocalState();
       renderMicrocycleTab();
       renderStudentPortalView();
@@ -1830,6 +2031,23 @@
         const arch = getArchInfo(day.arch);
         const jumps = computeDayJumpsTotal(day);
         const exercises = Array.isArray(day.exercises) ? day.exercises : [];
+        const hasCardio = day.cardio && day.cardio.type && day.cardio.type !== 'none';
+        const cardioInfo = getCardioInfo(day.cardio?.type);
+
+        const cardioBlockHtml = hasCardio
+          ? `
+            <div class="bg-[#080e1a] border border-sky-500/30 rounded-xl p-3.5 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Condicionamento Cardiorrespiratório</span>
+                <span class="arch-pill ${cardioInfo.badgeClass}">${cardioInfo.label}</span>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-200 font-mono-num">
+                Duração: <strong>${Number(day.cardio.durationMin) || 0} min</strong>${day.cardio.intensity ? ` · Intensidade: <strong>${day.cardio.intensity}</strong>` : ''}
+              </div>
+              ${day.cardio.notes ? `<p class="text-xs text-slate-400">${day.cardio.notes}</p>` : ''}
+            </div>
+          `
+          : '';
 
         const exercisesHtml = exercises.length > 0
           ? exercises.map(ex => {
@@ -1838,6 +2056,9 @@
                 ex.vl ? `VL%: ${ex.vl}` : '',
                 ex.notes ? ex.notes : ''
               ].filter(Boolean).join(' · ');
+              const volumeLabel = ex.reps
+                ? `${Number(ex.sets || 0)} séries × ${ex.reps} reps`
+                : `${Number(ex.sets || 0)} séries`;
               return `
                 <div class="bg-[#080e1a] border border-slate-800/80 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
@@ -1845,7 +2066,7 @@
                     <div class="text-xs text-slate-400">${ex.pattern || 'Prescrição'}${details ? ` · ${details}` : ''}</div>
                   </div>
                   <div class="text-xs font-semibold text-sky-300 font-mono-num shrink-0">
-                    ${Number(ex.sets || 0)} séries
+                    ${volumeLabel}
                   </div>
                 </div>
               `;
@@ -1887,6 +2108,8 @@
               <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Exercícios da Ficha</div>
               <div class="space-y-2">${exercisesHtml}</div>
             </div>
+
+            ${cardioBlockHtml}
 
             <div class="bg-[#070d19]/90 border border-slate-800/90 rounded-xl p-3.5 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2112,6 +2335,81 @@
           alertsList.innerHTML = '';
         }
       }
+
+      renderWeeklyStrip(week);
+    }
+
+    function renderWeeklyStrip(week) {
+      const stripEl = document.getElementById('weeklyStripContainer');
+      const allBtn = document.getElementById('filterDaysAllBtn');
+      const workweekBtn = document.getElementById('filterDaysWorkweekBtn');
+
+      if (allBtn) {
+        allBtn.className = weekDayFilter === 'all'
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-xs font-semibold transition'
+          : 'clean-btn';
+      }
+      if (workweekBtn) {
+        workweekBtn.className = weekDayFilter === 'workweek'
+          ? 'px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-400/40 text-xs font-semibold transition'
+          : 'clean-btn';
+      }
+
+      if (!stripEl || !week) return;
+      stripEl.innerHTML = DAYS_OF_WEEK.map(d => {
+        const day = week.days[d.key];
+        const scheduled = isDayWorkoutScheduled(day);
+        const srpe = computeDaySRPE(day);
+        const isSelected = weekDayFilter === d.key;
+        const isWorkday = ['seg', 'ter', 'qua', 'qui', 'sex'].includes(d.key);
+
+        let cardClass = 'p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1 ';
+        if (isSelected) {
+          cardClass += 'bg-sky-950/50 border-sky-400/60 ring-1 ring-sky-400/30';
+        } else if (scheduled) {
+          cardClass += 'bg-emerald-950/25 border-emerald-500/35 hover:border-emerald-400/50';
+        } else {
+          cardClass += 'bg-[#080e1a] border-slate-800/80 hover:border-slate-700';
+        }
+
+        return `
+          <button type="button" onclick="setWeekDayFilter('${isSelected ? 'all' : d.key}')" class="${cardClass}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold ${scheduled ? 'text-emerald-200' : 'text-slate-300'}">${d.short}</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded ${isWorkday ? 'bg-slate-800/90 text-slate-300' : 'bg-slate-900 text-slate-500'}">
+                ${scheduled ? 'Ativo' : 'Livre'}
+              </span>
+            </div>
+            <div class="text-xs font-mono-num ${scheduled ? 'text-slate-100 font-semibold' : 'text-slate-500'}">
+              ${srpe} UA · ${Number(day?.sets) || 0}s
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function buildExerciseLibrarySelectHtml(dayKey, ex, disabledAttr) {
+      const currentName = (ex.name || '').trim();
+      const matchedInLib = FLAT_EXERCISE_LIBRARY.some(item => item.name === currentName);
+      const isCustom = Boolean(ex.isCustom) || (currentName !== '' && !matchedInLib);
+
+      const groupsHtml = EXERCISE_LIBRARY.map(group => `
+        <optgroup label="${group.category}">
+          ${group.items.map(item => `<option value="${item.name}" ${item.name === currentName ? 'selected' : ''}>${item.name}</option>`).join('')}
+        </optgroup>
+      `).join('');
+
+      return `
+        <div class="space-y-1.5 flex-1">
+          <select ${disabledAttr} onchange="selectExerciseFromLibrary('${dayKey}', '${ex.id}', this.value)" class="lab-input !py-1 !text-xs">
+            ${groupsHtml}
+            <option value="__CUSTOM__" ${isCustom ? 'selected' : ''}>+ Digitar exercício personalizado...</option>
+          </select>
+          ${isCustom ? `
+            <input type="text" value="${ex.name || ''}" ${disabledAttr} onchange="updateDayExercise('${dayKey}', '${ex.id}', 'name', this.value)" class="lab-input !py-1 !text-xs" placeholder="Digite o nome do exercício" />
+          ` : ''}
+        </div>
+      `;
     }
 
     function renderMicrocycleTab() {
@@ -2128,24 +2426,50 @@
 
       const disabledAttr = state.coachMode ? '' : 'disabled';
 
-      grid.innerHTML = DAYS_OF_WEEK.map(d => {
+      const visibleDays = DAYS_OF_WEEK.filter(d => {
+        if (weekDayFilter === 'workweek') {
+          return ['seg', 'ter', 'qua', 'qui', 'sex'].includes(d.key);
+        }
+        if (weekDayFilter !== 'all') {
+          return d.key === weekDayFilter;
+        }
+        return true;
+      });
+
+      grid.innerHTML = visibleDays.map(d => {
         const day = week.days[d.key];
         const arch = getArchInfo(day.arch);
         const srpe = computeDaySRPE(day);
         const exercises = Array.isArray(day.exercises) ? day.exercises : [];
+        const cardio = day.cardio || createEmptyDayCardio();
+        const cardioActive = cardio.type && cardio.type !== 'none';
+        const cardioInfo = getCardioInfo(cardio.type);
 
         const exRows = exercises.map(ex => `
           <div class="bg-[#070d19] border border-slate-800/80 rounded-lg p-2.5 space-y-2">
-            <div class="flex items-center gap-2">
-              <input type="text" value="${ex.name || ''}" ${disabledAttr} onchange="updateDayExercise('${d.key}', '${ex.id}', 'name', this.value)" class="lab-input !py-1 !text-xs flex-1" placeholder="Nome do exercício" />
-              <input type="number" min="0" value="${ex.sets ?? 0}" ${disabledAttr} onchange="updateDayExercise('${d.key}', '${ex.id}', 'sets', this.value)" class="lab-input !py-1 !text-xs !w-16 font-mono-num" title="Séries" />
-              ${state.coachMode ? `<button type="button" onclick="removeDayExercise('${d.key}', '${ex.id}')" class="text-rose-400 hover:text-rose-200 text-xs px-1.5">✕</button>` : ''}
+            <div class="flex items-start gap-2">
+              ${buildExerciseLibrarySelectHtml(d.key, ex, disabledAttr)}
+              ${state.coachMode ? `<button type="button" onclick="removeDayExercise('${d.key}', '${ex.id}')" class="text-rose-400 hover:text-rose-200 text-xs px-1.5 pt-1">✕</button>` : ''}
             </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <input type="text" value="${ex.pattern || ''}" ${disabledAttr} onchange="updateDayExercise('${d.key}', '${ex.id}', 'pattern', this.value)" class="lab-input !py-1 !text-[11px]" placeholder="Padrão" />
-              <input type="text" value="${ex.rir || ''}" ${disabledAttr} onchange="updateDayExercise('${d.key}', '${ex.id}', 'rir', this.value)" class="lab-input !py-1 !text-[11px]" placeholder="RIR" />
-              <input type="text" value="${ex.vl || ''}" ${disabledAttr} onchange="updateDayExercise('${d.key}', '${ex.id}', 'vl', this.value)" class="lab-input !py-1 !text-[11px]" placeholder="VL%" />
+            <div class="grid grid-cols-4 gap-1.5">
+              <div>
+                <label class="block text-[10px] text-slate-500 mb-0.5">Séries</label>
+                <input type="number" min="0" value="${ex.sets ?? 0}" ${disabledAttr} onchange="updateDayExercise('${d.key}', '${ex.id}', 'sets', this.value)" class="lab-input !py-1 !text-xs font-mono-num" title="Séries" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-500 mb-0.5">Reps</label>
+                <input type="text" value="${ex.reps || ''}" ${disabledAttr} onchange="updateDayExercise('${d.key}', '${ex.id}', 'reps', this.value)" class="lab-input !py-1 !text-xs font-mono-num" placeholder="Ex.: 6-8" title="Repetições" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-500 mb-0.5">RIR</label>
+                <input type="text" value="${ex.rir || ''}" ${disabledAttr} onchange="updateDayExercise('${d.key}', '${ex.id}', 'rir', this.value)" class="lab-input !py-1 !text-xs font-mono-num" placeholder="RIR" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-500 mb-0.5">VL%</label>
+                <input type="text" value="${ex.vl || ''}" ${disabledAttr} onchange="updateDayExercise('${d.key}', '${ex.id}', 'vl', this.value)" class="lab-input !py-1 !text-xs font-mono-num" placeholder="VL%" />
+              </div>
             </div>
+            <input type="text" value="${ex.pattern || ''}" ${disabledAttr} onchange="updateDayExercise('${d.key}', '${ex.id}', 'pattern', this.value)" class="lab-input !py-1 !text-[11px] text-slate-300" placeholder="Padrão motor / observação" />
           </div>
         `).join('');
 
@@ -2196,6 +2520,29 @@
                 ${state.coachMode ? `<button type="button" onclick="addDayExercise('${d.key}')" class="text-[11px] text-sky-300 hover:text-sky-200 font-medium">+ Exercício</button>` : ''}
               </div>
               <div class="space-y-2">${exRows}</div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-800/80">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-400">Cardiorrespiratório (Cardio)</span>
+                ${cardioActive ? `<span class="arch-pill ${cardioInfo.badgeClass} !text-[10px] !py-0.5">${cardioInfo.label}</span>` : ''}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                <div class="sm:col-span-2">
+                  <select ${disabledAttr} onchange="updateDayCardio('${d.key}', 'type', this.value)" class="lab-input !py-1 !text-xs">
+                    ${CARDIO_TYPES.map(c => `<option value="${c.id}" ${String(cardio.type) === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <input type="number" min="0" value="${cardio.durationMin ?? 0}" ${disabledAttr} oninput="updateDayCardio('${d.key}', 'durationMin', this.value)" class="lab-input !py-1 !text-xs font-mono-num" placeholder="Minutos" title="Duração do cardio (min)" />
+                </div>
+              </div>
+              ${cardioActive ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  <input type="text" value="${cardio.intensity || ''}" ${disabledAttr} oninput="updateDayCardio('${d.key}', 'intensity', this.value)" class="lab-input !py-1 !text-[11px]" placeholder="Intensidade / Zona FC" />
+                  <input type="text" value="${cardio.notes || ''}" ${disabledAttr} oninput="updateDayCardio('${d.key}', 'notes', this.value)" class="lab-input !py-1 !text-[11px]" placeholder="Protocolo (ex.: 4x4 min, bike leve)" />
+                </div>
+              ` : ''}
             </div>
 
             ${(day.feedback?.completed || day.feedback?.actualRpe !== '' || day.feedback?.soreness || day.feedback?.note) ? `
@@ -2381,8 +2728,13 @@
         const cardsHtml = DAYS_OF_WEEK.map(d => {
           const day = week.days[d.key];
           const arch = getArchInfo(day.arch);
+          const hasCardio = day.cardio && day.cardio.type && day.cardio.type !== 'none';
+          const cardioInfo = getCardioInfo(day.cardio?.type);
+          const cardioLine = hasCardio
+            ? `<p class="text-xs"><strong>Cardio:</strong> ${cardioInfo.label} (${Number(day.cardio.durationMin) || 0} min${day.cardio.intensity ? ` · ${day.cardio.intensity}` : ''}${day.cardio.notes ? ` — ${day.cardio.notes}` : ''})</p>`
+            : '';
           const exList = Array.isArray(day.exercises) && day.exercises.length > 0
-            ? day.exercises.map(ex => `<li>${ex.name} — ${ex.sets} séries${ex.rir ? ` · RIR ${ex.rir}` : ''}${ex.vl ? ` · VL% ${ex.vl}` : ''}</li>`).join('')
+            ? day.exercises.map(ex => `<li>${ex.name} — ${ex.sets} séries${ex.reps ? ` × ${ex.reps} reps` : ''}${ex.rir ? ` · RIR ${ex.rir}` : ''}${ex.vl ? ` · VL% ${ex.vl}` : ''}</li>`).join('')
             : '<li>Sem exercícios detalhados</li>';
           return `
             <div class="border border-slate-700/50 rounded-lg p-3.5 space-y-2 break-inside-avoid">
@@ -2392,6 +2744,7 @@
               </div>
               ${day.objective ? `<p class="text-xs"><strong>Objetivo:</strong> ${day.objective}</p>` : ''}
               <p class="text-xs font-mono-num">Duração: ${Number(day.minutes) || 0} min · Séries: ${Number(day.sets) || 0} · PSE: ${Number(day.rpe || 0).toFixed(1)} · Saltos: ${computeDayJumpsTotal(day)}</p>
+              ${cardioLine}
               <ul class="list-disc list-inside text-xs space-y-0.5">${exList}</ul>
             </div>
           `;
@@ -2404,8 +2757,13 @@
       const rowsHtml = DAYS_OF_WEEK.map(d => {
         const day = week.days[d.key];
         const arch = getArchInfo(day.arch);
+        const hasCardio = day.cardio && day.cardio.type && day.cardio.type !== 'none';
+        const cardioInfo = getCardioInfo(day.cardio?.type);
+        const cardioSummary = hasCardio
+          ? `${cardioInfo.label} (${Number(day.cardio.durationMin) || 0} min${day.cardio.intensity ? ` · ${day.cardio.intensity}` : ''})`
+          : '—';
         const exList = Array.isArray(day.exercises) && day.exercises.length > 0
-          ? day.exercises.map(ex => `${ex.name} (${ex.sets}x${ex.rir ? ` · RIR ${ex.rir}` : ''})`).join('; ')
+          ? day.exercises.map(ex => `${ex.name} (${ex.sets}x${ex.reps ? ` ${ex.reps}` : ''}${ex.rir ? ` · RIR ${ex.rir}` : ''})`).join('; ')
           : '—';
         return `
           <tr>
@@ -2416,6 +2774,7 @@
             <td class="py-2 px-2 font-mono-num">${Number(day.sets) || 0}</td>
             <td class="py-2 px-2 font-mono-num">${Number(day.rpe || 0).toFixed(1)}</td>
             <td class="py-2 px-2 font-mono-num">${computeDaySRPE(day)}</td>
+            <td class="py-2 px-2 text-xs">${cardioSummary}</td>
             <td class="py-2 pl-2 text-xs">${exList}</td>
           </tr>
         `;
@@ -2434,6 +2793,7 @@
                 <th class="py-2 px-2">Séries</th>
                 <th class="py-2 px-2">PSE</th>
                 <th class="py-2 px-2">sRPE</th>
+                <th class="py-2 px-2">Cardio</th>
                 <th class="py-2 pl-2">Exercícios</th>
               </tr>
             </thead>
