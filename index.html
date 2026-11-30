@@ -926,6 +926,7 @@
     let isCoachAuthenticated = false;
     let portalMode = 'student';
     let authenticatedStudentId = null;
+    let forceStudentLoginScreen = false;
 
     let cloudUnsubscribe = null;
     let cloudPushTimer = null;
@@ -1238,6 +1239,7 @@
 
     function logoutStudentSession() {
       authenticatedStudentId = null;
+      forceStudentLoginScreen = true;
       persistStudentSession(null);
       portalMode = 'student';
       render();
@@ -1882,6 +1884,7 @@
         return;
       }
       portalMode = 'student';
+      forceStudentLoginScreen = true;
       render();
     }
 
@@ -2798,12 +2801,12 @@
     function renderStudentPortalView() {
       const loginGate = document.getElementById('studentLoginGate');
       const authContent = document.getElementById('studentAuthenticatedPortalContent');
-      const student = authenticatedStudentId
+      const student = (!forceStudentLoginScreen && authenticatedStudentId)
         ? state.students.find(s => s.id === authenticatedStudentId) || null
         : null;
 
       if (!student) {
-        if (authenticatedStudentId) {
+        if (authenticatedStudentId && forceStudentLoginScreen) {
           authenticatedStudentId = null;
           persistStudentSession(null);
         }
@@ -2812,6 +2815,7 @@
         return;
       }
 
+      forceStudentLoginScreen = false;
       loginGate?.classList.add('hidden');
       authContent?.classList.remove('hidden');
 
@@ -3939,11 +3943,10 @@
         } catch (_) {}
       }
       await ensureCoachAuthRecord();
-      const savedStudentSession = loadSavedStudentSession();
-      if (savedStudentSession && state.students.some(s => s.id === savedStudentSession)) {
-        authenticatedStudentId = savedStudentSession;
-        state.activeStudentId = savedStudentSession;
-      }
+      authenticatedStudentId = null;
+      forceStudentLoginScreen = true;
+      persistStudentSession(null);
+      portalMode = 'student';
       render();
       const savedCfg = localStorage.getItem(CLOUD_CFG_KEY);
       const savedWs = localStorage.getItem(CLOUD_WS_KEY) || 'vsl-default-workspace';
