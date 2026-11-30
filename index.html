@@ -225,14 +225,41 @@
     </div>
 
     <header class="space-y-3 no-print">
-      <div class="brand-hero-card rounded-2xl px-4 sm:px-6 py-4 flex flex-col items-center justify-center text-center gap-1.5">
-        <div class="flex items-center justify-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
+      <div class="brand-hero-card rounded-2xl px-4 sm:px-6 py-5 flex flex-col items-center justify-center text-center gap-2">
+        <div class="flex items-center justify-center gap-4">
+          <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#081322] border border-sky-400/35 flex items-center justify-center shadow-lg shadow-sky-950/70 shrink-0">
+            <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="vEdFisGrad" x1="8" y1="40" x2="56" y2="12" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#f8fafc" />
+                  <stop offset="100%" stop-color="#10b981" />
+                </linearGradient>
+              </defs>
+              <!-- Disco / Anilha de Educação Física ao fundo -->
+              <circle cx="32" cy="26" r="19" stroke="rgba(148,163,184,0.22)" stroke-width="2.2" stroke-dasharray="6 3.5" />
+              <circle cx="32" cy="26" r="14.5" stroke="rgba(56,189,248,0.14)" stroke-width="1.2" />
+              <!-- Curva de desempenho em V (início baixo, pico e patamar alto) -->
+              <path
+                d="M9 24L21 39L35 13H54"
+                stroke="url(#vEdFisGrad)"
+                stroke-width="3.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M49.5 8.8L54.8 13L49.5 17.2"
+                stroke="#10b981"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- Marcações de patamar baixo e pico -->
+              <circle cx="21" cy="39" r="3" fill="#0ea5e9" />
+              <circle cx="35" cy="13" r="3.4" fill="#ffffff" stroke="#38bdf8" stroke-width="1.4" />
             </svg>
           </div>
-          <h1 class="font-display brand-title-gradient text-xl sm:text-3xl font-extrabold uppercase tracking-wide leading-tight">
+          <h1 class="font-display brand-title-gradient text-2xl sm:text-4xl font-extrabold uppercase tracking-wide leading-tight">
             Vinicius Neves Performance
           </h1>
         </div>
@@ -903,7 +930,6 @@
       return { pct, side, badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-400/30', label: 'ALERTA (>15%)' };
     }
 
-    // AUTH TREINADOR
     async function ensureCoachAuthRecord() {
       try {
         const raw = localStorage.getItem(COACH_AUTH_KEY);
@@ -1002,7 +1028,6 @@
       renderAll();
     };
 
-    // LOGIN INDIVIDUAL DO ALUNO POR NOME CADASTRADO + SENHA
     function findStudentByInputName(rawName) {
       const target = normalizeName(rawName);
       if (!target) return null;
@@ -1132,7 +1157,6 @@
       renderAll();
     };
 
-    // SELETOR E NAVEGAÇÃO
     window.handleStudentChange = function (studentId) {
       if (!isCoachAuthenticated && authenticatedStudentId && studentId !== authenticatedStudentId) {
         renderHeader();
@@ -1188,7 +1212,6 @@
       renderAll();
     };
 
-    // BACKUP & RESTAURAR
     window.exportBackupJSON = function () {
       try {
         const payload = {
@@ -1254,7 +1277,6 @@
       renderAll();
     };
 
-    // FIREBASE FIRESTORE SYNC
     function getCloudConfig() {
       try {
         const raw = localStorage.getItem(CLOUD_CFG_KEY);
@@ -1426,7 +1448,6 @@
       closeCloudModal();
     };
 
-    // AÇÕES DE CADASTRO, SEMANAS, MICROCICLO, AVALIAÇÕES E FEEDBACKS
     window.updateStudentField = function (field, value) {
       const st = getActiveStudent();
       if (!st) return;
@@ -1626,7 +1647,6 @@
       renderImpressaoTab();
     };
 
-    // AVALIAÇÕES
     window.addEvaluationSession = function (event) {
       event.preventDefault();
       const st = getActiveStudent();
@@ -1659,7 +1679,6 @@
       renderAvaliacoesTab();
     };
 
-    // FEEDBACK DO ALUNO E RESPOSTA DO TREINADOR (FÓRUM)
     window.saveStudentDayFeedback = function (event, dayKey) {
       event.preventDefault();
       const st = getActiveStudent();
@@ -1716,7 +1735,6 @@
       renderFeedbacksTab();
     };
 
-    // RENDERIZAÇÃO DO CABEÇALHO
     function renderHeader() {
       const st = getActiveStudent();
       const selectEl = document.getElementById('studentSelect');
@@ -1784,7 +1802,6 @@
       });
     }
 
-    // PORTAL DO ALUNO
     function renderStudentPortalView() {
       const main = document.getElementById('mainContent');
       if (!main) return;
@@ -2018,7 +2035,6 @@
       `;
     }
 
-    // ABAS DO TREINADOR
     function renderCadastroTab() {
       const main = document.getElementById('mainContent');
       const st = getActiveStudent();
