@@ -225,41 +225,37 @@
     </div>
 
     <header class="space-y-3 no-print">
-      <div class="brand-hero-card rounded-2xl px-4 sm:px-6 py-5 flex flex-col items-center justify-center text-center gap-2">
-        <div class="flex items-center justify-center gap-4">
-          <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#081322] border border-sky-400/35 flex items-center justify-center shadow-lg shadow-sky-950/70 shrink-0">
-            <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <div class="brand-hero-card rounded-2xl px-4 sm:px-6 py-4 flex flex-col items-center justify-center text-center gap-1.5">
+        <div class="flex items-center justify-center gap-3.5">
+          <!-- Logomarca: Disco de Anilha/Cronômetro de Educação Física + Curva de Desempenho em "V" (início baixo, pico e sustentação no nível alto) -->
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-sky-500/20 via-cyan-500/10 to-emerald-500/20 border border-sky-400/35 shadow-lg shadow-sky-950/50 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <defs>
-                <linearGradient id="vEdFisGrad" x1="8" y1="40" x2="56" y2="12" gradientUnits="userSpaceOnUse">
+                <linearGradient id="vnpCurveGrad" x1="6" y1="28" x2="34" y2="10" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#38bdf8" />
                   <stop offset="50%" stop-color="#f8fafc" />
-                  <stop offset="100%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#34d399" />
+                </linearGradient>
+                <linearGradient id="vnpRingGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.85" />
                 </linearGradient>
               </defs>
-              <!-- Disco / Anilha de Educação Física ao fundo -->
-              <circle cx="32" cy="26" r="19" stroke="rgba(148,163,184,0.22)" stroke-width="2.2" stroke-dasharray="6 3.5" />
-              <circle cx="32" cy="26" r="14.5" stroke="rgba(56,189,248,0.14)" stroke-width="1.2" />
-              <!-- Curva de desempenho em V (início baixo, pico e patamar alto) -->
-              <path
-                d="M9 24L21 39L35 13H54"
-                stroke="url(#vEdFisGrad)"
-                stroke-width="3.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M49.5 8.8L54.8 13L49.5 17.2"
-                stroke="#10b981"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <!-- Marcações de patamar baixo e pico -->
-              <circle cx="21" cy="39" r="3" fill="#0ea5e9" />
-              <circle cx="35" cy="13" r="3.4" fill="#ffffff" stroke="#38bdf8" stroke-width="1.4" />
+              <!-- Aro externo de anilha / cronômetro esportivo -->
+              <circle cx="20" cy="20" r="16.5" stroke="url(#vnpRingGrad)" stroke-width="2" stroke-dasharray="4 2" />
+              <circle cx="20" cy="20" r="12.5" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.5" />
+              <!-- Pinça superior de cronômetro / halter -->
+              <rect x="17.5" y="1.5" width="5" height="2.2" rx="1" fill="#38bdf8" />
+              <!-- Curva de desempenho em V: inicia baixo (esquerda), desce ao vértice do V, sobe ao pico e se mantém alta (direita) -->
+              <path d="M8.5 23.5 L12.5 23.5 L17.5 29.5 L24.5 12.5 L32 12.5" stroke="url(#vnpCurveGrad)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Pontos de telemetria: base inicial, vértice V, pico e sustentação -->
+              <circle cx="12.5" cy="23.5" r="1.8" fill="#38bdf8" />
+              <circle cx="17.5" cy="29.5" r="2" fill="#7dd3fc" />
+              <circle cx="24.5" cy="12.5" r="2.2" fill="#f8fafc" />
+              <circle cx="32" cy="12.5" r="2.1" fill="#34d399" />
             </svg>
           </div>
-          <h1 class="font-display brand-title-gradient text-2xl sm:text-4xl font-extrabold uppercase tracking-wide leading-tight">
+          <h1 class="font-display brand-title-gradient text-xl sm:text-3xl font-extrabold uppercase tracking-wide leading-tight">
             Vinicius Neves Performance
           </h1>
         </div>
@@ -499,6 +495,25 @@
       { id: 8, name: 'REGENERATIVO / RECUPERAÇÃO ATIVA', focus: 'DESCARGA & PRONTIDÃO' },
       { id: 9, name: 'BLOCO ESTRUTURAL: FORÇA & HIPERTROFIA', focus: 'ACÚMULO ESTRUTURAL' }
     ];
+
+    const MOVEMENT_PATTERNS = [
+      { key: 'joelho', label: 'DOMINANTE DE JOELHO (AGACHAMENTO)' },
+      { key: 'quadril', label: 'DOMINANTE DE QUADRIL (HINGE / POSTERIOR)' },
+      { key: 'empurrar', label: 'EMPURRAR (MEMBROS SUPERIORES)' },
+      { key: 'puxar', label: 'PUXAR (MEMBROS SUPERIORES)' },
+      { key: 'pliometria', label: 'PLIOMETRIA & SALTOS (CAE)' },
+      { key: 'core', label: 'CORE & PREVENÇÃO / ESTABILIDADE' }
+    ];
+
+    function classifyMovementPattern(exerciseName) {
+      const n = normalizeName(exerciseName);
+      if (/(jump|salto|pliometr|drop|bound|hop)/.test(n)) return 'pliometria';
+      if (/(agachamento|squat|bulgaro|afundo|passada|leg press|extensora)/.test(n)) return 'joelho';
+      if (/(terra|rdl|romeno|hip thrust|elevacao pelvica|nordic|flexora|stiff|good morning)/.test(n)) return 'quadril';
+      if (/(supino|bench|desenvolvimento|press|flexao|push|paralela|triceps)/.test(n)) return 'empurrar';
+      if (/(remada|barra fixa|puxada|pull|row|biceps|face pull)/.test(n)) return 'puxar';
+      return 'core';
+    }
 
     const EXERCISE_LIBRARY = [
       { category: 'FORÇA & POTÊNCIA', name: 'AGACHAMENTO LIVRE COM BARRA', sets: 4, reps: '5', rir: '2', vl: '10%' },
@@ -808,69 +823,48 @@
         updatedAt: Number(raw.updatedAt) || 0,
         activeStudentId,
         activeTab,
-        viewMode: raw.viewMode === 'coach' ? 'coach' : 'student',
+        viewMode: 'student',
         students
       };
     }
 
-    let state = createInitialState();
+    let state = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? normalizeState(JSON.parse(saved)) : createInitialState();
+      } catch (_) {
+        return createInitialState();
+      }
+    })();
+
     let isCoachAuthenticated = false;
-    let authenticatedStudentId = null;
-    let forceStudentLoginScreen = true;
+    let authenticatedStudentId = (() => {
+      try {
+        return sessionStorage.getItem(STUDENT_SESSION_KEY) || null;
+      } catch (_) {
+        return null;
+      }
+    })();
+    if (authenticatedStudentId && !state.students.some((s) => s.id === authenticatedStudentId)) {
+      authenticatedStudentId = null;
+    }
+    let forceStudentLoginScreen = !authenticatedStudentId;
+
     let microcicloDayFilter = 'all';
     let printMode = 'table';
-    let chartsMap = {};
+    let chartsInstances = [];
+    let compareWeekAId = null;
+    let compareWeekBId = null;
+    let compareSelectedWeekIds = null;
     let saveDebounceTimer = null;
-    let cloudPushTimer = null;
     let cloudUnsubscribe = null;
     let cloudDb = null;
-    let isApplyingRemoteSnapshot = false;
-
-    function showStorageBanner(msg) {
-      const banner = document.getElementById('storageBanner');
-      const txt = document.getElementById('storageBannerText');
-      if (banner && txt) {
-        txt.textContent = msg;
-        banner.classList.remove('hidden');
-      }
-    }
-
-    window.dismissStorageBanner = function () {
-      const banner = document.getElementById('storageBanner');
-      if (banner) banner.classList.add('hidden');
-    };
-
-    function takeSnapshot(reason = 'snapshot') {
-      try {
-        const key = `vsl_snap_${Date.now()}`;
-        localStorage.setItem(key, JSON.stringify({ reason, savedAt: new Date().toISOString(), state }));
-        const keys = Object.keys(localStorage).filter((k) => k.startsWith('vsl_snap_')).sort();
-        if (keys.length > 5) {
-          keys.slice(0, keys.length - 5).forEach((k) => localStorage.removeItem(k));
-        }
-      } catch (_) {}
-    }
-
-    function persistLocalState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        showStorageBanner('FALHA AO SALVAR NO ARMAZENAMENTO LOCAL DO NAVEGADOR. VERIFIQUE O ESPAÇO OU MODO PRIVADO.');
-      }
-    }
-
-    function scheduleSave(touchUpdatedAt = true) {
-      if (touchUpdatedAt && !isApplyingRemoteSnapshot) {
-        state.updatedAt = Date.now();
-      }
-      clearTimeout(saveDebounceTimer);
-      saveDebounceTimer = setTimeout(() => {
-        persistLocalState();
-        if (!isApplyingRemoteSnapshot && cloudDb) {
-          scheduleCloudPush();
-        }
-      }, 250);
-    }
+    let cloudWorkspaceId = '';
+    let cloudConnected = false;
+    let isApplyingRemoteUpdate = false;
+    let pendingStudentLoginProfile = null;
+    let coachFailedAttempts = 0;
+    let coachLockoutUntil = 0;
 
     function getActiveStudent() {
       return state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
@@ -885,49 +879,126 @@
       return ARCHITECTURES.find((a) => a.id === Number(id)) || ARCHITECTURES[0];
     }
 
-    function getCardioLabel(modId) {
-      return CARDIO_MODALITIES.find((m) => m.id === modId)?.label || 'CARDIO';
-    }
-
     function computeDayMetrics(day) {
-      const exercisesSets = (day.exercises || []).reduce((acc, ex) => acc + (Number(ex.sets) || 0), 0);
-      const exercisesCount = (day.exercises || []).length;
-      const duration = Number(day.durationMin) || 0;
-      const rpe = Number(day.rpeTarget) || 0;
+      const duration = Math.max(0, Number(day.durationMin) || 0);
+      const rpe = Math.max(0, Number(day.rpeTarget) || 0);
       const srpe = Math.round(duration * rpe);
-      const jumps = Number(day.jumpsCount) || 0;
-      return { exercisesSets, exercisesCount, duration, rpe, srpe, jumps };
+      const exercisesSets = (day.exercises || []).reduce((acc, ex) => acc + (Math.max(0, Number(ex.sets) || 0)), 0);
+      return {
+        srpe,
+        exercisesSets,
+        jumps: Math.max(0, Number(day.jumpsCount) || 0)
+      };
     }
 
     function computeWeekMetrics(week) {
-      const daily = week.days.map((d) => ({ day: d, ...computeDayMetrics(d) }));
-      const totalSrpe = daily.reduce((a, b) => a + b.srpe, 0);
+      const daily = week.days.map((d) => ({
+        day: d,
+        ...computeDayMetrics(d)
+      }));
+      const srpeValues = daily.map((x) => x.srpe);
+      const totalSrpe = srpeValues.reduce((a, b) => a + b, 0);
       const totalSets = daily.reduce((a, b) => a + b.exercisesSets, 0);
       const totalJumps = daily.reduce((a, b) => a + b.jumps, 0);
-      const totalMinutes = daily.reduce((a, b) => a + b.duration, 0);
-      const loads = daily.map((x) => x.srpe);
-      const mean = loads.reduce((a, b) => a + b, 0) / (loads.length || 1);
-      const variance = loads.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (loads.length || 1);
+      const mean = totalSrpe / 7;
+      const variance = srpeValues.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / 7;
       const sd = Math.sqrt(variance);
-      const monotony = sd > 0.001 ? Number((mean / sd).toFixed(2)) : Number(mean > 0 ? 2.5 : 0);
-      const strain = Math.round(totalSrpe * monotony);
-      return { daily, totalSrpe, totalSets, totalJumps, totalMinutes, monotony, strain };
+      const monotonia = sd > 0 ? Number((mean / sd).toFixed(2)) : 0;
+      const strain = Math.round(totalSrpe * monotonia);
+
+      const patternMap = new Map();
+      MOVEMENT_PATTERNS.forEach((p) => {
+        patternMap.set(p.key, { key: p.key, label: p.label, sets: 0, loadUA: 0 });
+      });
+
+      daily.forEach(({ day, srpe, exercisesSets }) => {
+        const exList = day.exercises || [];
+        if (exList.length === 0) return;
+        const totalDayExSets = exercisesSets > 0 ? exercisesSets : exList.length;
+        exList.forEach((ex) => {
+          const setsVal = Math.max(0, Number(ex.sets) || 0);
+          const patKey = classifyMovementPattern(ex.name);
+          const entry = patternMap.get(patKey);
+          if (entry) {
+            entry.sets += setsVal;
+            const share = totalDayExSets > 0 ? (setsVal / totalDayExSets) : 0;
+            entry.loadUA += Math.round(srpe * share);
+          }
+        });
+      });
+
+      return {
+        daily,
+        totalSrpe,
+        totalSets,
+        totalJumps,
+        monotonia,
+        strain,
+        patterns: Array.from(patternMap.values())
+      };
+    }
+
+    function formatDeltaBadge(curr, prev, suffix = '', invertGood = false) {
+      const diff = Number((curr - prev).toFixed(2));
+      if (diff === 0) {
+        return `<span class="text-[11px] font-mono text-slate-400">0${suffix} (0%)</span>`;
+      }
+      const pct = prev !== 0 ? Math.round((diff / Math.abs(prev)) * 100) : 100;
+      const sign = diff > 0 ? '+' : '';
+      const isHighSpike = !invertGood && pct > 20;
+      const colorClass = isHighSpike
+        ? 'text-rose-300'
+        : diff > 0
+          ? (invertGood ? 'text-amber-300' : 'text-emerald-300')
+          : 'text-sky-300';
+      return `<span class="text-[11px] font-mono font-semibold ${colorClass}">${sign}${diff}${suffix} (${sign}${pct}%)</span>`;
     }
 
     function computeAsymmetry(leftVal, rightVal) {
-      const l = Number(leftVal) || 0;
-      const r = Number(rightVal) || 0;
+      const l = Math.max(0, Number(leftVal) || 0);
+      const r = Math.max(0, Number(rightVal) || 0);
       const maxVal = Math.max(l, r);
-      if (maxVal <= 0) return { pct: 0, side: 'EQUILIBRADO', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30', label: 'IDEAL (<10%)' };
-      const pct = Number(((Math.abs(l - r) / maxVal) * 100).toFixed(1));
-      const side = l > r ? 'ESQUERDO MAIOR' : r > l ? 'DIREITO MAIOR' : 'EQUILIBRADO';
+      if (maxVal === 0) {
+        return { pct: 0, side: 'SIMÉTRICO', label: 'IDEAL (<10%)', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' };
+      }
+      const pct = Number((((Math.abs(l - r)) / maxVal) * 100).toFixed(1));
+      const side = l === r ? 'SIMÉTRICO' : (l > r ? 'DOMINÂNCIA ESQ.' : 'DOMINÂNCIA DIR.');
       if (pct < 10) {
-        return { pct, side, badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30', label: 'IDEAL (<10%)' };
+        return { pct, side, label: 'IDEAL (<10%)', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' };
       }
       if (pct <= 15) {
-        return { pct, side, badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/30', label: 'ATENÇÃO (10–15%)' };
+        return { pct, side, label: 'ATENÇÃO (10–15%)', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/30' };
       }
-      return { pct, side, badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-400/30', label: 'ALERTA (>15%)' };
+      return { pct, side, label: 'ALERTA (>15%)', badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-400/30' };
+    }
+
+    function showStorageBanner(msg) {
+      const banner = document.getElementById('storageBanner');
+      const textEl = document.getElementById('storageBannerText');
+      if (banner && textEl) {
+        textEl.textContent = msg;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    window.dismissStorageBanner = function () {
+      const banner = document.getElementById('storageBanner');
+      if (banner) banner.classList.add('hidden');
+    };
+
+    function persistState(syncToCloud = true) {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {
+        showStorageBanner('NÃO FOI POSSÍVEL SALVAR NO ARMAZENAMENTO LOCAL DO NAVEGADOR.');
+      }
+      if (syncToCloud && cloudConnected && cloudDb && cloudWorkspaceId && !isApplyingRemoteUpdate) {
+        clearTimeout(saveDebounceTimer);
+        saveDebounceTimer = setTimeout(() => {
+          pushStateToCloud().catch(() => {});
+        }, 450);
+      }
     }
 
     async function ensureCoachAuthRecord() {
@@ -937,345 +1008,25 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.hash && parsed.salt) return parsed;
         }
-      } catch (_) {}
-      const salt = generateSalt();
-      const hash = await sha256Hex(`${salt}:${DEFAULT_COACH_PIN}`);
-      const record = { hash, salt, failedAttempts: 0, lockUntil: 0 };
-      try {
-        localStorage.setItem(COACH_AUTH_KEY, JSON.stringify(record));
-      } catch (_) {}
-      return record;
-    }
-
-    window.handleCoachAccessClick = function () {
-      if (isCoachAuthenticated) {
-        state.viewMode = 'coach';
-        forceStudentLoginScreen = false;
-        scheduleSave(false);
-        renderAll();
-        return;
-      }
-      const modal = document.getElementById('coachLoginModal');
-      const err = document.getElementById('coachLoginError');
-      const inp = document.getElementById('coachPinInput');
-      if (err) err.classList.add('hidden');
-      if (inp) inp.value = '';
-      if (modal) modal.classList.remove('hidden');
-      setTimeout(() => inp && inp.focus(), 40);
-    };
-
-    window.closeCoachLoginModal = function () {
-      const modal = document.getElementById('coachLoginModal');
-      if (modal) modal.classList.add('hidden');
-    };
-
-    window.submitCoachLogin = async function (event) {
-      event.preventDefault();
-      const inp = document.getElementById('coachPinInput');
-      const err = document.getElementById('coachLoginError');
-      const pin = inp ? inp.value : '';
-      const authRec = await ensureCoachAuthRecord();
-      const now = Date.now();
-
-      if (authRec.lockUntil && now < authRec.lockUntil) {
-        const secs = Math.ceil((authRec.lockUntil - now) / 1000);
-        if (err) {
-          err.textContent = `MUITAS TENTATIVAS INCORRETAS. AGUARDE ${secs}S.`;
-          err.classList.remove('hidden');
-        }
-        return;
-      }
-
-      const candidateHash = await sha256Hex(`${authRec.salt}:${pin}`);
-      if (candidateHash === authRec.hash) {
-        authRec.failedAttempts = 0;
-        authRec.lockUntil = 0;
-        localStorage.setItem(COACH_AUTH_KEY, JSON.stringify(authRec));
-        isCoachAuthenticated = true;
-        state.viewMode = 'coach';
-        forceStudentLoginScreen = false;
-        closeCoachLoginModal();
-        scheduleSave(false);
-        renderAll();
-      } else {
-        authRec.failedAttempts = (authRec.failedAttempts || 0) + 1;
-        if (authRec.failedAttempts >= 5) {
-          authRec.lockUntil = Date.now() + 30000;
-          authRec.failedAttempts = 0;
-        }
-        localStorage.setItem(COACH_AUTH_KEY, JSON.stringify(authRec));
-        if (err) {
-          err.textContent = 'SENHA DO TREINADOR INVÁLIDA.';
-          err.classList.remove('hidden');
-        }
-      }
-    };
-
-    window.logoutCoachMode = function () {
-      isCoachAuthenticated = false;
-      state.viewMode = 'student';
-      forceStudentLoginScreen = true;
-      scheduleSave(false);
-      renderAll();
-    };
-
-    window.switchToStudentView = function () {
-      state.viewMode = 'student';
-      if (!authenticatedStudentId) {
-        forceStudentLoginScreen = true;
-      }
-      scheduleSave(false);
-      renderAll();
-    };
-
-    function findStudentByInputName(rawName) {
-      const target = normalizeName(rawName);
-      if (!target) return null;
-      return state.students.find((st) => normalizeName(st.name) === target) || null;
-    }
-
-    window.handleStudentNameLookup = function (value) {
-      const boxExisting = document.getElementById('studentExistingPasswordBox');
-      const boxCreate = document.getElementById('studentCreatePasswordBox');
-      const statusHint = document.getElementById('studentLookupHint');
-      const match = findStudentByInputName(value);
-
-      if (!match) {
-        if (boxExisting) boxExisting.classList.remove('hidden');
-        if (boxCreate) boxCreate.classList.add('hidden');
-        if (statusHint) {
-          statusHint.textContent = 'DIGITE O NOME COMPLETO CADASTRADO PELO TREINADOR.';
-          statusHint.className = 'text-xs text-slate-400';
-        }
-        return;
-      }
-
-      if (match.studentAuth && match.studentAuth.hash && match.studentAuth.salt) {
-        if (boxExisting) boxExisting.classList.remove('hidden');
-        if (boxCreate) boxCreate.classList.add('hidden');
-        if (statusHint) {
-          statusHint.textContent = `ATLETA LOCALIZADO: ${match.name.toUpperCase()}. INFORME SUA SENHA.`;
-          statusHint.className = 'text-xs text-sky-300 font-medium';
-        }
-      } else {
-        if (boxExisting) boxExisting.classList.add('hidden');
-        if (boxCreate) boxCreate.classList.remove('hidden');
-        if (statusHint) {
-          statusHint.textContent = `PRIMEIRO ACESSO DE ${match.name.toUpperCase()}: CRIE SUA SENHA ABAIXO.`;
-          statusHint.className = 'text-xs text-emerald-300 font-medium';
-        }
-      }
-    };
-
-    window.submitStudentLogin = async function (event) {
-      event.preventDefault();
-      const nameInp = document.getElementById('studentLoginNameInput');
-      const passInp = document.getElementById('studentLoginPasswordInput');
-      const newPassInp = document.getElementById('studentNewPasswordInput');
-      const confirmPassInp = document.getElementById('studentConfirmPasswordInput');
-      const errEl = document.getElementById('studentLoginError');
-
-      const showErr = (msg) => {
-        if (errEl) {
-          errEl.textContent = msg;
-          errEl.classList.remove('hidden');
-        }
-      };
-
-      if (errEl) errEl.classList.add('hidden');
-
-      const student = findStudentByInputName(nameInp ? nameInp.value : '');
-      if (!student) {
-        showErr('NOME NÃO ENCONTRADO NO CADASTRO. VERIFIQUE COM O TREINADOR.');
-        return;
-      }
-
-      if (student.studentAuth && student.studentAuth.hash && student.studentAuth.salt) {
-        const pwd = passInp ? passInp.value : '';
-        if (!pwd) {
-          showErr('DIGITE SUA SENHA PARA ENTRAR.');
-          return;
-        }
-        const computed = await sha256Hex(`${student.studentAuth.salt}:${pwd}`);
-        if (computed !== student.studentAuth.hash) {
-          showErr('SENHA INCORRETA PARA ESTE ATLETA.');
-          return;
-        }
-      } else {
-        const p1 = newPassInp ? newPassInp.value : '';
-        const p2 = confirmPassInp ? confirmPassInp.value : '';
-        if (p1.length < 4) {
-          showErr('A NOVA SENHA DEVE TER PELO MENOS 4 CARACTERES.');
-          return;
-        }
-        if (p1 !== p2) {
-          showErr('A CONFIRMAÇÃO DE SENHA NÃO CONFERE.');
-          return;
-        }
         const salt = generateSalt();
-        const hash = await sha256Hex(`${salt}:${p1}`);
-        student.studentAuth = {
-          hash,
-          salt,
-          updatedAt: getLocalDateISO()
-        };
-        scheduleSave(true);
-      }
-
-      authenticatedStudentId = student.id;
-      state.activeStudentId = student.id;
-      state.viewMode = 'student';
-      forceStudentLoginScreen = false;
-      try {
-        sessionStorage.setItem(STUDENT_SESSION_KEY, student.id);
-      } catch (_) {}
-      scheduleSave(false);
-      renderAll();
-    };
-
-    window.logoutStudentSession = function () {
-      authenticatedStudentId = null;
-      forceStudentLoginScreen = true;
-      state.viewMode = 'student';
-      try {
-        sessionStorage.removeItem(STUDENT_SESSION_KEY);
-      } catch (_) {}
-      renderAll();
-    };
-
-    window.resetStudentPasswordByCoach = function (studentId) {
-      const st = state.students.find((s) => s.id === studentId);
-      if (!st) return;
-      if (!confirm(`REDEFINIR A SENHA DE ${st.name.toUpperCase()}? O ALUNO CRIARÁ UMA NOVA SENHA NO PRÓXIMO ACESSO.`)) return;
-      takeSnapshot('reset_student_password');
-      st.studentAuth = null;
-      if (authenticatedStudentId === st.id) {
-        authenticatedStudentId = null;
-        forceStudentLoginScreen = true;
-      }
-      scheduleSave(true);
-      renderAll();
-    };
-
-    window.handleStudentChange = function (studentId) {
-      if (!isCoachAuthenticated && authenticatedStudentId && studentId !== authenticatedStudentId) {
-        renderHeader();
-        return;
-      }
-      state.activeStudentId = studentId;
-      scheduleSave(true);
-      renderAll();
-    };
-
-    window.setActiveTab = function (tabName) {
-      state.activeTab = tabName;
-      scheduleSave(false);
-      renderAll();
-    };
-
-    window.openNewStudentModal = function () {
-      const modal = document.getElementById('newStudentModal');
-      const nameInp = document.getElementById('quickStudentName');
-      if (nameInp) nameInp.value = '';
-      if (modal) modal.classList.remove('hidden');
-      setTimeout(() => nameInp && nameInp.focus(), 40);
-    };
-
-    window.closeNewStudentModal = function () {
-      const modal = document.getElementById('newStudentModal');
-      if (modal) modal.classList.add('hidden');
-    };
-
-    window.submitNewStudent = function (event) {
-      event.preventDefault();
-      const nameInp = document.getElementById('quickStudentName');
-      const sportInp = document.getElementById('quickStudentSport');
-      const catInp = document.getElementById('quickStudentCategory');
-      const name = (nameInp ? nameInp.value : '').trim();
-      if (!name) return;
-
-      takeSnapshot('new_student');
-      const newSt = createDefaultStudent(
-        name,
-        (sportInp ? sportInp.value : '').trim() || 'FUTEBOL',
-        catInp ? catInp.value : 'ADULTO',
-        '',
-        0,
-        0,
-        '',
-        'SEMANA 01 · BASE'
-      );
-      state.students.push(newSt);
-      state.activeStudentId = newSt.id;
-      closeNewStudentModal();
-      scheduleSave(true);
-      renderAll();
-    };
-
-    window.exportBackupJSON = function () {
-      try {
-        const payload = {
-          exportedAt: new Date().toISOString(),
-          platform: 'Vinicius Neves Performance',
-          state
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `vinicius-neves-backup-${getLocalDateISO()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        localStorage.setItem(BACKUP_META_KEY, String(Date.now()));
-        renderHeader();
+        const hash = await sha256Hex(`${salt}:${DEFAULT_COACH_PIN}`);
+        const record = { hash, salt, updatedAt: getLocalDateISO() };
+        localStorage.setItem(COACH_AUTH_KEY, JSON.stringify(record));
+        return record;
       } catch (_) {
-        alert('NÃO FOI POSSÍVEL EXPORTAR O BACKUP.');
+        const salt = 'fallback_salt';
+        const hash = await sha256Hex(`${salt}:${DEFAULT_COACH_PIN}`);
+        return { hash, salt };
       }
-    };
+    }
 
-    window.handleImportBackupFile = function (event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function () {
-        try {
-          const parsed = JSON.parse(String(reader.result || ''));
-          const rawState = parsed && parsed.state ? parsed.state : parsed;
-          const normalized = normalizeState(rawState);
-          const totalStudents = normalized.students.length;
-          const totalWeeks = normalized.students.reduce((acc, s) => acc + s.weeks.length, 0);
-          if (!confirm(`IMPORTAR BACKUP COM ${totalStudents} ATLETA(S) E ${totalWeeks} SEMANA(S)?`)) {
-            event.target.value = '';
-            return;
-          }
-          takeSnapshot('import_json');
-          state = {
-            ...normalized,
-            activeTab: state.activeTab,
-            viewMode: isCoachAuthenticated ? 'coach' : state.viewMode,
-            updatedAt: Date.now()
-          };
-          scheduleSave(false);
-          renderAll();
-        } catch (_) {
-          alert('ARQUIVO JSON INVÁLIDO.');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    };
-
-    window.handleRestoreDefaultBase = function () {
-      if (!confirm('RESTAURAR A BASE PADRÃO DE DEMONSTRAÇÃO? UM SNAPSHOT AUTOMÁTICO SERÁ SALVO ANTES.')) return;
-      takeSnapshot('restore_default_base');
-      const fresh = createInitialState();
-      fresh.updatedAt = Date.now();
-      fresh.viewMode = isCoachAuthenticated ? 'coach' : 'student';
-      state = fresh;
-      scheduleSave(false);
-      renderAll();
-    };
+    function updateCloudIndicator(status, text) {
+      const dot = document.getElementById('cloudStatusDot');
+      const label = document.getElementById('cloudStatusText');
+      if (!dot || !label) return;
+      dot.className = 'status-dot ' + (status === 'online' ? 'bg-emerald-400' : status === 'error' ? 'bg-rose-400' : 'bg-slate-400');
+      label.textContent = text;
+    }
 
     function getCloudConfig() {
       try {
@@ -1286,129 +1037,72 @@
       }
     }
 
-    function updateCloudStatusUI(mode, detail = '') {
-      const dot = document.getElementById('cloudStatusDot');
-      const txt = document.getElementById('cloudStatusText');
-      if (!dot || !txt) return;
-      if (mode === 'connected') {
-        dot.className = 'status-dot bg-emerald-400';
-        txt.textContent = detail ? `NUVEM: ${detail.toUpperCase()}` : 'NUVEM: CONECTADA';
-      } else if (mode === 'error') {
-        dot.className = 'status-dot bg-rose-400';
-        txt.textContent = 'NUVEM: ERRO';
-      } else {
-        dot.className = 'status-dot bg-slate-400';
-        txt.textContent = 'NUVEM: LOCAL';
-      }
+    async function pushStateToCloud() {
+      if (!cloudConnected || !cloudDb || !cloudWorkspaceId) return;
+      const ref = doc(cloudDb, 'vinicius_performance_workspaces', cloudWorkspaceId);
+      await setDoc(ref, { payload: JSON.stringify(state), updatedAt: state.updatedAt }, { merge: true });
     }
 
-    async function pushStateToFirestore() {
-      const cfg = getCloudConfig();
-      if (!cfg || !cloudDb) return;
+    async function connectCloudWithConfig(cfg, pushInitial = false) {
+      if (!cfg || !cfg.workspaceId || !cfg.firebaseConfig) return;
       try {
-        const ref = doc(cloudDb, 'workspaces', cfg.workspaceId);
-        await setDoc(ref, {
-          state,
-          updatedAt: Number(state.updatedAt) || Date.now()
-        }, { merge: false });
-        updateCloudStatusUI('connected', cfg.workspaceId);
-      } catch (_) {
-        updateCloudStatusUI('error');
-      }
-    }
-
-    function scheduleCloudPush() {
-      clearTimeout(cloudPushTimer);
-      cloudPushTimer = setTimeout(() => {
-        pushStateToFirestore();
-      }, 450);
-    }
-
-    async function connectCloudWithConfig(cfg, showFeedback = false) {
-      const statusEl = document.getElementById('cloudModalStatus');
-      try {
-        if (!cfg || !cfg.workspaceId || !cfg.firebaseConfig || !cfg.firebaseConfig.projectId) {
-          throw new Error('INFORME WORKSPACE ID E FIREBASECONFIG VÁLIDO.');
-        }
-        const appName = `vsl_${cfg.workspaceId}`;
-        const existing = getApps().find((a) => a.name === appName);
-        const fbApp = existing || initializeApp(cfg.firebaseConfig, appName);
-        cloudDb = getFirestore(fbApp);
-
         if (cloudUnsubscribe) {
           cloudUnsubscribe();
           cloudUnsubscribe = null;
         }
+        const appName = 'vinicius_perf_cloud';
+        const existing = getApps().find((a) => a.name === appName);
+        const app = existing || initializeApp(cfg.firebaseConfig, appName);
+        cloudDb = getFirestore(app);
+        cloudWorkspaceId = String(cfg.workspaceId).trim();
+        const ref = doc(cloudDb, 'vinicius_performance_workspaces', cloudWorkspaceId);
 
-        const ref = doc(cloudDb, 'workspaces', cfg.workspaceId);
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
-          const remoteData = snap.data() || {};
-          const remoteState = normalizeState(remoteData.state || remoteData);
-          const remoteUpdated = Number(remoteData.updatedAt || remoteState.updatedAt || 0);
-          const localUpdated = Number(state.updatedAt || 0);
-
-          if (remoteUpdated > localUpdated) {
-            isApplyingRemoteSnapshot = true;
-            state = {
-              ...remoteState,
-              viewMode: isCoachAuthenticated ? 'coach' : 'student',
-              updatedAt: remoteUpdated
-            };
-            persistLocalState();
-            isApplyingRemoteSnapshot = false;
-            renderAll();
-          } else if (localUpdated > remoteUpdated) {
-            await setDoc(ref, { state, updatedAt: localUpdated });
+        if (pushInitial) {
+          await pushStateToCloud();
+        } else {
+          const snap = await getDoc(ref);
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.payload && Number(data.updatedAt || 0) > Number(state.updatedAt || 0)) {
+              isApplyingRemoteUpdate = true;
+              state = normalizeState(JSON.parse(data.payload));
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              isApplyingRemoteUpdate = false;
+              renderAll();
+            }
           }
-        } else if (Number(state.updatedAt || 0) > 0) {
-          await setDoc(ref, { state, updatedAt: Number(state.updatedAt) });
         }
 
-        cloudUnsubscribe = onSnapshot(ref, (docSnap) => {
-          if (!docSnap.exists()) return;
-          const data = docSnap.data() || {};
-          const remoteTs = Number(data.updatedAt || data.state?.updatedAt || 0);
-          const localTs = Number(state.updatedAt || 0);
-          if (remoteTs > localTs) {
-            isApplyingRemoteSnapshot = true;
-            const prevView = state.viewMode;
-            const prevTab = state.activeTab;
-            state = {
-              ...normalizeState(data.state || data),
-              viewMode: isCoachAuthenticated ? 'coach' : prevView,
-              activeTab: prevTab,
-              updatedAt: remoteTs
-            };
-            persistLocalState();
-            isApplyingRemoteSnapshot = false;
+        cloudUnsubscribe = onSnapshot(ref, (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (data && data.payload && Number(data.updatedAt || 0) > Number(state.updatedAt || 0)) {
+            isApplyingRemoteUpdate = true;
+            state = normalizeState(JSON.parse(data.payload));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            isApplyingRemoteUpdate = false;
             renderAll();
           }
         });
 
-        updateCloudStatusUI('connected', cfg.workspaceId);
-        if (statusEl && showFeedback) {
-          statusEl.textContent = 'CONECTADO AO FIRESTORE COM SUCESSO.';
-          statusEl.className = 'text-xs text-emerald-300';
-        }
+        cloudConnected = true;
+        updateCloudIndicator('online', `NUVEM: ${cloudWorkspaceId.toUpperCase()}`);
       } catch (err) {
-        updateCloudStatusUI('error');
-        if (statusEl && showFeedback) {
-          statusEl.textContent = err.message || 'FALHA AO CONECTAR.';
-          statusEl.className = 'text-xs text-rose-300';
-        }
+        cloudConnected = false;
+        updateCloudIndicator('error', 'NUVEM: ERRO DE CONEXÃO');
+        throw err;
       }
     }
 
     window.openCloudModal = function () {
       const modal = document.getElementById('cloudModal');
-      const wsInp = document.getElementById('cloudWorkspaceInput');
-      const cfgInp = document.getElementById('cloudConfigInput');
+      const wsInput = document.getElementById('cloudWorkspaceInput');
+      const cfgInput = document.getElementById('cloudConfigInput');
       const statusEl = document.getElementById('cloudModalStatus');
       const saved = getCloudConfig();
-      if (wsInp) wsInp.value = saved?.workspaceId || '';
-      if (cfgInp) cfgInp.value = saved?.firebaseConfig ? JSON.stringify(saved.firebaseConfig, null, 2) : '';
-      if (statusEl) statusEl.textContent = '';
+      if (wsInput) wsInput.value = saved?.workspaceId || '';
+      if (cfgInput) cfgInput.value = saved?.firebaseConfig ? JSON.stringify(saved.firebaseConfig, null, 2) : '';
+      if (statusEl) statusEl.textContent = cloudConnected ? `CONECTADO AO WORKSPACE "${cloudWorkspaceId}".` : '';
       if (modal) modal.classList.remove('hidden');
     };
 
@@ -1418,22 +1112,27 @@
     };
 
     window.saveAndConnectCloud = async function () {
-      const wsInp = document.getElementById('cloudWorkspaceInput');
-      const cfgInp = document.getElementById('cloudConfigInput');
+      const wsInput = document.getElementById('cloudWorkspaceInput');
+      const cfgInput = document.getElementById('cloudConfigInput');
       const statusEl = document.getElementById('cloudModalStatus');
-      const workspaceId = (wsInp ? wsInp.value : '').trim();
-      const rawCfg = (cfgInp ? cfgInp.value : '').trim();
+      const workspaceId = String(wsInput?.value || '').trim();
+      const rawJson = String(cfgInput?.value || '').trim();
+
+      if (!workspaceId || !rawJson) {
+        if (statusEl) statusEl.textContent = 'INFORME O WORKSPACE ID E O JSON DO FIREBASE.';
+        return;
+      }
+
       try {
-        const firebaseConfig = JSON.parse(rawCfg);
+        const firebaseConfig = JSON.parse(rawJson);
         const cfg = { workspaceId, firebaseConfig };
         localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+        if (statusEl) statusEl.textContent = 'CONECTANDO...';
         await connectCloudWithConfig(cfg, true);
-        setTimeout(() => closeCloudModal(), 450);
-      } catch (_) {
-        if (statusEl) {
-          statusEl.textContent = 'JSON INVÁLIDO NO FIREBASE CONFIG.';
-          statusEl.className = 'text-xs text-rose-300';
-        }
+        if (statusEl) statusEl.textContent = 'CONECTADO E SINCRONIZADO COM SUCESSO!';
+        setTimeout(() => window.closeCloudModal(), 600);
+      } catch (e) {
+        if (statusEl) statusEl.textContent = `ERRO AO CONECTAR: ${e.message || 'JSON INVÁLIDO'}`;
       }
     };
 
@@ -1442,53 +1141,189 @@
         cloudUnsubscribe();
         cloudUnsubscribe = null;
       }
+      cloudConnected = false;
       cloudDb = null;
+      cloudWorkspaceId = '';
       localStorage.removeItem(CLOUD_CFG_KEY);
-      updateCloudStatusUI('local');
-      closeCloudModal();
+      updateCloudIndicator('local', 'NUVEM: LOCAL');
+      window.closeCloudModal();
     };
 
-    window.updateStudentField = function (field, value) {
-      const st = getActiveStudent();
-      if (!st) return;
-      if (field === 'weightKg' || field === 'heightCm') {
-        st[field] = Number(value) || 0;
-      } else if (field === 'status') {
-        st[field] = value === 'INATIVO' ? 'INATIVO' : 'ATIVO';
-      } else {
-        st[field] = String(value);
-      }
-      scheduleSave(true);
+    window.exportBackupJSON = function () {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vinicius-neves-performance-backup-${getLocalDateISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      localStorage.setItem(BACKUP_META_KEY, getLocalDateISO());
       renderHeader();
     };
 
-    window.updateCoachPassword = async function (event) {
+    window.handleImportBackupFile = function (event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          state = normalizeState(parsed);
+          persistState(true);
+          renderAll();
+        } catch (_) {
+          alert('ARQUIVO JSON INVÁLIDO.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    };
+
+    window.handleRestoreDefaultBase = function () {
+      if (!confirm('RESTAURAR A BASE PADRÃO? ISSO SUBSTITUIRÁ OS DADOS ATUAIS NESTE DISPOSITIVO.')) return;
+      state = createInitialState();
+      if (isCoachAuthenticated) state.viewMode = 'coach';
+      persistState(true);
+      renderAll();
+    };
+
+    window.handleStudentChange = function (studentId) {
+      if (!state.students.some((s) => s.id === studentId)) return;
+      state.activeStudentId = studentId;
+      compareWeekAId = null;
+      compareWeekBId = null;
+      compareSelectedWeekIds = null;
+      persistState(false);
+      renderAll();
+    };
+
+    window.openNewStudentModal = function () {
+      const modal = document.getElementById('newStudentModal');
+      if (modal) modal.classList.remove('hidden');
+    };
+
+    window.closeNewStudentModal = function () {
+      const modal = document.getElementById('newStudentModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.submitNewStudent = function (event) {
       event.preventDefault();
-      const inp = document.getElementById('newCoachPinInput');
-      const msg = document.getElementById('coachPinUpdateMsg');
-      const val = (inp ? inp.value : '').trim();
-      if (val.length < 4) {
-        if (msg) {
-          msg.textContent = 'DIGITE PELO MENOS 4 CARACTERES.';
-          msg.className = 'text-xs text-rose-400';
+      const nameEl = document.getElementById('quickStudentName');
+      const sportEl = document.getElementById('quickStudentSport');
+      const catEl = document.getElementById('quickStudentCategory');
+      const name = String(nameEl?.value || '').trim().toUpperCase();
+      if (!name) return;
+
+      const newSt = createDefaultStudent(
+        name,
+        String(sportEl?.value || 'MULTIESPORTE').trim().toUpperCase(),
+        String(catEl?.value || 'ADULTO').trim().toUpperCase(),
+        '',
+        0,
+        0,
+        '',
+        'SEMANA 01 · BASE & ADAPTAÇÃO'
+      );
+      state.students.push(newSt);
+      state.activeStudentId = newSt.id;
+      compareWeekAId = null;
+      compareWeekBId = null;
+      compareSelectedWeekIds = null;
+      if (nameEl) nameEl.value = '';
+      persistState(true);
+      window.closeNewStudentModal();
+      renderAll();
+    };
+
+    window.switchToStudentView = function () {
+      state.viewMode = 'student';
+      if (!isCoachAuthenticated && !authenticatedStudentId) {
+        forceStudentLoginScreen = true;
+      }
+      renderAll();
+    };
+
+    window.handleCoachAccessClick = function () {
+      if (isCoachAuthenticated) {
+        state.viewMode = 'coach';
+        renderAll();
+        return;
+      }
+      const modal = document.getElementById('coachLoginModal');
+      const errEl = document.getElementById('coachLoginError');
+      const pinEl = document.getElementById('coachPinInput');
+      if (errEl) errEl.classList.add('hidden');
+      if (pinEl) pinEl.value = '';
+      if (modal) modal.classList.remove('hidden');
+      setTimeout(() => pinEl && pinEl.focus(), 50);
+    };
+
+    window.closeCoachLoginModal = function () {
+      const modal = document.getElementById('coachLoginModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.submitCoachLogin = async function (event) {
+      event.preventDefault();
+      const errEl = document.getElementById('coachLoginError');
+      const pinEl = document.getElementById('coachPinInput');
+      const now = Date.now();
+      if (now < coachLockoutUntil) {
+        const secs = Math.ceil((coachLockoutUntil - now) / 1000);
+        if (errEl) {
+          errEl.textContent = `MUITAS TENTATIVAS. AGUARDE ${secs}s.`;
+          errEl.classList.remove('hidden');
         }
         return;
       }
-      const salt = generateSalt();
-      const hash = await sha256Hex(`${salt}:${val}`);
-      localStorage.setItem(COACH_AUTH_KEY, JSON.stringify({ hash, salt, failedAttempts: 0, lockUntil: 0 }));
-      if (inp) inp.value = '';
-      if (msg) {
-        msg.textContent = 'SENHA DO TREINADOR ATUALIZADA COM SUCESSO.';
-        msg.className = 'text-xs text-emerald-300';
+
+      const pin = String(pinEl?.value || '').trim();
+      const authRec = await ensureCoachAuthRecord();
+      const candidateHash = await sha256Hex(`${authRec.salt}:${pin}`);
+
+      if (candidateHash === authRec.hash) {
+        coachFailedAttempts = 0;
+        isCoachAuthenticated = true;
+        state.viewMode = 'coach';
+        window.closeCoachLoginModal();
+        renderAll();
+      } else {
+        coachFailedAttempts += 1;
+        if (coachFailedAttempts >= 5) {
+          coachLockoutUntil = Date.now() + 30000;
+          coachFailedAttempts = 0;
+        }
+        if (errEl) {
+          errEl.textContent = 'SENHA DO TREINADOR INCORRETA.';
+          errEl.classList.remove('hidden');
+        }
       }
+    };
+
+    window.logoutCoachMode = function () {
+      isCoachAuthenticated = false;
+      state.viewMode = 'student';
+      if (!authenticatedStudentId) {
+        forceStudentLoginScreen = true;
+      }
+      renderAll();
+    };
+
+    window.setActiveTab = function (tabKey) {
+      state.activeTab = tabKey;
+      persistState(false);
+      renderAll();
     };
 
     window.selectWeek = function (weekId) {
       const st = getActiveStudent();
       if (!st || !st.weeks.some((w) => w.id === weekId)) return;
       st.activeWeekId = weekId;
-      scheduleSave(true);
+      compareWeekBId = weekId;
+      const idx = st.weeks.findIndex((w) => w.id === weekId);
+      compareWeekAId = idx > 0 ? st.weeks[idx - 1].id : '';
+      persistState(false);
       renderAll();
     };
 
@@ -1496,10 +1331,12 @@
       const st = getActiveStudent();
       if (!st) return;
       const nextNum = st.weeks.length + 1;
-      const w = createWeek(nextNum, `SEMANA ${String(nextNum).padStart(2, '0')} · NOVO MICROCICLO`, getLocalDateISO());
-      st.weeks.push(w);
-      st.activeWeekId = w.id;
-      scheduleSave(true);
+      const wk = createWeek(nextNum, `SEMANA ${String(nextNum).padStart(2, '0')} · PROGRESSÃO`, getLocalDateISO());
+      st.weeks.push(wk);
+      st.activeWeekId = wk.id;
+      compareWeekBId = wk.id;
+      if (Array.isArray(compareSelectedWeekIds)) compareSelectedWeekIds.push(wk.id);
+      persistState(true);
       renderAll();
     };
 
@@ -1508,111 +1345,91 @@
       const curr = getActiveWeek(st);
       if (!st || !curr) return;
       const nextNum = st.weeks.length + 1;
-      const copyDays = curr.days.map((d, idx) => {
-        const cleanDay = createDayPlan(DAYS_OF_WEEK[idx], idx);
-        return {
-          ...cleanDay,
-          architectureId: d.architectureId,
-          objective: d.objective,
-          durationMin: d.durationMin,
-          rpeTarget: d.rpeTarget,
-          jumpsCount: d.jumpsCount,
-          notes: d.notes,
-          exercises: (d.exercises || []).map((ex) => ({ ...ex, id: uid('ex') })),
-          cardio: { ...d.cardio },
-          feedback: {
-            completed: false,
-            rpeReal: '',
-            soreness: '',
-            note: '',
-            updatedAt: '',
-            coachReplies: []
-          }
-        };
+      const cloned = JSON.parse(JSON.stringify(curr));
+      cloned.id = uid('wk');
+      cloned.number = nextNum;
+      cloned.title = `SEMANA ${String(nextNum).padStart(2, '0')} · CÓPIA DE ${curr.title}`;
+      cloned.days.forEach((d) => {
+        d.exercises = (d.exercises || []).map((ex) => ({ ...ex, id: uid('ex') }));
+        d.feedback = { completed: false, rpeReal: '', soreness: '', note: '', updatedAt: '', coachReplies: [] };
       });
-      const dup = {
-        id: uid('wk'),
-        number: nextNum,
-        startDate: getLocalDateISO(),
-        title: `${curr.title} (CÓPIA)`,
-        days: copyDays
-      };
-      st.weeks.push(dup);
-      st.activeWeekId = dup.id;
-      scheduleSave(true);
+      st.weeks.push(cloned);
+      st.activeWeekId = cloned.id;
+      compareWeekAId = curr.id;
+      compareWeekBId = cloned.id;
+      if (Array.isArray(compareSelectedWeekIds)) compareSelectedWeekIds.push(cloned.id);
+      persistState(true);
       renderAll();
     };
 
     window.deleteCurrentWeek = function () {
       const st = getActiveStudent();
       if (!st || st.weeks.length <= 1) {
-        alert('É NECESSÁRIO MANTER AO MENOS UMA SEMANA.');
+        alert('O ATLETA PRECISA TER PELO MENOS UMA SEMANA CADASTRADA.');
         return;
       }
-      const wk = getActiveWeek(st);
-      if (!confirm(`EXCLUIR A ${wk.title.toUpperCase()}?`)) return;
-      takeSnapshot('delete_week');
-      st.weeks = st.weeks.filter((w) => w.id !== wk.id);
+      const curr = getActiveWeek(st);
+      if (!confirm(`EXCLUIR "${curr.title}"?`)) return;
+      st.weeks = st.weeks.filter((w) => w.id !== curr.id);
       st.activeWeekId = st.weeks[st.weeks.length - 1].id;
-      scheduleSave(true);
+      compareWeekAId = null;
+      compareWeekBId = null;
+      compareSelectedWeekIds = null;
+      persistState(true);
       renderAll();
     };
 
     window.updateWeekMeta = function (field, value) {
       const wk = getActiveWeek();
       if (!wk) return;
-      if (field === 'number') wk.number = Math.max(1, Number(value) || 1);
-      else wk[field] = String(value);
-      scheduleSave(true);
-      if (state.viewMode === 'student') renderStudentPortalView();
+      wk[field] = field === 'number' ? Math.max(1, Number(value) || 1) : String(value);
+      persistState(true);
+      renderAll();
+    };
+
+    window.setMicrocicloDayFilter = function (dayKey) {
+      microcicloDayFilter = dayKey;
+      renderMicrocicloTab();
     };
 
     window.updateDayField = function (dayKey, field, value, rerender = false) {
       const wk = getActiveWeek();
       const day = wk?.days.find((d) => d.dayKey === dayKey);
       if (!day) return;
-      if (field === 'architectureId') day.architectureId = Number(value) || 1;
-      else if (field === 'durationMin') day.durationMin = Math.max(0, Number(value) || 0);
-      else if (field === 'rpeTarget') day.rpeTarget = Math.min(10, Math.max(0, Number(value) || 0));
-      else if (field === 'jumpsCount') day.jumpsCount = Math.max(0, Number(value) || 0);
-      else day[field] = String(value);
-
-      scheduleSave(true);
-      if (rerender) {
-        renderAll();
-      } else if (state.activeTab === 'microciclo' && state.viewMode === 'coach') {
-        renderMicrocicloTab();
+      if (['architectureId', 'durationMin', 'rpeTarget', 'jumpsCount'].includes(field)) {
+        day[field] = Math.max(0, Number(value) || 0);
+      } else {
+        day[field] = String(value);
       }
-    };
-
-    window.updateDayCardio = function (dayKey, field, value, rerender = false) {
-      const wk = getActiveWeek();
-      const day = wk?.days.find((d) => d.dayKey === dayKey);
-      if (!day) return;
-      day.cardio = day.cardio || { enabled: false, modality: 'cardio_hiit', durationMin: 20, intensity: 'MODERADA-ALTA', notes: '' };
-      if (field === 'enabled') day.cardio.enabled = Boolean(value);
-      else if (field === 'durationMin') day.cardio.durationMin = Math.max(0, Number(value) || 0);
-      else day.cardio[field] = String(value);
-      scheduleSave(true);
+      persistState(true);
       if (rerender) renderMicrocicloTab();
     };
 
-    window.addExerciseToDay = function (dayKey, libIndex = null) {
+    window.addExerciseToDay = function (dayKey, libIndex) {
       const wk = getActiveWeek();
       const day = wk?.days.find((d) => d.dayKey === dayKey);
       if (!day) return;
-      const preset = libIndex !== null && EXERCISE_LIBRARY[libIndex]
-        ? EXERCISE_LIBRARY[libIndex]
-        : { name: 'NOVO EXERCÍCIO', sets: 3, reps: '8', rir: '2', vl: '10%' };
-      day.exercises.push({
-        id: uid('ex'),
-        name: preset.name,
-        sets: Number(preset.sets) || 3,
-        reps: String(preset.reps),
-        rir: String(preset.rir),
-        vl: String(preset.vl)
-      });
-      scheduleSave(true);
+      if (libIndex !== null && EXERCISE_LIBRARY[libIndex]) {
+        const tpl = EXERCISE_LIBRARY[libIndex];
+        day.exercises.push({
+          id: uid('ex'),
+          name: tpl.name,
+          sets: tpl.sets,
+          reps: tpl.reps,
+          rir: tpl.rir,
+          vl: tpl.vl
+        });
+      } else {
+        day.exercises.push({
+          id: uid('ex'),
+          name: 'NOVO EXERCÍCIO',
+          sets: 3,
+          reps: '8',
+          rir: '2',
+          vl: '-'
+        });
+      }
+      persistState(true);
       renderMicrocicloTab();
     };
 
@@ -1621,9 +1438,8 @@
       const day = wk?.days.find((d) => d.dayKey === dayKey);
       const ex = day?.exercises.find((e) => e.id === exId);
       if (!ex) return;
-      if (field === 'sets') ex.sets = Math.max(1, Number(value) || 1);
-      else ex[field] = String(value);
-      scheduleSave(true);
+      ex[field] = field === 'sets' ? Math.max(1, Number(value) || 1) : String(value);
+      persistState(true);
       if (rerender) renderMicrocicloTab();
     };
 
@@ -1631,15 +1447,21 @@
       const wk = getActiveWeek();
       const day = wk?.days.find((d) => d.dayKey === dayKey);
       if (!day) return;
-      takeSnapshot('remove_exercise');
       day.exercises = day.exercises.filter((e) => e.id !== exId);
-      scheduleSave(true);
+      persistState(true);
       renderMicrocicloTab();
     };
 
-    window.setMicrocicloDayFilter = function (filterKey) {
-      microcicloDayFilter = filterKey;
-      renderMicrocicloTab();
+    window.updateDayCardio = function (dayKey, field, value, rerender = false) {
+      const wk = getActiveWeek();
+      const day = wk?.days.find((d) => d.dayKey === dayKey);
+      if (!day) return;
+      if (!day.cardio) day.cardio = { enabled: false, modality: 'cardio_hiit', durationMin: 20, intensity: 'MODERADA-ALTA', notes: '' };
+      if (field === 'enabled') day.cardio.enabled = Boolean(value);
+      else if (field === 'durationMin') day.cardio.durationMin = Math.max(0, Number(value) || 0);
+      else day.cardio[field] = String(value);
+      persistState(true);
+      if (rerender) renderMicrocicloTab();
     };
 
     window.setPrintMode = function (mode) {
@@ -1647,36 +1469,179 @@
       renderImpressaoTab();
     };
 
+    window.setCompareWeekA = function (weekId) {
+      compareWeekAId = weekId;
+      renderSemanalTab();
+    };
+
+    window.setCompareWeekB = function (weekId) {
+      compareWeekBId = weekId;
+      renderSemanalTab();
+    };
+
+    window.toggleCompareWeekSelection = function (weekId) {
+      const st = getActiveStudent();
+      if (!st) return;
+      if (!Array.isArray(compareSelectedWeekIds)) {
+        compareSelectedWeekIds = st.weeks.map((w) => w.id);
+      }
+      if (compareSelectedWeekIds.includes(weekId)) {
+        compareSelectedWeekIds = compareSelectedWeekIds.filter((id) => id !== weekId);
+      } else {
+        compareSelectedWeekIds.push(weekId);
+      }
+      renderSemanalTab();
+    };
+
+    window.selectAllCompareWeeks = function (selectAll) {
+      const st = getActiveStudent();
+      if (!st) return;
+      compareSelectedWeekIds = selectAll ? st.weeks.map((w) => w.id) : [];
+      renderSemanalTab();
+    };
+
     window.addEvaluationSession = function (event) {
       event.preventDefault();
       const st = getActiveStudent();
       if (!st) return;
-      const dateVal = document.getElementById('evalDateInput')?.value || getLocalDateISO();
-      const testName = (document.getElementById('evalTestInput')?.value || '').trim() || 'CMJ BILATERAL';
+      const date = document.getElementById('evalDateInput')?.value || getLocalDateISO();
+      const testName = String(document.getElementById('evalTestInput')?.value || 'TESTE').trim().toUpperCase();
       const leftVal = Number(document.getElementById('evalLeftInput')?.value) || 0;
       const rightVal = Number(document.getElementById('evalRightInput')?.value) || 0;
-      const notes = (document.getElementById('evalNotesInput')?.value || '').trim();
-
-      st.evaluations.unshift({
-        id: uid('ev'),
-        date: dateVal,
-        testName,
-        leftVal,
-        rightVal,
-        notes
-      });
-      scheduleSave(true);
+      const notes = String(document.getElementById('evalNotesInput')?.value || '').trim().toUpperCase();
+      st.evaluations.unshift({ id: uid('ev'), date, testName, leftVal, rightVal, notes });
+      persistState(true);
       renderAvaliacoesTab();
     };
 
-    window.removeEvaluationSession = function (evId) {
+    window.removeEvaluationSession = function (evalId) {
       const st = getActiveStudent();
       if (!st) return;
-      if (!confirm('EXCLUIR ESTA AVALIAÇÃO?')) return;
-      takeSnapshot('remove_eval');
-      st.evaluations = st.evaluations.filter((e) => e.id !== evId);
-      scheduleSave(true);
+      st.evaluations = st.evaluations.filter((e) => e.id !== evalId);
+      persistState(true);
       renderAvaliacoesTab();
+    };
+
+    window.saveStudentProfile = function (event) {
+      event.preventDefault();
+      const st = getActiveStudent();
+      if (!st) return;
+      st.name = String(document.getElementById('cadNameInput')?.value || st.name).trim().toUpperCase();
+      st.status = document.getElementById('cadStatusSelect')?.value === 'INATIVO' ? 'INATIVO' : 'ATIVO';
+      st.sport = String(document.getElementById('cadSportInput')?.value || '').trim().toUpperCase();
+      st.category = String(document.getElementById('cadCategoryInput')?.value || '').trim().toUpperCase();
+      st.position = String(document.getElementById('cadPositionInput')?.value || '').trim().toUpperCase();
+      st.weightKg = Number(document.getElementById('cadWeightInput')?.value) || 0;
+      st.heightCm = Number(document.getElementById('cadHeightInput')?.value) || 0;
+      st.notes = String(document.getElementById('cadNotesInput')?.value || '').trim().toUpperCase();
+      persistState(true);
+      renderAll();
+    };
+
+    window.resetStudentPasswordByCoach = function () {
+      const st = getActiveStudent();
+      if (!st) return;
+      if (!confirm(`REDEFINIR A SENHA DE ${st.name}? O ALUNO CRIARÁ UMA NOVA SENHA NO PRÓXIMO ACESSO.`)) return;
+      st.studentAuth = null;
+      persistState(true);
+      renderCadastroTab();
+    };
+
+    window.updateCoachPin = async function (event) {
+      event.preventDefault();
+      const newPin = String(document.getElementById('newCoachPinInput')?.value || '').trim();
+      if (newPin.length < 4) {
+        alert('A NOVA SENHA DEVE TER PELO MENOS 4 CARACTERES.');
+        return;
+      }
+      const salt = generateSalt();
+      const hash = await sha256Hex(`${salt}:${newPin}`);
+      localStorage.setItem(COACH_AUTH_KEY, JSON.stringify({ hash, salt, updatedAt: getLocalDateISO() }));
+      document.getElementById('newCoachPinInput').value = '';
+      alert('SENHA DO TREINADOR ATUALIZADA COM SUCESSO.');
+    };
+
+    window.handleStudentLookupSubmit = function (event) {
+      event.preventDefault();
+      const inputEl = document.getElementById('studentLoginNameInput');
+      const errEl = document.getElementById('studentLoginError');
+      const typed = normalizeName(inputEl?.value || '');
+      if (!typed) return;
+      const found = state.students.find((s) => normalizeName(s.name) === typed);
+      if (!found) {
+        if (errEl) {
+          errEl.textContent = 'ATLETA NÃO ENCONTRADO. VERIFIQUE O NOME COMPLETO CADASTRADO PELO TREINADOR.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      pendingStudentLoginProfile = found;
+      if (errEl) errEl.classList.add('hidden');
+      renderStudentPortalView();
+    };
+
+    window.cancelPendingStudentLogin = function () {
+      pendingStudentLoginProfile = null;
+      renderStudentPortalView();
+    };
+
+    window.handleStudentPasswordSubmit = async function (event) {
+      event.preventDefault();
+      const st = pendingStudentLoginProfile;
+      if (!st) return;
+      const errEl = document.getElementById('studentLoginError');
+
+      if (!st.studentAuth) {
+        const p1 = String(document.getElementById('studentCreatePassInput')?.value || '');
+        const p2 = String(document.getElementById('studentConfirmPassInput')?.value || '');
+        if (p1.length < 4) {
+          if (errEl) {
+            errEl.textContent = 'A SENHA DEVE TER PELO MENOS 4 CARACTERES.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+        if (p1 !== p2) {
+          if (errEl) {
+            errEl.textContent = 'AS SENHAS NÃO CONFEREM.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+        const salt = generateSalt();
+        const hash = await sha256Hex(`${salt}:${p1}`);
+        st.studentAuth = { hash, salt, updatedAt: getLocalDateISO() };
+        persistState(true);
+      } else {
+        const pass = String(document.getElementById('studentEnterPassInput')?.value || '');
+        const candidate = await sha256Hex(`${st.studentAuth.salt}:${pass}`);
+        if (candidate !== st.studentAuth.hash) {
+          if (errEl) {
+            errEl.textContent = 'SENHA INCORRETA.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+      }
+
+      authenticatedStudentId = st.id;
+      state.activeStudentId = st.id;
+      forceStudentLoginScreen = false;
+      pendingStudentLoginProfile = null;
+      try {
+        sessionStorage.setItem(STUDENT_SESSION_KEY, st.id);
+      } catch (_) {}
+      renderAll();
+    };
+
+    window.logoutStudentSession = function () {
+      authenticatedStudentId = null;
+      pendingStudentLoginProfile = null;
+      forceStudentLoginScreen = true;
+      try {
+        sessionStorage.removeItem(STUDENT_SESSION_KEY);
+      } catch (_) {}
+      renderAll();
     };
 
     window.saveStudentDayFeedback = function (event, dayKey) {
@@ -1686,21 +1651,21 @@
       const day = wk?.days.find((d) => d.dayKey === dayKey);
       if (!day) return;
 
-      const completedEl = document.getElementById(`fbCompleted_${dayKey}`);
-      const rpeEl = document.getElementById(`fbRpe_${dayKey}`);
-      const sorenessEl = document.getElementById(`fbSoreness_${dayKey}`);
-      const noteEl = document.getElementById(`fbNote_${dayKey}`);
+      const completed = Boolean(document.getElementById(`fbDone_${dayKey}`)?.checked);
+      const rpeVal = document.getElementById(`fbRpe_${dayKey}`)?.value;
+      const soreVal = document.getElementById(`fbSore_${dayKey}`)?.value;
+      const noteVal = String(document.getElementById(`fbNote_${dayKey}`)?.value || '').trim();
 
       day.feedback = {
-        completed: completedEl ? Boolean(completedEl.checked) : true,
-        rpeReal: rpeEl && rpeEl.value !== '' ? Number(rpeEl.value) : '',
-        soreness: sorenessEl && sorenessEl.value !== '' ? Number(sorenessEl.value) : '',
-        note: noteEl ? noteEl.value.trim() : '',
+        ...(day.feedback || {}),
+        completed,
+        rpeReal: rpeVal === '' || rpeVal === undefined ? '' : Number(rpeVal),
+        soreness: soreVal === '' || soreVal === undefined ? '' : Number(soreVal),
+        note: noteVal,
         updatedAt: getLocalDateISO(),
         coachReplies: Array.isArray(day.feedback?.coachReplies) ? day.feedback.coachReplies : []
       };
-
-      scheduleSave(true);
+      persistState(true);
       renderStudentPortalView();
     };
 
@@ -1710,414 +1675,308 @@
       const wk = st?.weeks.find((w) => w.id === weekId);
       const day = wk?.days.find((d) => d.dayKey === dayKey);
       if (!day) return;
-
-      const inputId = `coachReply_${weekId}_${dayKey}`;
-      const inp = document.getElementById(inputId);
-      const text = (inp ? inp.value : '').trim();
+      const inputEl = document.getElementById(`coachReply_${weekId}_${dayKey}`);
+      const text = String(inputEl?.value || '').trim();
       if (!text) return;
-
-      day.feedback = day.feedback || {
-        completed: false,
-        rpeReal: '',
-        soreness: '',
-        note: '',
-        updatedAt: getLocalDateISO(),
-        coachReplies: []
-      };
-      day.feedback.coachReplies = Array.isArray(day.feedback.coachReplies) ? day.feedback.coachReplies : [];
-      day.feedback.coachReplies.push({
-        id: uid('rep'),
-        date: getLocalDateISO(),
-        text
-      });
-
-      scheduleSave(true);
+      if (!day.feedback) {
+        day.feedback = { completed: false, rpeReal: '', soreness: '', note: '', updatedAt: getLocalDateISO(), coachReplies: [] };
+      }
+      if (!Array.isArray(day.feedback.coachReplies)) day.feedback.coachReplies = [];
+      day.feedback.coachReplies.push({ id: uid('rep'), date: getLocalDateISO(), text });
+      persistState(true);
       renderFeedbacksTab();
     };
 
     function renderHeader() {
       const st = getActiveStudent();
-      const selectEl = document.getElementById('studentSelect');
+      const sel = document.getElementById('studentSelect');
+      if (sel && st) {
+        sel.innerHTML = state.students
+          .map((s) => `<option value="${esc(s.id)}" ${s.id === st.id ? 'selected' : ''}>${esc(s.name)}</option>`)
+          .join('');
+      }
+
       const statusBadge = document.getElementById('athleteStatusBadge');
+      if (statusBadge && st) {
+        statusBadge.textContent = st.status;
+        statusBadge.className = st.status === 'ATIVO'
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-slate-700/40 text-slate-300 border border-slate-600/40';
+      }
+
+      const isCoach = state.viewMode === 'coach' && isCoachAuthenticated;
       const selectorBlock = document.getElementById('studentSelectorBlock');
       const sessionBadge = document.getElementById('studentSessionBadge');
-      const sessionNameLbl = document.getElementById('studentSessionNameLabel');
+      const sessionNameLabel = document.getElementById('studentSessionNameLabel');
       const btnNewTop = document.getElementById('btnNewStudentTop');
+      const btnViewStudent = document.getElementById('btnViewStudent');
       const btnViewCoach = document.getElementById('btnViewCoach');
       const btnExitCoach = document.getElementById('btnExitCoach');
       const coachToolbar = document.getElementById('coachToolbar');
       const coachTabsBar = document.getElementById('coachTabsBar');
-      const backupLbl = document.getElementById('lastBackupLabel');
+      const backupLabel = document.getElementById('lastBackupLabel');
 
-      const isStudentLocked = state.viewMode === 'student' && !isCoachAuthenticated && Boolean(authenticatedStudentId);
-
-      if (isStudentLocked) {
-        if (selectorBlock) selectorBlock.classList.add('hidden');
-        if (sessionBadge) sessionBadge.classList.remove('hidden');
-        if (sessionNameLbl) sessionNameLbl.textContent = st.name;
+      if (isCoach) {
+        selectorBlock?.classList.remove('hidden');
+        selectorBlock?.classList.add('flex');
+        sessionBadge?.classList.add('hidden');
+        sessionBadge?.classList.remove('flex');
+        btnNewTop?.classList.remove('hidden');
+        btnViewStudent?.classList.remove('hidden');
+        btnViewCoach?.classList.add('hidden');
+        btnExitCoach?.classList.remove('hidden');
+        coachToolbar?.classList.remove('hidden');
+        coachTabsBar?.classList.remove('hidden');
       } else {
-        if (selectorBlock) selectorBlock.classList.remove('hidden');
-        if (sessionBadge) sessionBadge.classList.add('hidden');
-        if (selectEl) {
-          selectEl.innerHTML = state.students.map((s) =>
-            `<option value="${esc(s.id)}" ${s.id === st.id ? 'selected' : ''}>${esc(s.name)} (${esc(s.category)} · ${esc(s.status)})</option>`
-          ).join('');
-        }
-        if (statusBadge) {
-          statusBadge.textContent = st.status;
-          statusBadge.className = st.status === 'ATIVO'
-            ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
-            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-slate-700/60 text-slate-300 border border-slate-600/50';
-        }
-        if (btnNewTop) {
-          btnNewTop.classList.toggle('hidden', !isCoachAuthenticated);
-        }
-      }
+        selectorBlock?.classList.add('hidden');
+        selectorBlock?.classList.remove('flex');
+        btnNewTop?.classList.add('hidden');
+        btnViewStudent?.classList.add('hidden');
+        btnViewCoach?.classList.remove('hidden');
+        btnExitCoach?.classList.add('hidden');
+        coachToolbar?.classList.add('hidden');
+        coachTabsBar?.classList.add('hidden');
 
-      if (state.viewMode === 'coach' && isCoachAuthenticated) {
-        if (btnViewCoach) btnViewCoach.classList.add('hidden');
-        if (btnExitCoach) btnExitCoach.classList.remove('hidden');
-        if (coachToolbar) coachToolbar.classList.remove('hidden');
-        if (coachTabsBar) coachTabsBar.classList.remove('hidden');
-      } else {
-        if (btnViewCoach) btnViewCoach.classList.remove('hidden');
-        if (btnExitCoach) btnExitCoach.classList.add('hidden');
-        if (coachToolbar) coachToolbar.classList.add('hidden');
-        if (coachTabsBar) coachTabsBar.classList.add('hidden');
-      }
-
-      if (backupLbl) {
-        const lastBk = Number(localStorage.getItem(BACKUP_META_KEY) || 0);
-        if (lastBk > 0) {
-          const daysAgo = Math.max(0, Math.floor((Date.now() - lastBk) / 86400000));
-          backupLbl.textContent = `ÚLTIMO BACKUP: ${daysAgo === 0 ? 'HOJE' : `${daysAgo} DIA(S)`}`;
+        if (authenticatedStudentId && !forceStudentLoginScreen && st) {
+          sessionBadge?.classList.remove('hidden');
+          sessionBadge?.classList.add('flex');
+          if (sessionNameLabel) sessionNameLabel.textContent = st.name;
         } else {
-          backupLbl.textContent = 'ÚLTIMO BACKUP: NENHUM';
+          sessionBadge?.classList.add('hidden');
+          sessionBadge?.classList.remove('flex');
         }
+      }
+
+      if (backupLabel) {
+        const lastBkp = localStorage.getItem(BACKUP_META_KEY);
+        backupLabel.textContent = lastBkp ? `ÚLTIMO BACKUP: ${formatDateBR(lastBkp)}` : '';
       }
 
       document.querySelectorAll('#coachTabsBar [data-tab]').forEach((btn) => {
-        const isAct = btn.getAttribute('data-tab') === state.activeTab;
-        btn.classList.toggle('tab-pill-active', isAct);
+        const active = btn.getAttribute('data-tab') === state.activeTab;
+        btn.className = `tab-pill uppercase ${active ? 'tab-pill-active' : ''}`;
       });
     }
 
     function renderStudentPortalView() {
       const main = document.getElementById('mainContent');
-      if (!main) return;
 
-      const needsLogin = !isCoachAuthenticated && (forceStudentLoginScreen || !authenticatedStudentId);
-      if (needsLogin) {
-        const prefill = !isCoachAuthenticated ? '' : getActiveStudent()?.name || '';
+      if (!isCoachAuthenticated && (forceStudentLoginScreen || !authenticatedStudentId)) {
+        const pending = pendingStudentLoginProfile;
         main.innerHTML = `
-          <section class="max-w-lg mx-auto lab-card rounded-2xl p-6 space-y-5">
-            <div class="space-y-1 text-center">
-              <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-400/30">
-                PORTAL DO ALUNO
-              </span>
-              <h2 class="lab-heading text-xl">ACESSO INDIVIDUAL DO ATLETA</h2>
-              <p class="lab-subtitle">INFORME SEU NOME CADASTRADO E SUA SENHA</p>
+          <section class="max-w-md mx-auto lab-card rounded-2xl p-6 space-y-5">
+            <div class="text-center space-y-1">
+              <h2 class="lab-heading text-lg">ACESSO INDIVIDUAL DO ALUNO</h2>
+              <p class="lab-subtitle">INFORME SEU NOME CADASTRADO E SENHA PARA VER SEUS TREINOS</p>
             </div>
 
-            <form onsubmit="submitStudentLogin(event)" class="space-y-4">
-              <div>
-                <label for="studentLoginNameInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">NOME CADASTRADO</label>
-                <input
-                  id="studentLoginNameInput"
-                  type="text"
-                  class="lab-input"
-                  value="${esc(prefill)}"
-                  placeholder="Digite seu nome completo cadastrado"
-                  oninput="handleStudentNameLookup(this.value)"
-                  required
-                />
-                <p id="studentLookupHint" class="text-xs text-slate-400 mt-1.5">DIGITE O NOME COMPLETO CADASTRADO PELO TREINADOR.</p>
-              </div>
-
-              <div id="studentExistingPasswordBox" class="space-y-3">
+            ${!pending ? `
+              <form onsubmit="handleStudentLookupSubmit(event)" class="space-y-3.5">
                 <div>
-                  <label for="studentLoginPasswordInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">SUA SENHA</label>
-                  <input
-                    id="studentLoginPasswordInput"
-                    type="password"
-                    class="lab-input"
-                    placeholder="Digite sua senha"
-                    autocomplete="current-password"
-                  />
+                  <label for="studentLoginNameInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">NOME CADASTRADO</label>
+                  <input id="studentLoginNameInput" type="text" class="lab-input" placeholder="Digite seu nome completo" required />
                 </div>
-              </div>
-
-              <div id="studentCreatePasswordBox" class="hidden space-y-3 lab-card-muted rounded-xl p-3.5">
-                <p class="text-xs font-semibold uppercase text-emerald-300">PRIMEIRO ACESSO — CRIE SUA SENHA</p>
-                <div>
-                  <label for="studentNewPasswordInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">CRIAR SENHA</label>
-                  <input
-                    id="studentNewPasswordInput"
-                    type="password"
-                    class="lab-input"
-                    placeholder="Escolha uma senha"
-                    autocomplete="new-password"
-                  />
+                <p id="studentLoginError" class="text-xs text-rose-400 hidden"></p>
+                <button type="submit" class="w-full lab-btn lab-btn-emerald text-xs uppercase">CONTINUAR</button>
+              </form>
+            ` : `
+              <form onsubmit="handleStudentPasswordSubmit(event)" class="space-y-3.5">
+                <div class="lab-card-muted rounded-xl p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[10px] uppercase text-slate-400">ATLETA IDENTIFICADO</div>
+                    <div class="text-xs font-bold uppercase text-sky-300">${esc(pending.name)}</div>
+                  </div>
+                  <button type="button" onclick="cancelPendingStudentLogin()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase">TROCAR</button>
                 </div>
-                <div>
-                  <label for="studentConfirmPasswordInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">CONFIRMAR SENHA</label>
-                  <input
-                    id="studentConfirmPasswordInput"
-                    type="password"
-                    class="lab-input"
-                    placeholder="Repita a senha escolhida"
-                    autocomplete="new-password"
-                  />
-                </div>
-              </div>
 
-              <p id="studentLoginError" class="text-xs text-rose-400 hidden"></p>
+                ${!pending.studentAuth ? `
+                  <p class="text-xs text-emerald-300 uppercase">PRIMEIRO ACESSO: CRIE UMA SENHA PESSOAL (MÍNIMO 4 CARACTERES).</p>
+                  <div>
+                    <label for="studentCreatePassInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">CRIAR SENHA</label>
+                    <input id="studentCreatePassInput" type="password" class="lab-input" placeholder="Escolha uma senha" required />
+                  </div>
+                  <div>
+                    <label for="studentConfirmPassInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">CONFIRMAR SENHA</label>
+                    <input id="studentConfirmPassInput" type="password" class="lab-input" placeholder="Repita a senha" required />
+                  </div>
+                ` : `
+                  <div>
+                    <label for="studentEnterPassInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">SUA SENHA</label>
+                    <input id="studentEnterPassInput" type="password" class="lab-input" placeholder="Digite sua senha" required />
+                  </div>
+                `}
 
-              <button type="submit" class="w-full lab-btn lab-btn-emerald py-2.5 text-xs uppercase tracking-wide">
-                ENTRAR NO PORTAL DO ALUNO
-              </button>
-            </form>
+                <p id="studentLoginError" class="text-xs text-rose-400 hidden"></p>
+                <button type="submit" class="w-full lab-btn lab-btn-emerald text-xs uppercase">ACESSAR MEUS TREINOS</button>
+              </form>
+            `}
           </section>
         `;
         return;
       }
 
-      const student = isCoachAuthenticated
-        ? getActiveStudent()
-        : (state.students.find((s) => s.id === authenticatedStudentId) || getActiveStudent());
-      const week = getActiveWeek(student);
-
-      const hasAnyWorkout = week.days.some((d) =>
-        (d.exercises && d.exercises.length > 0) ||
-        (d.cardio && d.cardio.enabled) ||
-        (Number(d.durationMin) > 0 && String(d.objective || '').trim() !== '')
-      );
+      const st = getActiveStudent();
+      const week = getActiveWeek(st);
 
       main.innerHTML = `
-        <section class="lab-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div class="space-y-1">
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-              PORTAL DO ALUNO · TREINOS DA SEMANA
-            </span>
-            <h2 class="lab-heading text-xl">TREINOS PROGRAMADOS DA SEMANA</h2>
-            <p class="lab-subtitle">${esc(student.name)} · ${esc(student.category)} (${esc(student.sport || 'ESPORTE')}) · ${esc(week.title)}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <label for="studentWeekSelect" class="text-xs font-semibold uppercase text-slate-400">SEMANA:</label>
-            <select id="studentWeekSelect" onchange="selectWeek(this.value)" class="lab-select max-w-xs text-xs font-semibold">
-              ${student.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === week.id ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}
+        <section class="lab-card rounded-2xl p-5 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800/80 pb-4">
+            <div>
+              <h2 class="lab-heading text-lg">TREINOS PROGRAMADOS · ${esc(st.name)}</h2>
+              <p class="lab-subtitle">${esc(st.sport)} · ${esc(st.category)}</p>
+            </div>
+            <select aria-label="Selecionar Semana do Aluno" onchange="selectWeek(this.value)" class="lab-select max-w-xs text-xs font-semibold">
+              ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === week.id ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}
             </select>
           </div>
-        </section>
 
-        ${!hasAnyWorkout ? `
-          <section class="lab-card rounded-2xl p-8 text-center space-y-2">
-            <h3 class="lab-heading text-base">NÃO HÁ TREINO DISPONÍVEL AINDA PARA ESTA SEMANA</h3>
-            <p class="lab-subtitle">O TREINADOR AINDA NÃO PROGRAMOU TREINOS COM SÉRIES, DURAÇÃO, INTENSIDADE, CARDIO OU EXERCÍCIOS PARA ESTE ATLETA NA SEMANA SELECIONADA.</p>
-          </section>
-        ` : `
-          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${week.days.map((day) => {
               const arch = getArchitectureById(day.architectureId);
-              const metrics = computeDayMetrics(day);
               const fb = day.feedback || {};
               const replies = Array.isArray(fb.coachReplies) ? fb.coachReplies : [];
+              const cardioMod = CARDIO_MODALITIES.find((c) => c.id === day.cardio?.modality);
               return `
-                <article class="lab-card rounded-2xl p-4 sm:p-5 space-y-4 flex flex-col justify-between">
-                  <div class="space-y-3">
-                    <div class="flex items-start justify-between gap-2 border-b border-slate-800/80 pb-3">
-                      <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">${esc(day.dayLabel)}</span>
-                        <h3 class="lab-heading text-base mt-0.5">${esc(arch.name)}</h3>
-                        <p class="text-xs text-slate-400 uppercase mt-0.5">${esc(day.objective)}</p>
-                      </div>
-                      <span class="px-2 py-1 rounded-lg text-[11px] font-bold uppercase ${fb.completed ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
-                        ${fb.completed ? 'CONCLUÍDO' : 'PENDENTE'}
-                      </span>
+                <article class="lab-card-muted rounded-2xl p-4 space-y-3">
+                  <div class="flex items-start justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+                    <div>
+                      <h3 class="lab-heading text-base">${esc(day.dayLabel)}</h3>
+                      <p class="text-xs font-semibold uppercase text-sky-300">${esc(arch.name)}</p>
                     </div>
-
-                    <div class="grid grid-cols-4 gap-2 text-center">
-                      <div class="lab-card-muted rounded-xl p-2">
-                        <div class="text-[10px] uppercase text-slate-400">DURAÇÃO</div>
-                        <div class="font-mono text-sm font-bold text-slate-100">${metrics.duration} MIN</div>
-                      </div>
-                      <div class="lab-card-muted rounded-xl p-2">
-                        <div class="text-[10px] uppercase text-slate-400">PSE ALVO</div>
-                        <div class="font-mono text-sm font-bold text-sky-300">${metrics.rpe}/10</div>
-                      </div>
-                      <div class="lab-card-muted rounded-xl p-2">
-                        <div class="text-[10px] uppercase text-slate-400">SÉRIES</div>
-                        <div class="font-mono text-sm font-bold text-emerald-300">${metrics.exercisesSets}</div>
-                      </div>
-                      <div class="lab-card-muted rounded-xl p-2">
-                        <div class="text-[10px] uppercase text-slate-400">SALTOS</div>
-                        <div class="font-mono text-sm font-bold text-amber-300">${metrics.jumps}</div>
-                      </div>
-                    </div>
-
-                    ${day.exercises && day.exercises.length > 0 ? `
-                      <div class="space-y-1.5">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">EXERCÍCIOS PRESCRITOS</div>
-                        <div class="divide-y divide-slate-800/80 rounded-xl border border-slate-800/80 overflow-hidden">
-                          ${day.exercises.map((ex) => `
-                            <div class="px-3 py-2 bg-slate-950/50 flex flex-wrap items-center justify-between gap-2 text-xs">
-                              <span class="font-semibold text-slate-100 uppercase">${esc(ex.name)}</span>
-                              <span class="font-mono text-slate-300">${esc(ex.sets)}X${esc(ex.reps)} · RIR ${esc(ex.rir)} · VL ${esc(ex.vl)}</span>
-                            </div>
-                          `).join('')}
-                        </div>
-                      </div>
-                    ` : ''}
-
-                    ${day.cardio && day.cardio.enabled ? `
-                      <div class="rounded-xl border border-sky-500/25 bg-sky-950/25 p-3 space-y-1">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">
-                          BLOCO CARDIORRESPIRATÓRIO · ${esc(getCardioLabel(day.cardio.modality))}
-                        </div>
-                        <p class="text-xs text-slate-200 uppercase">
-                          ${Number(day.cardio.durationMin) || 0} MIN · INTENSIDADE: ${esc(day.cardio.intensity || '-')}
-                        </p>
-                        ${day.cardio.notes ? `<p class="text-xs text-slate-400">${esc(day.cardio.notes)}</p>` : ''}
-                      </div>
-                    ` : ''}
-
-                    ${day.notes ? `<p class="text-xs text-slate-400 italic">OBS. DO TREINADOR: ${esc(day.notes)}</p>` : ''}
+                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-slate-900 border border-slate-700 text-slate-200">
+                      ${day.durationMin} MIN · PSE ${day.rpeTarget}
+                    </span>
                   </div>
 
-                  <form onsubmit="saveStudentDayFeedback(event, '${esc(day.dayKey)}')" class="mt-4 pt-3 border-t border-slate-800/90 space-y-3">
-                    <div class="flex items-center justify-between">
-                      <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">FEEDBACK PÓS-TREINO</span>
-                      ${fb.updatedAt ? `<span class="text-[11px] text-slate-400">DATA: ${formatDateBR(fb.updatedAt)}</span>` : ''}
-                    </div>
+                  <p class="text-xs text-slate-300 uppercase">${esc(day.objective)}</p>
+                  ${day.notes ? `<p class="text-xs text-amber-200/90 bg-amber-950/30 border border-amber-500/20 rounded-lg p-2">${esc(day.notes)}</p>` : ''}
 
-                    <label class="inline-flex items-center gap-2 text-xs font-semibold uppercase text-slate-200 cursor-pointer">
-                      <input id="fbCompleted_${esc(day.dayKey)}" type="checkbox" ${fb.completed ? 'checked' : ''} class="rounded border-slate-600 bg-slate-900 text-emerald-500" />
-                      MARCAR SESSÃO COMO CONCLUÍDA
+                  ${(day.exercises || []).length > 0 ? `
+                    <div class="space-y-1.5">
+                      <div class="text-[11px] font-bold uppercase text-emerald-300">EXERCÍCIOS</div>
+                      ${day.exercises.map((ex) => `
+                        <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
+                          <span class="font-semibold text-slate-100 uppercase">${esc(ex.name)}</span>
+                          <span class="font-mono text-sky-300">${esc(ex.sets)}x${esc(ex.reps)} · RIR ${esc(ex.rir)} · VL ${esc(ex.vl)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : '<p class="text-xs text-slate-500 uppercase">SEM EXERCÍCIOS DE FORÇA PRESCRITOS NESTE DIA.</p>'}
+
+                  ${day.cardio?.enabled ? `
+                    <div class="rounded-xl bg-sky-950/30 border border-sky-500/25 p-2.5 text-xs space-y-1">
+                      <div class="font-bold uppercase text-sky-300">CARDIO: ${esc(cardioMod?.label || 'CARDIO')} · ${day.cardio.durationMin} MIN</div>
+                      <div class="text-slate-300 uppercase">${esc(day.cardio.intensity)}</div>
+                    </div>
+                  ` : ''}
+
+                  <form onsubmit="saveStudentDayFeedback(event, '${day.dayKey}')" class="pt-2 border-t border-slate-800/80 space-y-2.5">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold uppercase text-emerald-300 cursor-pointer">
+                      <input id="fbDone_${day.dayKey}" type="checkbox" ${fb.completed ? 'checked' : ''} class="rounded border-slate-600 bg-slate-900 text-emerald-500" />
+                      TREINO CONCLUÍDO
                     </label>
-
-                    <div class="grid grid-cols-2 gap-2.5">
+                    <div class="grid grid-cols-2 gap-2">
                       <div>
-                        <label for="fbRpe_${esc(day.dayKey)}" class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">PSE REAL (0–10)</label>
-                        <input id="fbRpe_${esc(day.dayKey)}" type="number" min="0" max="10" step="0.5" value="${esc(fb.rpeReal)}" class="lab-input text-xs" placeholder="0 a 10" />
+                        <label for="fbRpe_${day.dayKey}" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">PSE REAL (0–10)</label>
+                        <input id="fbRpe_${day.dayKey}" type="number" min="0" max="10" step="0.5" class="lab-input text-xs" value="${esc(fb.rpeReal)}" />
                       </div>
                       <div>
-                        <label for="fbSoreness_${esc(day.dayKey)}" class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">DOR / FADIGA (0–10)</label>
-                        <input id="fbSoreness_${esc(day.dayKey)}" type="number" min="0" max="10" step="1" value="${esc(fb.soreness)}" class="lab-input text-xs" placeholder="0 a 10" />
+                        <label for="fbSore_${day.dayKey}" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">DOR / FADIGA (0–10)</label>
+                        <input id="fbSore_${day.dayKey}" type="number" min="0" max="10" step="0.5" class="lab-input text-xs" value="${esc(fb.soreness)}" />
                       </div>
                     </div>
-
                     <div>
-                      <label for="fbNote_${esc(day.dayKey)}" class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">OBSERVAÇÃO DO ALUNO</label>
-                      <textarea id="fbNote_${esc(day.dayKey)}" rows="2" class="lab-textarea text-xs" placeholder="Como sentiu o treino, fadiga ou dor?">${esc(fb.note)}</textarea>
+                      <label for="fbNote_${day.dayKey}" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">OBSERVAÇÃO PÓS-TREINO</label>
+                      <input id="fbNote_${day.dayKey}" type="text" class="lab-input text-xs" value="${esc(fb.note)}" placeholder="Como você se sentiu na sessão?" />
                     </div>
-
-                    <button type="submit" class="w-full lab-btn lab-btn-emerald text-xs uppercase">
-                      ENVIAR FEEDBACK DO DIA
-                    </button>
-
-                    ${replies.length > 0 ? `
-                      <div class="space-y-2 pt-2 border-t border-slate-800/80">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">RESPOSTAS DO TREINADOR</div>
-                        ${replies.map((rep) => `
-                          <div class="rounded-xl bg-sky-950/35 border border-sky-500/25 p-2.5 text-xs space-y-1">
-                            <div class="text-[10px] font-semibold uppercase text-sky-400">TREINADOR · ${formatDateBR(rep.date)}</div>
-                            <p class="text-slate-100">${esc(rep.text)}</p>
-                          </div>
-                        `).join('')}
-                      </div>
-                    ` : ''}
+                    <button type="submit" class="w-full lab-btn lab-btn-primary text-xs uppercase">SALVAR FEEDBACK</button>
                   </form>
+
+                  ${replies.length > 0 ? `
+                    <div class="space-y-1.5 pt-1">
+                      ${replies.map((rep) => `
+                        <div class="rounded-xl bg-sky-950/40 border border-sky-500/30 p-2.5 text-xs">
+                          <div class="text-[10px] font-bold uppercase text-sky-400">RESPOSTA DO TREINADOR · ${formatDateBR(rep.date)}</div>
+                          <p class="text-slate-100 mt-0.5">${esc(rep.text)}</p>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
                 </article>
               `;
             }).join('')}
-          </section>
-        `}
+          </div>
+        </section>
       `;
     }
 
     function renderCadastroTab() {
       const main = document.getElementById('mainContent');
       const st = getActiveStudent();
-      const hasPass = Boolean(st.studentAuth && st.studentAuth.hash);
 
       main.innerHTML = `
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="lg:col-span-2 lab-card rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-              <div>
-                <h2 class="lab-heading text-lg">01 · CADASTRO E PERFIL DO ATLETA</h2>
-                <p class="lab-subtitle">DADOS CADASTRAIS, PARÂMETROS E ACESSO DO ALUNO</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase ${hasPass ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/15 text-amber-300 border border-amber-400/30'}">
-                ${hasPass ? 'SENHA DO ALUNO ATIVA' : 'SEM SENHA CRIADA (1º ACESSO)'}
-              </span>
+          <form onsubmit="saveStudentProfile(event)" class="lg:col-span-2 lab-card rounded-2xl p-5 space-y-4">
+            <div class="border-b border-slate-800/80 pb-3">
+              <h2 class="lab-heading text-lg">01 · CADASTRO E PERFIL DO ATLETA</h2>
+              <p class="lab-subtitle">DADOS ANTROPOMÉTRICOS, MODALIDADE E CREDENCIAIS DE ACESSO</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="stNameInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">NOME COMPLETO (LOGIN DO ALUNO)</label>
-                <input id="stNameInput" type="text" class="lab-input" value="${esc(st.name)}" onchange="updateStudentField('name', this.value)" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label for="cadNameInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">NOME COMPLETO (LOGIN DO ALUNO)</label>
+                <input id="cadNameInput" type="text" class="lab-input text-xs" value="${esc(st.name)}" required />
               </div>
               <div>
-                <label for="stStatusSelect" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">STATUS</label>
-                <select id="stStatusSelect" class="lab-select" onchange="updateStudentField('status', this.value)">
+                <label for="cadStatusSelect" class="block text-xs font-semibold uppercase text-slate-300 mb-1">STATUS</label>
+                <select id="cadStatusSelect" class="lab-select text-xs">
                   <option value="ATIVO" ${st.status === 'ATIVO' ? 'selected' : ''}>ATIVO</option>
                   <option value="INATIVO" ${st.status === 'INATIVO' ? 'selected' : ''}>INATIVO</option>
                 </select>
               </div>
               <div>
-                <label for="stSportInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">MODALIDADE</label>
-                <input id="stSportInput" type="text" class="lab-input" value="${esc(st.sport)}" onchange="updateStudentField('sport', this.value)" />
+                <label for="cadSportInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">MODALIDADE</label>
+                <input id="cadSportInput" type="text" class="lab-input text-xs" value="${esc(st.sport)}" />
               </div>
               <div>
-                <label for="stCategoryInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">CATEGORIA</label>
-                <input id="stCategoryInput" type="text" class="lab-input" value="${esc(st.category)}" onchange="updateStudentField('category', this.value)" />
+                <label for="cadCategoryInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">CATEGORIA</label>
+                <input id="cadCategoryInput" type="text" class="lab-input text-xs" value="${esc(st.category)}" />
               </div>
               <div>
-                <label for="stPositionInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">POSIÇÃO / FUNÇÃO</label>
-                <input id="stPositionInput" type="text" class="lab-input" value="${esc(st.position)}" onchange="updateStudentField('position', this.value)" />
+                <label for="cadPositionInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">POSIÇÃO / PROVA</label>
+                <input id="cadPositionInput" type="text" class="lab-input text-xs" value="${esc(st.position)}" />
               </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label for="stWeightInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">MASSA (KG)</label>
-                  <input id="stWeightInput" type="number" step="0.1" class="lab-input" value="${esc(st.weightKg)}" onchange="updateStudentField('weightKg', this.value)" />
-                </div>
-                <div>
-                  <label for="stHeightInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">ESTATURA (CM)</label>
-                  <input id="stHeightInput" type="number" step="0.5" class="lab-input" value="${esc(st.heightCm)}" onchange="updateStudentField('heightCm', this.value)" />
-                </div>
+              <div>
+                <label for="cadWeightInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">MASSA CORPORAL (KG)</label>
+                <input id="cadWeightInput" type="number" step="0.1" class="lab-input text-xs" value="${esc(st.weightKg)}" />
+              </div>
+              <div>
+                <label for="cadHeightInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">ESTATURA (CM)</label>
+                <input id="cadHeightInput" type="number" class="lab-input text-xs" value="${esc(st.heightCm)}" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="cadNotesInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">NOTAS CLÍNICAS & PERFORMANCE</label>
+                <textarea id="cadNotesInput" rows="3" class="lab-textarea text-xs">${esc(st.notes)}</textarea>
               </div>
             </div>
 
-            <div>
-              <label for="stNotesInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">OBSERVAÇÕES CLÍNICAS E DE PERFORMANCE</label>
-              <textarea id="stNotesInput" rows="3" class="lab-textarea" onchange="updateStudentField('notes', this.value)">${esc(st.notes)}</textarea>
+            <div class="flex flex-wrap justify-between gap-2 pt-2">
+              <button type="button" onclick="resetStudentPasswordByCoach()" class="lab-btn lab-btn-danger text-xs uppercase">REDEFINIR SENHA DO ALUNO</button>
+              <button type="submit" class="lab-btn lab-btn-emerald text-xs uppercase">SALVAR PERFIL</button>
             </div>
-
-            <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80">
-              <span class="text-xs text-slate-400 uppercase">
-                ${st.studentAuth?.updatedAt ? `SENHA CRIADA/ATUALIZADA EM ${formatDateBR(st.studentAuth.updatedAt)}` : 'AGUARDANDO CRIAÇÃO DE SENHA PELO ALUNO'}
-              </span>
-              <button type="button" onclick="resetStudentPasswordByCoach('${esc(st.id)}')" class="lab-btn lab-btn-danger text-xs uppercase">
-                REDEFINIR SENHA DO ALUNO
-              </button>
-            </div>
-          </div>
+          </form>
 
           <div class="lab-card rounded-2xl p-5 space-y-4">
-            <div>
+            <div class="border-b border-slate-800/80 pb-3">
               <h3 class="lab-heading text-base">SEGURANÇA DO TREINADOR</h3>
-              <p class="lab-subtitle">ALTERAR SENHA DE ACESSO DO PAINEL</p>
+              <p class="lab-subtitle">ALTERAR SENHA DE ACESSO AO PAINEL</p>
             </div>
-            <form onsubmit="updateCoachPassword(event)" class="space-y-3">
+            <form onsubmit="updateCoachPin(event)" class="space-y-3">
               <div>
-                <label for="newCoachPinInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">NOVA SENHA DO TREINADOR</label>
-                <input id="newCoachPinInput" type="password" class="lab-input" placeholder="Mínimo 4 caracteres" required />
+                <label for="newCoachPinInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">NOVA SENHA DO TREINADOR</label>
+                <input id="newCoachPinInput" type="password" class="lab-input text-xs" placeholder="Mínimo 4 caracteres" required />
               </div>
-              <p id="coachPinUpdateMsg" class="text-xs text-slate-400"></p>
-              <button type="submit" class="w-full lab-btn lab-btn-primary text-xs uppercase">
-                SALVAR NOVA SENHA DO TREINADOR
-              </button>
+              <button type="submit" class="w-full lab-btn lab-btn-primary text-xs uppercase">ATUALIZAR SENHA</button>
             </form>
           </div>
         </section>
@@ -2128,92 +1987,303 @@
       const main = document.getElementById('mainContent');
       const st = getActiveStudent();
       const week = getActiveWeek(st);
-      const wm = computeWeekMetrics(week);
+      const weekIndex = st.weeks.findIndex((w) => w.id === week.id);
+      const metrics = computeWeekMetrics(week);
 
-      const prevWeekIndex = st.weeks.findIndex((w) => w.id === week.id) - 1;
-      const prevWeek = prevWeekIndex >= 0 ? st.weeks[prevWeekIndex] : null;
-      const prevSrpe = prevWeek ? computeWeekMetrics(prevWeek).totalSrpe : 0;
-      const deltaPct = prevSrpe > 0 ? (((wm.totalSrpe - prevSrpe) / prevSrpe) * 100).toFixed(1) : null;
+      const allWeeksData = st.weeks.map((w) => ({
+        week: w,
+        metrics: computeWeekMetrics(w)
+      }));
+
+      // Inicializa seleção das semanas para comparação direta (Semana A vs Semana B)
+      if (!compareWeekBId || !st.weeks.some((w) => w.id === compareWeekBId)) {
+        compareWeekBId = week.id;
+      }
+      const bIdx = st.weeks.findIndex((w) => w.id === compareWeekBId);
+      if (compareWeekAId === null || (compareWeekAId !== '' && !st.weeks.some((w) => w.id === compareWeekAId))) {
+        compareWeekAId = bIdx > 0 ? st.weeks[bIdx - 1].id : (st.weeks.length > 1 && bIdx === 0 ? st.weeks[1].id : '');
+      }
+
+      // Inicializa seleção múltipla para a tabela histórica
+      if (!Array.isArray(compareSelectedWeekIds)) {
+        compareSelectedWeekIds = st.weeks.map((w) => w.id);
+      } else {
+        compareSelectedWeekIds = compareSelectedWeekIds.filter((id) => st.weeks.some((w) => w.id === id));
+      }
+
+      const weekAObj = st.weeks.find((w) => w.id === compareWeekAId) || null;
+      const weekBObj = st.weeks.find((w) => w.id === compareWeekBId) || week;
+      const metricsA = weekAObj ? computeWeekMetrics(weekAObj) : null;
+      const metricsB = computeWeekMetrics(weekBObj);
+
+      const selectedWeeksData = allWeeksData.filter((item) => compareSelectedWeekIds.includes(item.week.id));
+
+      const loadChangePct = metricsA && metricsA.totalSrpe > 0
+        ? Math.round(((metricsB.totalSrpe - metricsA.totalSrpe) / metricsA.totalSrpe) * 100)
+        : null;
 
       main.innerHTML = `
-        <section class="lab-card rounded-2xl p-5 space-y-4">
+        <section class="lab-card rounded-2xl p-5 space-y-5">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-800/80 pb-4">
             <div>
-              <h2 class="lab-heading text-lg">02 · CONTROLE SEMANAL DE CARGA (sRPE, MONOTONIA & STRAIN)</h2>
-              <p class="lab-subtitle">${esc(st.name)} · GESTÃO DE MICROCICLOS</p>
+              <h2 class="lab-heading text-lg">02 · CONTROLE SEMANAL DE CARGA & PROGRESSÃO</h2>
+              <p class="lab-subtitle">MONITORAMENTO DE sRPE, MONOTONIA, STRAIN E COMPARAÇÃO ENTRE SEMANAS SELECIONADAS</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <select aria-label="Selecionar Semana" onchange="selectWeek(this.value)" class="lab-select max-w-xs text-xs font-semibold">
+              <select aria-label="Semana Ativa" onchange="selectWeek(this.value)" class="lab-select max-w-xs text-xs font-semibold">
                 ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === week.id ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}
               </select>
               <button type="button" onclick="addNewWeek()" class="lab-btn lab-btn-primary text-xs uppercase">+ NOVA SEMANA</button>
-              <button type="button" onclick="duplicateCurrentWeek()" class="lab-btn lab-btn-ghost text-xs uppercase">DUPLICAR SEMANA</button>
-              <button type="button" onclick="deleteCurrentWeek()" class="lab-btn lab-btn-danger text-xs uppercase">EXCLUIR SEMANA</button>
+              <button type="button" onclick="duplicateCurrentWeek()" class="lab-btn lab-btn-ghost text-xs uppercase">DUPLICAR</button>
+              <button type="button" onclick="deleteCurrentWeek()" class="lab-btn lab-btn-danger text-xs uppercase">EXCLUIR</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label for="wkTitleInput" class="block text-xs font-semibold uppercase text-slate-400 mb-1">TÍTULO DA SEMANA</label>
-              <input id="wkTitleInput" type="text" class="lab-input text-xs" value="${esc(week.title)}" onchange="updateWeekMeta('title', this.value)" />
+              <label for="weekTitleInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">TÍTULO DA SEMANA ATIVA</label>
+              <input id="weekTitleInput" type="text" class="lab-input text-xs" value="${esc(week.title)}" onchange="updateWeekMeta('title', this.value)" />
             </div>
             <div>
-              <label for="wkStartDateInput" class="block text-xs font-semibold uppercase text-slate-400 mb-1">DATA DE INÍCIO</label>
-              <input id="wkStartDateInput" type="date" class="lab-input text-xs" value="${esc(week.startDate)}" onchange="updateWeekMeta('startDate', this.value)" />
+              <label for="weekStartInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">DATA DE INÍCIO</label>
+              <input id="weekStartInput" type="date" class="lab-input text-xs" value="${esc(week.startDate)}" onchange="updateWeekMeta('startDate', this.value)" />
             </div>
             <div>
-              <label for="wkNumberInput" class="block text-xs font-semibold uppercase text-slate-400 mb-1">NÚMERO DO MICROCICLO</label>
-              <input id="wkNumberInput" type="number" min="1" class="lab-input text-xs" value="${esc(week.number)}" onchange="updateWeekMeta('number', this.value)" />
+              <label for="weekNumInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">NÚMERO DO MICROCICLO</label>
+              <input id="weekNumInput" type="number" min="1" class="lab-input text-xs" value="${esc(week.number)}" onchange="updateWeekMeta('number', this.value)" />
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div class="lab-card-muted rounded-xl p-3">
-              <div class="text-[11px] uppercase text-slate-400">CARGA SEMANAL (sRPE)</div>
-              <div class="font-mono text-xl font-bold text-sky-300 mt-1">${wm.totalSrpe} <span class="text-xs font-normal text-slate-400">UA</span></div>
-              ${deltaPct !== null ? `<div class="text-[11px] mt-0.5 ${Number(deltaPct) > 20 ? 'text-amber-300 font-semibold' : 'text-slate-400'}">${Number(deltaPct) >= 0 ? '+' : ''}${deltaPct}% VS ANT.</div>` : ''}
+          <!-- KPIs DA SEMANA ATIVA -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="lab-card-muted rounded-xl p-3.5">
+              <div class="text-[11px] font-semibold uppercase text-slate-400">CARGA SEMANAL (sRPE)</div>
+              <div class="text-2xl font-mono font-bold text-sky-300 mt-1">${metrics.totalSrpe} <span class="text-xs font-normal text-slate-400">UA</span></div>
+              <div class="mt-1 text-[11px] text-slate-400">SEMANA ATIVA (#${weekIndex + 1})</div>
             </div>
-            <div class="lab-card-muted rounded-xl p-3">
-              <div class="text-[11px] uppercase text-slate-400">SÉRIES TOTAIS</div>
-              <div class="font-mono text-xl font-bold text-emerald-300 mt-1">${wm.totalSets}</div>
+            <div class="lab-card-muted rounded-xl p-3.5">
+              <div class="text-[11px] font-semibold uppercase text-slate-400">MONOTONIA</div>
+              <div class="text-2xl font-mono font-bold ${metrics.monotonia > 2.0 ? 'text-rose-400' : 'text-emerald-300'} mt-1">${metrics.monotonia.toFixed(2)}</div>
+              <div class="mt-1 text-[11px] text-slate-400">${metrics.monotonia > 2.0 ? 'ALERTA (>2.00)' : 'CONTROLE IDEAL'}</div>
             </div>
-            <div class="lab-card-muted rounded-xl p-3">
-              <div class="text-[11px] uppercase text-slate-400">SALTOS TOTAIS</div>
-              <div class="font-mono text-xl font-bold text-amber-300 mt-1">${wm.totalJumps}</div>
+            <div class="lab-card-muted rounded-xl p-3.5">
+              <div class="text-[11px] font-semibold uppercase text-slate-400">STRAIN SEMANAL</div>
+              <div class="text-2xl font-mono font-bold text-amber-300 mt-1">${metrics.strain}</div>
+              <div class="mt-1 text-[11px] text-slate-400">CARGA × MONOTONIA</div>
             </div>
-            <div class="lab-card-muted rounded-xl p-3">
-              <div class="text-[11px] uppercase text-slate-400">MONOTONIA</div>
-              <div class="font-mono text-xl font-bold ${wm.monotonia > 2 ? 'text-rose-300' : 'text-slate-100'} mt-1">${wm.monotonia}</div>
+            <div class="lab-card-muted rounded-xl p-3.5">
+              <div class="text-[11px] font-semibold uppercase text-slate-400">TOTAL DE SÉRIES</div>
+              <div class="text-2xl font-mono font-bold text-slate-100 mt-1">${metrics.totalSets}</div>
+              <div class="mt-1 text-[11px] text-slate-400">VOLUME DE FORÇA</div>
             </div>
-            <div class="lab-card-muted rounded-xl p-3">
-              <div class="text-[11px] uppercase text-slate-400">STRAIN SEMANAL</div>
-              <div class="font-mono text-xl font-bold text-indigo-300 mt-1">${wm.strain}</div>
+            <div class="lab-card-muted rounded-xl p-3.5 col-span-2 lg:col-span-1">
+              <div class="text-[11px] font-semibold uppercase text-slate-400">SALTOS / PLIOMETRIA</div>
+              <div class="text-2xl font-mono font-bold text-emerald-300 mt-1">${metrics.totalJumps}</div>
+              <div class="mt-1 text-[11px] text-slate-400">IMPACTOS CONTABILIZADOS</div>
             </div>
           </div>
 
-          <div class="overflow-x-auto rounded-xl border border-slate-800/90">
+          <!-- BLOCO INTERATIVO DE SELEÇÃO E COMPARAÇÃO ENTRE SEMANAS -->
+          <div class="lab-card-muted rounded-2xl p-4 sm:p-5 space-y-5 border border-sky-500/25">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+              <div>
+                <h3 class="lab-heading text-base text-sky-300">SELETOR DE COMPARAÇÃO ENTRE SEMANAS</h3>
+                <p class="lab-subtitle">ESCOLHA AS SEMANAS PARA COMPARAR CARGA (sRPE), STRAIN, MONOTONIA, SÉRIES E PADRÕES DE MOVIMENTO</p>
+              </div>
+              ${loadChangePct !== null && loadChangePct > 20 ? `
+                <span class="px-3 py-1 rounded-lg text-xs font-bold uppercase bg-rose-500/15 text-rose-300 border border-rose-400/30">
+                  ALERTA GABBETT: PICO DE +${loadChangePct}% NA SEMANA ALVO
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- SELETOR DIRETO: SEMANA BASE (A) vs SEMANA ALVO (B) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+              <div>
+                <label for="compareWeekASelect" class="block text-[11px] font-bold uppercase tracking-wide text-slate-300 mb-1">
+                  SEMANA BASE DE REFERÊNCIA (A)
+                </label>
+                <select id="compareWeekASelect" onchange="setCompareWeekA(this.value)" class="lab-select text-xs font-semibold">
+                  <option value="" ${compareWeekAId === '' ? 'selected' : ''}>NENHUMA (SEM REFERÊNCIA)</option>
+                  ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === compareWeekAId ? 'selected' : ''}>${esc(w.title)} (${formatDateBR(w.startDate)})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label for="compareWeekBSelect" class="block text-[11px] font-bold uppercase tracking-wide text-sky-300 mb-1">
+                  SEMANA ALVO COMPARADA (B)
+                </label>
+                <select id="compareWeekBSelect" onchange="setCompareWeekB(this.value)" class="lab-select text-xs font-semibold border-sky-500/40">
+                  ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === compareWeekBId ? 'selected' : ''}>${esc(w.title)} (${formatDateBR(w.startDate)})</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <!-- RESUMO DELTA DIRETO ENTRE SEMANA A E SEMANA B -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+                <div class="text-[10px] font-bold uppercase text-slate-400">CARGA SEMANAL (sRPE)</div>
+                <div class="text-lg font-mono font-bold text-sky-300 mt-0.5">${metricsB.totalSrpe} UA</div>
+                <div class="mt-1">${metricsA ? formatDeltaBadge(metricsB.totalSrpe, metricsA.totalSrpe, ' UA') : '<span class="text-[11px] text-slate-500">SELECIONE SEMANA A</span>'}</div>
+              </div>
+              <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+                <div class="text-[10px] font-bold uppercase text-slate-400">STRAIN SEMANAL</div>
+                <div class="text-lg font-mono font-bold text-amber-300 mt-0.5">${metricsB.strain}</div>
+                <div class="mt-1">${metricsA ? formatDeltaBadge(metricsB.strain, metricsA.strain, '') : '<span class="text-[11px] text-slate-500">SELECIONE SEMANA A</span>'}</div>
+              </div>
+              <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+                <div class="text-[10px] font-bold uppercase text-slate-400">MONOTONIA</div>
+                <div class="text-lg font-mono font-bold text-emerald-300 mt-0.5">${metricsB.monotonia.toFixed(2)}</div>
+                <div class="mt-1">${metricsA ? formatDeltaBadge(metricsB.monotonia, metricsA.monotonia, '', true) : '<span class="text-[11px] text-slate-500">SELECIONE SEMANA A</span>'}</div>
+              </div>
+              <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+                <div class="text-[10px] font-bold uppercase text-slate-400">SÉRIES TOTAIS</div>
+                <div class="text-lg font-mono font-bold text-slate-100 mt-0.5">${metricsB.totalSets}</div>
+                <div class="mt-1">${metricsA ? formatDeltaBadge(metricsB.totalSets, metricsA.totalSets, ' SÉRIES') : '<span class="text-[11px] text-slate-500">SELECIONE SEMANA A</span>'}</div>
+              </div>
+            </div>
+
+            <!-- 1. COMPARAÇÃO POR PADRÕES DE MOVIMENTO ENTRE SEMANA A E SEMANA B -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                  1. PROGRESSÃO NOS PADRÕES DE MOVIMENTO (${weekAObj ? `${esc(weekAObj.title)} → ` : ''}${esc(weekBObj.title)})
+                </h4>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                      <th class="py-2 px-3">PADRÃO DE MOVIMENTO</th>
+                      <th class="py-2 px-3 text-right">SÉRIES (A)</th>
+                      <th class="py-2 px-3 text-right">SÉRIES (B)</th>
+                      <th class="py-2 px-3 text-right">VARIAÇÃO SÉRIES</th>
+                      <th class="py-2 px-3 text-right">CARGA (A)</th>
+                      <th class="py-2 px-3 text-right">CARGA (B)</th>
+                      <th class="py-2 px-3 text-right">VARIAÇÃO CARGA</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/70">
+                    ${metricsB.patterns.map((pat, idx) => {
+                      const prevPat = metricsA ? metricsA.patterns[idx] : null;
+                      return `
+                        <tr class="hover:bg-slate-900/40">
+                          <td class="py-2 px-3 font-semibold text-slate-200">${esc(pat.label)}</td>
+                          <td class="py-2 px-3 text-right font-mono text-slate-400">${prevPat ? prevPat.sets : '-'}</td>
+                          <td class="py-2 px-3 text-right font-mono font-bold text-slate-100">${pat.sets}</td>
+                          <td class="py-2 px-3 text-right">${prevPat ? formatDeltaBadge(pat.sets, prevPat.sets, '') : '<span class="text-slate-500">-</span>'}</td>
+                          <td class="py-2 px-3 text-right font-mono text-slate-400">${prevPat ? `${prevPat.loadUA} UA` : '-'}</td>
+                          <td class="py-2 px-3 text-right font-mono font-bold text-sky-300">${pat.loadUA} UA</td>
+                          <td class="py-2 px-3 text-right">${prevPat ? formatDeltaBadge(pat.loadUA, prevPat.loadUA, ' UA') : '<span class="text-slate-500">-</span>'}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 2. FILTRO MULTI-SEMANA PARA TABELA LONGITUDINAL -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-sky-300">
+                  2. COMPARATIVO LONGITUDINAL — SELECIONE AS SEMANAS PARA EXIBIR NA TABELA
+                </h4>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="selectAllCompareWeeks(true)" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase">MARCAR TODAS</button>
+                  <button type="button" onclick="selectAllCompareWeeks(false)" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase">LIMPAR</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                ${st.weeks.map((w) => {
+                  const checked = compareSelectedWeekIds.includes(w.id);
+                  return `
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase cursor-pointer transition-colors ${
+                      checked
+                        ? 'bg-sky-500/15 border-sky-400/50 text-sky-200'
+                        : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                    }">
+                      <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCompareWeekSelection('${w.id}')" class="rounded border-slate-600 bg-slate-900 text-sky-500" />
+                      <span>${esc(w.title)}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+
+              ${selectedWeeksData.length === 0 ? `
+                <p class="text-xs text-slate-400 uppercase py-3 text-center">SELECIONE PELO MENOS UMA SEMANA ACIMA PARA VISUALIZAR A TABELA COMPARATIVA.</p>
+              ` : `
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                        <th class="py-2 px-3">SEMANA / MICROCICLO</th>
+                        <th class="py-2 px-3 text-right">CARGA (sRPE)</th>
+                        <th class="py-2 px-3 text-right">Δ CARGA</th>
+                        <th class="py-2 px-3 text-right">SÉRIES</th>
+                        <th class="py-2 px-3 text-right">Δ SÉRIES</th>
+                        <th class="py-2 px-3 text-right">MONOTONIA</th>
+                        <th class="py-2 px-3 text-right">STRAIN</th>
+                        <th class="py-2 px-3 text-right">Δ STRAIN</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/70">
+                      ${selectedWeeksData.map((item, idx) => {
+                        const prev = idx > 0 ? selectedWeeksData[idx - 1].metrics : null;
+                        const m = item.metrics;
+                        const isTarget = item.week.id === compareWeekBId;
+                        return `
+                          <tr class="${isTarget ? 'bg-sky-500/10' : 'hover:bg-slate-900/40'}">
+                            <td class="py-2 px-3 font-semibold text-slate-100">
+                              ${esc(item.week.title)}
+                              ${isTarget ? '<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">ALVO</span>' : ''}
+                            </td>
+                            <td class="py-2 px-3 text-right font-mono font-bold text-sky-300">${m.totalSrpe} UA</td>
+                            <td class="py-2 px-3 text-right">${prev ? formatDeltaBadge(m.totalSrpe, prev.totalSrpe, ' UA') : '<span class="text-slate-500">BASE</span>'}</td>
+                            <td class="py-2 px-3 text-right font-mono text-slate-100">${m.totalSets}</td>
+                            <td class="py-2 px-3 text-right">${prev ? formatDeltaBadge(m.totalSets, prev.totalSets, '') : '<span class="text-slate-500">-</span>'}</td>
+                            <td class="py-2 px-3 text-right font-mono ${m.monotonia > 2.0 ? 'text-rose-400 font-bold' : 'text-emerald-300'}">${m.monotonia.toFixed(2)}</td>
+                            <td class="py-2 px-3 text-right font-mono font-bold text-amber-300">${m.strain}</td>
+                            <td class="py-2 px-3 text-right">${prev ? formatDeltaBadge(m.strain, prev.strain, '') : '<span class="text-slate-500">-</span>'}</td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- DISTRIBUIÇÃO DIÁRIA DA SEMANA ATIVA -->
+          <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-900/90 text-slate-300 uppercase border-b border-slate-800">
-                  <th class="p-3">DIA</th>
-                  <th class="p-3">ARQUITETURA</th>
-                  <th class="p-3">DURAÇÃO (MIN)</th>
-                  <th class="p-3">PSE (0–10)</th>
-                  <th class="p-3">SALTOS</th>
-                  <th class="p-3">sRPE</th>
+                <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                  <th class="py-2.5 px-3">DIA</th>
+                  <th class="py-2.5 px-3">ARQUITETURA</th>
+                  <th class="py-2.5 px-3 text-right">DURAÇÃO</th>
+                  <th class="py-2.5 px-3 text-right">PSE</th>
+                  <th class="py-2.5 px-3 text-right">sRPE (UA)</th>
+                  <th class="py-2.5 px-3 text-right">SÉRIES</th>
+                  <th class="py-2.5 px-3 text-right">SALTOS</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-800/80">
-                ${wm.daily.map(({ day, srpe }) => `
-                  <tr class="bg-slate-950/45 hover:bg-slate-900/40">
-                    <td class="p-3 font-bold text-slate-100 uppercase">${esc(day.dayLabel)}</td>
-                    <td class="p-3 text-slate-300 uppercase">${esc(getArchitectureById(day.architectureId).name)}</td>
-                    <td class="p-3 font-mono">${day.durationMin} MIN</td>
-                    <td class="p-3 font-mono text-sky-300">${day.rpeTarget}</td>
-                    <td class="p-3 font-mono text-amber-300">${day.jumpsCount}</td>
-                    <td class="p-3 font-mono font-bold text-emerald-300">${srpe} UA</td>
-                  </tr>
-                `).join('')}
+              <tbody class="divide-y divide-slate-800/70">
+                ${metrics.daily.map(({ day, srpe, exercisesSets, jumps }) => {
+                  const arch = getArchitectureById(day.architectureId);
+                  return `
+                    <tr class="hover:bg-slate-900/40">
+                      <td class="py-2.5 px-3 font-bold text-slate-100">${esc(day.dayLabel)}</td>
+                      <td class="py-2.5 px-3 text-slate-300">${esc(arch.name)}</td>
+                      <td class="py-2.5 px-3 text-right font-mono">${day.durationMin} MIN</td>
+                      <td class="py-2.5 px-3 text-right font-mono">${day.rpeTarget}</td>
+                      <td class="py-2.5 px-3 text-right font-mono font-bold text-sky-300">${srpe}</td>
+                      <td class="py-2.5 px-3 text-right font-mono">${exercisesSets}</td>
+                      <td class="py-2.5 px-3 text-right font-mono">${jumps}</td>
+                    </tr>
+                  `;
+                }).join('')}
               </tbody>
             </table>
           </div>
@@ -2225,116 +2295,157 @@
       const main = document.getElementById('mainContent');
       const st = getActiveStudent();
       const week = getActiveWeek(st);
-      const visibleDays = microcicloDayFilter === 'all'
-        ? week.days
-        : week.days.filter((d) => d.dayKey === microcicloDayFilter);
+
+      const visibleDays = week.days.filter((d) => {
+        if (microcicloDayFilter === 'all') return true;
+        if (microcicloDayFilter === 'weekdays') return ['seg', 'ter', 'qua', 'qui', 'sex'].includes(d.dayKey);
+        return d.dayKey === microcicloDayFilter;
+      });
 
       main.innerHTML = `
-        <section class="lab-card rounded-2xl p-5 space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-800/80 pb-4">
+        <section class="space-y-4">
+          <div class="lab-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
-              <h2 class="lab-heading text-lg">03 · CONTROLE DO MICROCICLO (PRESCRIÇÃO, EXERCÍCIOS & CARDIO)</h2>
-              <p class="lab-subtitle">${esc(st.name)} · ${esc(week.title)}</p>
+              <h2 class="lab-heading text-lg">03 · PRESCRIÇÃO DO MICROCICLO · ${esc(week.title)}</h2>
+              <p class="lab-subtitle">ARQUITETURAS NEUROMUSCULARES, EXERCÍCIOS (RIR / VL%) E CONDICIONAMENTO CARDIORRESPIRATÓRIO</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="setMicrocicloDayFilter('all')" class="lab-btn text-xs uppercase ${microcicloDayFilter === 'all' ? 'lab-btn-primary' : 'lab-btn-ghost'}">TODOS (7D)</button>
+              <button type="button" onclick="setMicrocicloDayFilter('all')" class="tab-pill text-xs py-1.5 px-3 ${microcicloDayFilter === 'all' ? 'tab-pill-active' : ''}">7 DIAS</button>
+              <button type="button" onclick="setMicrocicloDayFilter('weekdays')" class="tab-pill text-xs py-1.5 px-3 ${microcicloDayFilter === 'weekdays' ? 'tab-pill-active' : ''}">SEG–SEX</button>
               ${DAYS_OF_WEEK.map((d) => `
-                <button type="button" onclick="setMicrocicloDayFilter('${d.key}')" class="lab-btn text-xs uppercase ${microcicloDayFilter === d.key ? 'lab-btn-primary' : 'lab-btn-ghost'}">${d.short}</button>
+                <button type="button" onclick="setMicrocicloDayFilter('${d.key}')" class="tab-pill text-xs py-1.5 px-2.5 ${microcicloDayFilter === d.key ? 'tab-pill-active' : ''}">${d.short}</button>
               `).join('')}
             </div>
           </div>
 
           <div class="space-y-4">
             ${visibleDays.map((day) => {
-              const metrics = computeDayMetrics(day);
-              const cardio = day.cardio || { enabled: false, modality: 'cardio_hiit', durationMin: 20, intensity: 'MODERADA-ALTA', notes: '' };
+              const m = computeDayMetrics(day);
               return `
-                <div class="lab-card-muted rounded-2xl p-4 sm:p-5 space-y-4">
-                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                <article class="lab-card rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800/80 pb-3">
                     <div>
                       <h3 class="lab-heading text-base">${esc(day.dayLabel)}</h3>
-                      <p class="text-xs text-slate-400 uppercase">sRPE CALCULADO: <strong class="text-sky-300 font-mono">${metrics.srpe} UA</strong> · SÉRIES: <strong class="text-emerald-300 font-mono">${metrics.exercisesSets}</strong></p>
+                      <p class="lab-subtitle">CARGA ESTIMADA DA SESSÃO: <span class="text-sky-300 font-mono font-bold">${m.srpe} UA</span> · ${m.exercisesSets} SÉRIES</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <select aria-label="Adicionar da Biblioteca" onchange="if(this.value !== '') { addExerciseToDay('${day.dayKey}', Number(this.value)); this.value=''; }" class="lab-select text-xs max-w-xs">
+                        <option value="">+ ADICIONAR DA BIBLIOTECA CIENTÍFICA...</option>
+                        ${EXERCISE_LIBRARY.map((ex, i) => `<option value="${i}">${esc(ex.category)} · ${esc(ex.name)}</option>`).join('')}
+                      </select>
+                      <button type="button" onclick="addExerciseToDay('${day.dayKey}', null)" class="lab-btn lab-btn-ghost text-xs uppercase">+ EXERCÍCIO MANUAL</button>
                     </div>
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div class="lg:col-span-2">
-                      <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">ARQUITETURA DE SESSÃO</label>
-                      <select class="lab-select text-xs" onchange="updateDayField('${day.dayKey}', 'architectureId', this.value, true)">
-                        ${ARCHITECTURES.map((a) => `<option value="${a.id}" ${Number(day.architectureId) === a.id ? 'selected' : ''}>${a.id}. ${esc(a.name)}</option>`).join('')}
+                    <div class="sm:col-span-2">
+                      <label class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">ARQUITETURA DA SESSÃO</label>
+                      <select onchange="updateDayField('${day.dayKey}', 'architectureId', this.value, true)" class="lab-select text-xs font-semibold">
+                        ${ARCHITECTURES.map((a) => `<option value="${a.id}" ${a.id === day.architectureId ? 'selected' : ''}>${a.id}. ${esc(a.name)}</option>`).join('')}
                       </select>
                     </div>
                     <div>
-                      <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">DURAÇÃO (MIN)</label>
+                      <label class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">DURAÇÃO (MIN)</label>
                       <input type="number" min="0" class="lab-input text-xs" value="${day.durationMin}" onchange="updateDayField('${day.dayKey}', 'durationMin', this.value, true)" />
                     </div>
                     <div>
-                      <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">PSE ALVO (0–10)</label>
+                      <label class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">PSE ALVO (0–10)</label>
                       <input type="number" min="0" max="10" step="0.5" class="lab-input text-xs" value="${day.rpeTarget}" onchange="updateDayField('${day.dayKey}', 'rpeTarget', this.value, true)" />
                     </div>
                     <div>
-                      <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">SALTOS</label>
+                      <label class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">SALTOS (PLIOMETRIA)</label>
                       <input type="number" min="0" class="lab-input text-xs" value="${day.jumpsCount}" onchange="updateDayField('${day.dayKey}', 'jumpsCount', this.value, true)" />
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
-                      <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">OBJETIVO DO DIA</label>
+                      <label class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">OBJETIVO FISIOLÓGICO</label>
                       <input type="text" class="lab-input text-xs" value="${esc(day.objective)}" onchange="updateDayField('${day.dayKey}', 'objective', this.value)" />
                     </div>
                     <div>
-                      <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">OBSERVAÇÕES DO TREINADOR</label>
-                      <input type="text" class="lab-input text-xs" value="${esc(day.notes)}" onchange="updateDayField('${day.dayKey}', 'notes', this.value)" />
+                      <label class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">ORIENTAÇÕES TÉCNICAS</label>
+                      <input type="text" class="lab-input text-xs" value="${esc(day.notes)}" placeholder="Observações de execução, descanso, cadência..." onchange="updateDayField('${day.dayKey}', 'notes', this.value)" />
                     </div>
                   </div>
 
-                  <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
+                  <!-- EXERCÍCIOS DE FORÇA / POTÊNCIA -->
+                  ${(day.exercises || []).length > 0 ? `
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                          <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                            <th class="py-2 px-2">EXERCÍCIO</th>
+                            <th class="py-2 px-2">PADRÃO</th>
+                            <th class="py-2 px-2 w-20">SÉRIES</th>
+                            <th class="py-2 px-2 w-28">REPS</th>
+                            <th class="py-2 px-2 w-20">RIR</th>
+                            <th class="py-2 px-2 w-20">VL%</th>
+                            <th class="py-2 px-2 w-16 text-right">AÇÃO</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                          ${day.exercises.map((ex) => {
+                            const patObj = MOVEMENT_PATTERNS.find((p) => p.key === classifyMovementPattern(ex.name));
+                            return `
+                              <tr>
+                                <td class="py-1.5 px-2">
+                                  <input type="text" class="lab-input text-xs py-1.5" value="${esc(ex.name)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'name', this.value, true)" />
+                                </td>
+                                <td class="py-1.5 px-2 text-[10px] font-semibold text-sky-300 uppercase">
+                                  ${esc(patObj ? patObj.label.split(' (')[0] : 'CORE')}
+                                </td>
+                                <td class="py-1.5 px-2">
+                                  <input type="number" min="1" class="lab-input text-xs py-1.5 font-mono" value="${ex.sets}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'sets', this.value, true)" />
+                                </td>
+                                <td class="py-1.5 px-2">
+                                  <input type="text" class="lab-input text-xs py-1.5 font-mono" value="${esc(ex.reps)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'reps', this.value)" />
+                                </td>
+                                <td class="py-1.5 px-2">
+                                  <input type="text" class="lab-input text-xs py-1.5 font-mono" value="${esc(ex.rir)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'rir', this.value)" />
+                                </td>
+                                <td class="py-1.5 px-2">
+                                  <input type="text" class="lab-input text-xs py-1.5 font-mono" value="${esc(ex.vl)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'vl', this.value)" />
+                                </td>
+                                <td class="py-1.5 px-2 text-right">
+                                  <button type="button" onclick="removeDayExercise('${day.dayKey}', '${ex.id}')" class="lab-btn lab-btn-danger text-[11px] py-1 px-2">X</button>
+                                </td>
+                              </tr>
+                            `;
+                          }).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  ` : ''}
+
+                  <!-- BLOCO CARDIORRESPIRATÓRIO -->
+                  <div class="lab-card-muted rounded-xl p-3 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                      <span class="text-xs font-bold uppercase text-emerald-300">EXERCÍCIOS DO DIA (${day.exercises.length})</span>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <select aria-label="Biblioteca de Exercícios" onchange="if(this.value !== ''){ addExerciseToDay('${day.dayKey}', Number(this.value)); this.value=''; }" class="lab-select max-w-xs text-xs">
-                          <option value="">+ ADICIONAR DA BIBLIOTECA...</option>
-                          ${EXERCISE_LIBRARY.map((ex, i) => `<option value="${i}">${esc(ex.category)} · ${esc(ex.name)}</option>`).join('')}
-                        </select>
-                        <button type="button" onclick="addExerciseToDay('${day.dayKey}', null)" class="lab-btn lab-btn-ghost text-xs uppercase">+ EXERCÍCIO AVULSO</button>
-                      </div>
+                      <label class="inline-flex items-center gap-2 text-xs font-bold uppercase text-sky-300 cursor-pointer">
+                        <input type="checkbox" ${day.cardio?.enabled ? 'checked' : ''} onchange="updateDayCardio('${day.dayKey}', 'enabled', this.checked, true)" class="rounded border-slate-600 bg-slate-900 text-sky-500" />
+                        PRESCREVER CONDICIONAMENTO CARDIORRESPIRATÓRIO
+                      </label>
                     </div>
-
-                    ${day.exercises.length === 0 ? `
-                      <p class="text-xs text-slate-500 uppercase">NENHUM EXERCÍCIO ADICIONADO NESTE DIA.</p>
-                    ` : `
-                      <div class="space-y-2">
-                        ${day.exercises.map((ex) => `
-                          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5">
-                            <input type="text" class="sm:col-span-5 lab-input text-xs" value="${esc(ex.name)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'name', this.value)" />
-                            <input type="number" min="1" class="sm:col-span-2 lab-input text-xs" value="${esc(ex.sets)}" placeholder="SÉRIES" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'sets', this.value, true)" />
-                            <input type="text" class="sm:col-span-2 lab-input text-xs" value="${esc(ex.reps)}" placeholder="REPS" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'reps', this.value)" />
-                            <input type="text" class="sm:col-span-1 lab-input text-xs" value="${esc(ex.rir)}" placeholder="RIR" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'rir', this.value)" />
-                            <input type="text" class="sm:col-span-1 lab-input text-xs" value="${esc(ex.vl)}" placeholder="VL%" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'vl', this.value)" />
-                            <button type="button" onclick="removeDayExercise('${day.dayKey}', '${ex.id}')" class="sm:col-span-1 lab-btn lab-btn-danger text-xs uppercase">X</button>
-                          </div>
-                        `).join('')}
-                      </div>
-                    `}
-                  </div>
-
-                  <div class="pt-2 border-t border-slate-800/80 space-y-2.5">
-                    <label class="inline-flex items-center gap-2 text-xs font-bold uppercase text-sky-300 cursor-pointer">
-                      <input type="checkbox" ${cardio.enabled ? 'checked' : ''} onchange="updateDayCardio('${day.dayKey}', 'enabled', this.checked, true)" class="rounded border-slate-600 bg-slate-900 text-sky-500" />
-                      PRESCREVER CARDIORRESPIRATÓRIO NO DIA
-                    </label>
-                    ${cardio.enabled ? `
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <select class="lab-select text-xs" onchange="updateDayCardio('${day.dayKey}', 'modality', this.value)">
-                          ${CARDIO_MODALITIES.map((m) => `<option value="${m.id}" ${cardio.modality === m.id ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}
-                        </select>
-                        <input type="number" min="0" class="lab-input text-xs" value="${cardio.durationMin}" placeholder="DURAÇÃO (MIN)" onchange="updateDayCardio('${day.dayKey}', 'durationMin', this.value)" />
-                        <input type="text" class="lab-input text-xs" value="${esc(cardio.intensity)}" placeholder="ZONA / INTENSIDADE" onchange="updateDayCardio('${day.dayKey}', 'intensity', this.value)" />
+                    ${day.cardio?.enabled ? `
+                      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                        <div>
+                          <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">MODALIDADE CARDIO</label>
+                          <select onchange="updateDayCardio('${day.dayKey}', 'modality', this.value, true)" class="lab-select text-xs">
+                            ${CARDIO_MODALITIES.map((cm) => `<option value="${cm.id}" ${cm.id === day.cardio.modality ? 'selected' : ''}>${cm.label}</option>`).join('')}
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">DURAÇÃO (MIN)</label>
+                          <input type="number" min="0" class="lab-input text-xs" value="${day.cardio.durationMin}" onchange="updateDayCardio('${day.dayKey}', 'durationMin', this.value)" />
+                        </div>
+                        <div class="sm:col-span-2">
+                          <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">ZONA / PROTOCOLO</label>
+                          <input type="text" class="lab-input text-xs" value="${esc(day.cardio.intensity)}" onchange="updateDayCardio('${day.dayKey}', 'intensity', this.value)" />
+                        </div>
                       </div>
                     ` : ''}
                   </div>
-                </div>
+                </article>
               `;
             }).join('')}
           </div>
@@ -2347,57 +2458,249 @@
       const st = getActiveStudent();
 
       main.innerHTML = `
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <form onsubmit="addEvaluationSession(event)" class="lab-card rounded-2xl p-5 space-y-3.5">
+        <section class="lab-card rounded-2xl p-5 space-y-5">
+          <div class="border-b border-slate-800/80 pb-3">
+            <h2 class="lab-heading text-lg">04 · AVALIAÇÕES NEUROMUSCULARES & ASSIMETRIA BILATERAL</h2>
+            <p class="lab-subtitle">MONITORAMENTO DE SALTO UNIPODAL, DINAMOMETRIA E ÍNDICE DE ASSIMETRIA (BISHOP ET AL.)</p>
+          </div>
+
+          <form onsubmit="addEvaluationSession(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 lab-card-muted p-4 rounded-xl">
             <div>
-              <h2 class="lab-heading text-lg">04 · NOVA AVALIAÇÃO NEUROMUSCULAR</h2>
-              <p class="lab-subtitle">ASSIMETRIA BILATERAL (ESQUERDO VS. DIREITO)</p>
-            </div>
-            <div>
-              <label for="evalDateInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">DATA</label>
+              <label for="evalDateInput" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">DATA</label>
               <input id="evalDateInput" type="date" class="lab-input text-xs" value="${getLocalDateISO()}" required />
             </div>
-            <div>
-              <label for="evalTestInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">TESTE</label>
-              <input id="evalTestInput" type="text" class="lab-input text-xs" value="CMJ BILATERAL" required />
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="evalLeftInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">ESQUERDO</label>
-                <input id="evalLeftInput" type="number" step="0.1" class="lab-input text-xs" required />
-              </div>
-              <div>
-                <label for="evalRightInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">DIREITO</label>
-                <input id="evalRightInput" type="number" step="0.1" class="lab-input text-xs" required />
-              </div>
+            <div class="lg:col-span-2">
+              <label for="evalTestInput" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">TESTE / PROTOCOLO</label>
+              <input id="evalTestInput" type="text" class="lab-input text-xs" placeholder="Ex.: CMJ Unipodal (cm) / Isometria Posterior (N)" required />
             </div>
             <div>
-              <label for="evalNotesInput" class="block text-xs font-semibold uppercase text-slate-300 mb-1">OBSERVAÇÕES</label>
-              <input id="evalNotesInput" type="text" class="lab-input text-xs" placeholder="Ex.: fadiga pós-jogo" />
+              <label for="evalLeftInput" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">MEMBRO ESQUERDO</label>
+              <input id="evalLeftInput" type="number" step="0.1" class="lab-input text-xs" required />
             </div>
-            <button type="submit" class="w-full lab-btn lab-btn-primary text-xs uppercase">REGISTRAR AVALIAÇÃO</button>
+            <div>
+              <label for="evalRightInput" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">MEMBRO DIREITO</label>
+              <input id="evalRightInput" type="number" step="0.1" class="lab-input text-xs" required />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full lab-btn lab-btn-emerald text-xs uppercase">+ REGISTRAR</button>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-6">
+              <label for="evalNotesInput" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">OBSERVAÇÕES CLÍNICAS</label>
+              <input id="evalNotesInput" type="text" class="lab-input text-xs" placeholder="Condição pré-teste, fadiga residual..." />
+            </div>
           </form>
 
-          <div class="lg:col-span-2 lab-card rounded-2xl p-5 space-y-3">
-            <h3 class="lab-heading text-base">HISTÓRICO DE AVALIAÇÕES · ${esc(st.name)}</h3>
-            ${st.evaluations.length === 0 ? `
-              <p class="text-xs text-slate-400 uppercase">NENHUMA AVALIAÇÃO REGISTRADA PARA ESTE ATLETA.</p>
-            ` : `
-              <div class="space-y-2.5">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                  <th class="py-2.5 px-3">DATA</th>
+                  <th class="py-2.5 px-3">TESTE</th>
+                  <th class="py-2.5 px-3 text-right">ESQUERDO</th>
+                  <th class="py-2.5 px-3 text-right">DIREITO</th>
+                  <th class="py-2.5 px-3 text-right">ASSIMETRIA</th>
+                  <th class="py-2.5 px-3">CLASSIFICAÇÃO</th>
+                  <th class="py-2.5 px-3 text-right">AÇÃO</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
                 ${st.evaluations.map((ev) => {
                   const asym = computeAsymmetry(ev.leftVal, ev.rightVal);
                   return `
-                    <div class="lab-card-muted rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      <div class="space-y-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                          <span class="font-bold text-xs uppercase text-slate-100">${esc(ev.testName)}</span>
-                          <span class="text-[11px] text-slate-400">${formatDateBR(ev.date)}</span>
-                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${asym.badgeClass}">${asym.pct}% · ${asym.label}</span>
-                        </div>
-                        <p class="text-xs text-slate-300 font-mono">ESQ: ${ev.leftVal} · DIR: ${ev.rightVal} · ${esc(asym.side)}</p>
-                        ${ev.notes ? `<p class="text-xs text-slate-400">${esc(ev.notes)}</p>` : ''}
-                      </div>
-                      <button type="button" onclick="removeEvaluationSession('${esc(ev.id)}')" class="lab-btn lab-btn-danger text-xs uppercase">EXCLUIR</button>
+                    <tr class="hover:bg-slate-900/40">
+                      <td class="py-2.5 px-3 font-mono text-slate-300">${formatDateBR(ev.date)}</td>
+                      <td class="py-2.5 px-3 font-semibold text-slate-100">${esc(ev.testName)}</td>
+                      <td class="py-2.5 px-3 text-right font-mono">${ev.leftVal}</td>
+                      <td class="py-2.5 px-3 text-right font-mono">${ev.rightVal}</td>
+                      <td class="py-2.5 px-3 text-right font-mono font-bold text-sky-300">${asym.pct}%</td>
+                      <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${asym.badgeClass}">${asym.label} · ${asym.side}</span>
+                      </td>
+                      <td class="py-2.5 px-3 text-right">
+                        <button type="button" onclick="removeEvaluationSession('${ev.id}')" class="lab-btn lab-btn-danger text-[11px] py-1 px-2">EXCLUIR</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderGraficosTab() {
+      const main = document.getElementById('mainContent');
+      const st = getActiveStudent();
+
+      main.innerHTML = `
+        <section class="lab-card rounded-2xl p-5 space-y-5">
+          <div class="border-b border-slate-800/80 pb-3">
+            <h2 class="lab-heading text-lg">05 · GRÁFICOS LONGITUDINAIS DE CARGA & VOLUME</h2>
+            <p class="lab-subtitle">EVOLUÇÃO SEMANAL DE sRPE, STRAIN, MONOTONIA E SÉRIES POR MICROCICLO</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="lab-card-muted rounded-2xl p-4">
+              <h3 class="text-xs font-bold uppercase text-sky-300 mb-3">CARGA SEMANAL (sRPE) E STRAIN</h3>
+              <div class="h-64"><canvas id="chartLoadStrain"></canvas></div>
+            </div>
+            <div class="lab-card-muted rounded-2xl p-4">
+              <h3 class="text-xs font-bold uppercase text-emerald-300 mb-3">VOLUME DE SÉRIES E SALTOS</h3>
+              <div class="h-64"><canvas id="chartVolumeSets"></canvas></div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      chartsInstances.forEach((c) => c.destroy());
+      chartsInstances = [];
+
+      if (typeof Chart === 'undefined') return;
+
+      const labels = st.weeks.map((w) => `S${String(w.number).padStart(2, '0')}`);
+      const metricsArr = st.weeks.map((w) => computeWeekMetrics(w));
+
+      const ctx1 = document.getElementById('chartLoadStrain');
+      if (ctx1) {
+        chartsInstances.push(new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'CARGA sRPE (UA)',
+                data: metricsArr.map((m) => m.totalSrpe),
+                backgroundColor: 'rgba(14, 165, 233, 0.55)',
+                borderColor: '#38bdf8',
+                borderWidth: 1.5
+              },
+              {
+                label: 'STRAIN',
+                data: metricsArr.map((m) => m.strain),
+                type: 'line',
+                borderColor: '#fbbf24',
+                backgroundColor: '#fbbf24',
+                tension: 0.3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            }
+          }
+        }));
+      }
+
+      const ctx2 = document.getElementById('chartVolumeSets');
+      if (ctx2) {
+        chartsInstances.push(new Chart(ctx2, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'SÉRIES TOTAIS',
+                data: metricsArr.map((m) => m.totalSets),
+                borderColor: '#34d399',
+                backgroundColor: 'rgba(52, 211, 153, 0.2)',
+                fill: true,
+                tension: 0.3
+              },
+              {
+                label: 'SALTOS PLIOMÉTRICOS',
+                data: metricsArr.map((m) => m.totalJumps),
+                borderColor: '#a78bfa',
+                backgroundColor: '#a78bfa',
+                tension: 0.3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            }
+          }
+        }));
+      }
+    }
+
+    function renderImpressaoTab() {
+      const main = document.getElementById('mainContent');
+      const st = getActiveStudent();
+      const week = getActiveWeek(st);
+      const metrics = computeWeekMetrics(week);
+
+      main.innerHTML = `
+        <section class="lab-card rounded-2xl p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3 no-print">
+            <div>
+              <h2 class="lab-heading text-lg">06 · EXPORTAÇÃO E IMPRESSÃO DE PLANILHA</h2>
+              <p class="lab-subtitle">VISUALIZAÇÃO LIMPA PARA PDF OU IMPRESSÃO EM QUADRA/ACADEMIA</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="setPrintMode('table')" class="tab-pill text-xs py-1.5 px-3 ${printMode === 'table' ? 'tab-pill-active' : ''}">TABELA SEMANAL</button>
+              <button type="button" onclick="setPrintMode('cards')" class="tab-pill text-xs py-1.5 px-3 ${printMode === 'cards' ? 'tab-pill-active' : ''}">FICHAS DIÁRIAS</button>
+              <button type="button" onclick="window.print()" class="lab-btn lab-btn-primary text-xs uppercase">IMPRIMIR / PDF</button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="border-b border-slate-700/70 pb-3">
+              <h3 class="lab-heading text-base">VINICIUS NEVES PERFORMANCE · ${esc(st.name)}</h3>
+              <p class="text-xs text-slate-400 uppercase">${esc(week.title)} · INÍCIO: ${formatDateBR(week.startDate)} · CARGA PREVISTA: ${metrics.totalSrpe} UA</p>
+            </div>
+
+            ${printMode === 'table' ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-700 uppercase text-[11px]">
+                      <th class="py-2 px-2">DIA</th>
+                      <th class="py-2 px-2">ARQUITETURA / OBJETIVO</th>
+                      <th class="py-2 px-2">EXERCÍCIOS & CARDIO</th>
+                      <th class="py-2 px-2 text-right">CARGA</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/60">
+                    ${week.days.map((d) => {
+                      const arch = getArchitectureById(d.architectureId);
+                      const m = computeDayMetrics(d);
+                      return `
+                        <tr>
+                          <td class="py-2 px-2 font-bold align-top">${esc(d.dayLabel)}</td>
+                          <td class="py-2 px-2 align-top">
+                            <div class="font-semibold">${esc(arch.name)}</div>
+                            <div class="text-slate-400">${esc(d.objective)}</div>
+                          </td>
+                          <td class="py-2 px-2 align-top space-y-1">
+                            ${(d.exercises || []).map((ex) => `<div>• ${esc(ex.name)} (${ex.sets}x${ex.reps} · RIR ${ex.rir})</div>`).join('')}
+                            ${d.cardio?.enabled ? `<div class="text-sky-400">• CARDIO: ${d.cardio.durationMin} MIN (${esc(d.cardio.intensity)})</div>` : ''}
+                          </td>
+                          <td class="py-2 px-2 text-right font-mono align-top">${m.srpe} UA</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${week.days.map((d) => {
+                  const arch = getArchitectureById(d.architectureId);
+                  return `
+                    <div class="lab-card-muted rounded-xl p-3.5 space-y-2 text-xs">
+                      <div class="font-bold uppercase">${esc(d.dayLabel)} — ${esc(arch.name)}</div>
+                      <div class="text-slate-400">${d.durationMin} MIN · PSE ${d.rpeTarget}</div>
+                      ${(d.exercises || []).map((ex) => `<div>• ${esc(ex.name)}: ${ex.sets}x${ex.reps} (RIR ${ex.rir})</div>`).join('')}
                     </div>
                   `;
                 }).join('')}
@@ -2408,222 +2711,69 @@
       `;
     }
 
-    function renderGraficosTab() {
-      const main = document.getElementById('mainContent');
-      const st = getActiveStudent();
-      const labels = st.weeks.map((w) => w.title);
-      const srpeSeries = st.weeks.map((w) => computeWeekMetrics(w).totalSrpe);
-      const strainSeries = st.weeks.map((w) => computeWeekMetrics(w).strain);
-
-      main.innerHTML = `
-        <section class="lab-card rounded-2xl p-5 space-y-4">
-          <div>
-            <h2 class="lab-heading text-lg">05 · GRÁFICOS LONGITUDINAIS DE CARGA</h2>
-            <p class="lab-subtitle">${esc(st.name)} · EVOLUÇÃO DE sRPE E STRAIN POR SEMANA</p>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="lab-card-muted rounded-2xl p-4 h-72">
-              <canvas id="srpeChartCanvas"></canvas>
-            </div>
-            <div class="lab-card-muted rounded-2xl p-4 h-72">
-              <canvas id="strainChartCanvas"></canvas>
-            </div>
-          </div>
-        </section>
-      `;
-
-      Object.values(chartsMap).forEach((ch) => ch && ch.destroy && ch.destroy());
-      chartsMap = {};
-
-      if (typeof Chart !== 'undefined') {
-        const ctx1 = document.getElementById('srpeChartCanvas');
-        const ctx2 = document.getElementById('strainChartCanvas');
-        if (ctx1) {
-          chartsMap.srpe = new Chart(ctx1, {
-            type: 'bar',
-            data: {
-              labels,
-              datasets: [{
-                label: 'CARGA SEMANAL (sRPE UA)',
-                data: srpeSeries,
-                backgroundColor: 'rgba(14, 165, 233, 0.55)',
-                borderColor: '#38bdf8',
-                borderWidth: 1.5
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { labels: { color: '#cbd5e1' } } },
-              scales: {
-                x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
-                y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
-              }
-            }
-          });
-        }
-        if (ctx2) {
-          chartsMap.strain = new Chart(ctx2, {
-            type: 'line',
-            data: {
-              labels,
-              datasets: [{
-                label: 'STRAIN SEMANAL',
-                data: strainSeries,
-                borderColor: '#10b981',
-                backgroundColor: 'rgba(16, 185, 129, 0.2)',
-                tension: 0.3,
-                fill: true
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { labels: { color: '#cbd5e1' } } },
-              scales: {
-                x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
-                y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
-              }
-            }
-          });
-        }
-      }
-    }
-
-    function renderImpressaoTab() {
-      const main = document.getElementById('mainContent');
-      const st = getActiveStudent();
-      const week = getActiveWeek(st);
-
-      main.innerHTML = `
-        <section class="lab-card rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 no-print border-b border-slate-800/80 pb-3">
-            <div>
-              <h2 class="lab-heading text-lg">06 · IMPRESSÃO E EXPORTAÇÃO PDF</h2>
-              <p class="lab-subtitle">${esc(st.name)} · ${esc(week.title)}</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="setPrintMode('table')" class="lab-btn text-xs uppercase ${printMode === 'table' ? 'lab-btn-primary' : 'lab-btn-ghost'}">TABELA SEMANAL</button>
-              <button type="button" onclick="setPrintMode('cards')" class="lab-btn text-xs uppercase ${printMode === 'cards' ? 'lab-btn-primary' : 'lab-btn-ghost'}">FICHAS DIÁRIAS</button>
-              <button type="button" onclick="window.print()" class="lab-btn lab-btn-emerald text-xs uppercase">IMPRIMIR / SALVAR PDF</button>
-            </div>
-          </div>
-
-          ${printMode === 'table' ? `
-            <div class="overflow-x-auto rounded-xl border border-slate-800">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-slate-900 text-slate-200 uppercase border-b border-slate-800">
-                    <th class="p-3">DIA</th>
-                    <th class="p-3">ARQUITETURA</th>
-                    <th class="p-3">OBJETIVO</th>
-                    <th class="p-3">DURAÇÃO</th>
-                    <th class="p-3">PSE</th>
-                    <th class="p-3">EXERCÍCIOS</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-800">
-                  ${week.days.map((d) => `
-                    <tr>
-                      <td class="p-3 font-bold uppercase">${esc(d.dayLabel)}</td>
-                      <td class="p-3 uppercase">${esc(getArchitectureById(d.architectureId).name)}</td>
-                      <td class="p-3 uppercase">${esc(d.objective)}</td>
-                      <td class="p-3 font-mono">${d.durationMin} MIN</td>
-                      <td class="p-3 font-mono">${d.rpeTarget}</td>
-                      <td class="p-3">${(d.exercises || []).map((e) => `${esc(e.name)} (${esc(e.sets)}x${esc(e.reps)})`).join(', ') || '-'}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          ` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              ${week.days.map((d) => `
-                <div class="lab-card-muted rounded-xl p-4 space-y-2">
-                  <h3 class="lab-heading text-sm">${esc(d.dayLabel)} · ${esc(getArchitectureById(d.architectureId).name)}</h3>
-                  <p class="text-xs text-slate-300 uppercase">${esc(d.objective)} · ${d.durationMin} MIN · PSE ${d.rpeTarget}</p>
-                  <ul class="text-xs space-y-1 text-slate-200 list-disc pl-4">
-                    ${(d.exercises || []).map((e) => `<li>${esc(e.name)} — ${esc(e.sets)}x${esc(e.reps)} (RIR ${esc(e.rir)} · VL ${esc(e.vl)})</li>`).join('') || '<li>SEM EXERCÍCIOS PRESCRITOS</li>'}
-                  </ul>
-                </div>
-              `).join('')}
-            </div>
-          `}
-        </section>
-      `;
-    }
-
     function renderFeedbacksTab() {
       const main = document.getElementById('mainContent');
       const st = getActiveStudent();
 
-      const items = [];
-      st.weeks.forEach((wk) => {
-        wk.days.forEach((day) => {
-          const fb = day.feedback || {};
-          const hasContent = Boolean(fb.completed || fb.note || fb.rpeReal !== '' || fb.soreness !== '' || (fb.coachReplies && fb.coachReplies.length > 0));
-          if (hasContent) {
-            items.push({ week: wk, day, fb });
-          }
-        });
-      });
-
-      items.sort((a, b) => String(b.fb.updatedAt || b.week.startDate || '').localeCompare(String(a.fb.updatedAt || a.week.startDate || '')));
-
       main.innerHTML = `
-        <section class="lab-card rounded-2xl p-5 space-y-4">
+        <section class="lab-card rounded-2xl p-5 space-y-5">
           <div class="border-b border-slate-800/80 pb-3">
-            <h2 class="lab-heading text-lg">07 · FEEDBACKS DOS ALUNOS (FÓRUM DE ACOMPANHAMENTO)</h2>
-            <p class="lab-subtitle">${esc(st.name)} · HISTÓRICO COMPLETO E RESPOSTAS DO TREINADOR</p>
+            <h2 class="lab-heading text-lg">07 · FEEDBACKS E PRONTIDÃO PÓS-TREINO · ${esc(st.name)}</h2>
+            <p class="lab-subtitle">ACOMPANHAMENTO DE PSE REAL, DOR MUSCULAR E RESPOSTAS DO TREINADOR</p>
           </div>
 
-          ${items.length === 0 ? `
-            <p class="text-xs text-slate-400 uppercase">NENHUM FEEDBACK REGISTRADO POR ESTE ATLETA ATÉ O MOMENTO.</p>
-          ` : `
-            <div class="space-y-4">
-              ${items.map(({ week, day, fb }) => {
-                const replies = Array.isArray(fb.coachReplies) ? fb.coachReplies : [];
-                const formId = `coachReply_${week.id}_${day.dayKey}`;
-                return `
-                  <article class="lab-card-muted rounded-2xl p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
-                      <div>
-                        <span class="text-xs font-bold uppercase text-emerald-300">${esc(week.title)} · ${esc(day.dayLabel)}</span>
-                        <span class="text-xs text-slate-400 ml-2">DATA DO FEEDBACK: <strong>${formatDateBR(fb.updatedAt || week.startDate)}</strong></span>
-                      </div>
-                      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-                        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300">PSE REAL: ${fb.rpeReal === '' ? '-' : esc(fb.rpeReal)}</span>
-                        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">DOR: ${fb.soreness === '' ? '-' : esc(fb.soreness)}</span>
-                      </div>
-                    </div>
+          <div class="space-y-4">
+            ${st.weeks.map((wk) => `
+              <div class="lab-card-muted rounded-2xl p-4 space-y-3">
+                <h3 class="lab-heading text-sm text-sky-300">${esc(wk.title)}</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  ${wk.days.map((day) => {
+                    const fb = day.feedback || {};
+                    const replies = Array.isArray(fb.coachReplies) ? fb.coachReplies : [];
+                    return `
+                      <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2 text-xs">
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold uppercase text-slate-100">${esc(day.dayLabel)}</span>
+                          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${fb.completed ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                            ${fb.completed ? 'CONCLUÍDO' : 'PENDENTE'}
+                          </span>
+                        </div>
+                        <div class="text-slate-300">
+                          PSE ALVO: <span class="font-mono">${day.rpeTarget}</span> ·
+                          PSE REAL: <span class="font-mono font-bold text-sky-300">${fb.rpeReal !== '' ? fb.rpeReal : '-'}</span> ·
+                          DOR: <span class="font-mono text-amber-300">${fb.soreness !== '' ? fb.soreness : '-'}</span>
+                        </div>
+                        ${fb.note ? `<p class="text-slate-200 italic">"${esc(fb.note)}"</p>` : ''}
 
-                    <p class="text-xs sm:text-sm text-slate-100">${fb.note ? esc(fb.note) : '<span class="text-slate-500 uppercase">SEM OBSERVAÇÃO ESCRITA.</span>'}</p>
-
-                    ${replies.length > 0 ? `
-                      <div class="space-y-2 pl-3 border-l-2 border-sky-500/50">
                         ${replies.map((rep) => `
-                          <div class="rounded-xl bg-sky-950/35 border border-sky-500/25 p-2.5 text-xs space-y-1">
-                            <div class="text-[10px] font-bold uppercase text-sky-400">TREINADOR · ${formatDateBR(rep.date)}</div>
-                            <p class="text-slate-100">${esc(rep.text)}</p>
+                          <div class="rounded-lg bg-sky-950/40 border border-sky-500/25 p-2">
+                            <span class="text-[10px] font-bold text-sky-400 uppercase">TREINADOR (${formatDateBR(rep.date)}):</span>
+                            <span class="text-slate-100"> ${esc(rep.text)}</span>
                           </div>
                         `).join('')}
-                      </div>
-                    ` : ''}
 
-                    <form onsubmit="addCoachFeedbackReply(event, '${esc(week.id)}', '${esc(day.dayKey)}')" class="flex flex-col sm:flex-row gap-2 pt-1">
-                      <input id="${esc(formId)}" type="text" class="lab-input text-xs flex-1" placeholder="Escrever resposta para o aluno..." required />
-                      <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase">RESPONDER NO FÓRUM</button>
-                    </form>
-                  </article>
-                `;
-              }).join('')}
-            </div>
-          `}
+                        <form onsubmit="addCoachFeedbackReply(event, '${wk.id}', '${day.dayKey}')" class="flex gap-1.5 pt-1">
+                          <input id="coachReply_${wk.id}_${day.dayKey}" type="text" class="lab-input text-xs py-1.5" placeholder="Responder ao aluno..." required />
+                          <button type="submit" class="lab-btn lab-btn-primary text-[11px] py-1 px-2.5 uppercase">ENVIAR</button>
+                        </form>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
         </section>
       `;
     }
 
-    function renderCoachView() {
+    function renderAll() {
+      renderHeader();
+      const isCoach = state.viewMode === 'coach' && isCoachAuthenticated;
+      if (!isCoach) {
+        renderStudentPortalView();
+        return;
+      }
       if (state.activeTab === 'cadastro') renderCadastroTab();
       else if (state.activeTab === 'semanal') renderSemanalTab();
       else if (state.activeTab === 'microciclo') renderMicrocicloTab();
@@ -2634,59 +2784,12 @@
       else renderSemanalTab();
     }
 
-    function renderAll() {
-      renderHeader();
-      if (state.viewMode === 'coach' && isCoachAuthenticated) {
-        renderCoachView();
-      } else {
-        renderStudentPortalView();
-      }
-    }
-
     async function initApp() {
-      if (navigator.storage && typeof navigator.storage.persist === 'function') {
-        try {
-          await navigator.storage.persist();
-        } catch (_) {}
-      }
-
       await ensureCoachAuthRecord();
-
-      try {
-        const rawLocal = localStorage.getItem(STORAGE_KEY);
-        if (rawLocal) {
-          state = normalizeState(JSON.parse(rawLocal));
-        } else {
-          state = createInitialState();
-        }
-      } catch (_) {
-        state = createInitialState();
-      }
-
-      try {
-        const savedStudentId = sessionStorage.getItem(STUDENT_SESSION_KEY);
-        if (savedStudentId && state.students.some((s) => s.id === savedStudentId)) {
-          authenticatedStudentId = savedStudentId;
-          state.activeStudentId = savedStudentId;
-          forceStudentLoginScreen = false;
-        } else {
-          authenticatedStudentId = null;
-          forceStudentLoginScreen = true;
-        }
-      } catch (_) {
-        authenticatedStudentId = null;
-        forceStudentLoginScreen = true;
-      }
-
-      if (!isCoachAuthenticated) {
-        state.viewMode = 'student';
-      }
-
       renderAll();
-
       const savedCloud = getCloudConfig();
       if (savedCloud) {
-        await connectCloudWithConfig(savedCloud, false);
+        connectCloudWithConfig(savedCloud, false).catch(() => {});
       }
     }
 
