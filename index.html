@@ -926,7 +926,7 @@
     let isCoachAuthenticated = false;
     let portalMode = 'student';
     let authenticatedStudentId = null;
-    let forceStudentLoginScreen = false;
+    let forceStudentLoginScreen = true;
 
     let cloudUnsubscribe = null;
     let cloudPushTimer = null;
@@ -2801,7 +2801,7 @@
     function renderStudentPortalView() {
       const loginGate = document.getElementById('studentLoginGate');
       const authContent = document.getElementById('studentAuthenticatedPortalContent');
-      const student = (!forceStudentLoginScreen && authenticatedStudentId)
+      const student = (!forceStudentLoginScreen && authenticatedStudentId && !isCoachAuthenticated)
         ? state.students.find(s => s.id === authenticatedStudentId) || null
         : null;
 
