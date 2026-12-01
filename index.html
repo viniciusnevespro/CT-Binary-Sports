@@ -365,27 +365,33 @@
           </div>
         </div>
 
-        <div id="coachToolbar" class="hidden pt-3 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="cloudStatusPill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/90 border border-slate-700/80 text-slate-300 uppercase">
+        <div id="coachToolbar" class="hidden pt-3 border-t border-slate-800/90 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+          <div class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 min-w-0">
+            <span id="cloudStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900/90 border border-slate-700/80 text-slate-300 uppercase whitespace-nowrap shrink-0">
               <span id="cloudStatusDot" class="status-dot bg-slate-400"></span>
               <span id="cloudStatusText">NUVEM: LOCAL</span>
             </span>
-            <button type="button" onclick="openCloudModal()" class="lab-btn lab-btn-ghost text-xs uppercase">
+            <button type="button" onclick="openCloudModal()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0">
               CONFIGURAR NUVEM
             </button>
-            <button type="button" onclick="exportBackupJSON()" class="lab-btn lab-btn-ghost text-xs uppercase">
+            <button type="button" onclick="exportBackupJSON()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0">
               EXPORTAR JSON
             </button>
-            <label class="lab-btn lab-btn-ghost text-xs uppercase cursor-pointer">
+            <button type="button" onclick="exportBackupCSV()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0">
+              EXPORTAR CSV
+            </button>
+            <button type="button" onclick="exportBackupXML()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0">
+              EXPORTAR XML
+            </button>
+            <label class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0 cursor-pointer">
               IMPORTAR JSON
               <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="handleImportBackupFile(event)" />
             </label>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="lastBackupLabel" class="text-[11px] text-slate-400 uppercase"></span>
-            <button type="button" onclick="handleRestoreDefaultBase()" class="lab-btn lab-btn-danger text-xs uppercase">
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="lastBackupLabel" class="text-[10px] text-slate-400 uppercase whitespace-nowrap"></span>
+            <button type="button" onclick="handleRestoreDefaultBase()" class="lab-btn lab-btn-danger text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0">
               RESTAURAR BASE
             </button>
           </div>
@@ -1259,6 +1265,235 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = `vinicius-neves-performance-backup-${getLocalDateISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      const nowStr = new Date().toLocaleString('pt-BR');
+      localStorage.setItem(BACKUP_META_KEY, nowStr);
+      renderHeader();
+    };
+
+    function escapeCsvCell(val) {
+      const str = String(val ?? '').replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    function escapeXmlText(val) {
+      return String(val ?? '').replace(/[<>&'"]/g, (c) => ({
+        '<': '&lt;',
+        '>': '&gt;',
+        '&': '&amp;',
+        "'": '&apos;',
+        '"': '&quot;'
+      }[c]));
+    }
+
+    function sanitizeXmlTagName(tag) {
+      const cleaned = String(tag ?? 'item').replace(/[^a-zA-Z0-9_-]/g, '_');
+      return /^[a-zA-Z_]/.test(cleaned) ? cleaned : `_${cleaned}`;
+    }
+
+    function objectToXmlNodes(value, tagName, indent = '  ') {
+      const safeTag = sanitizeXmlTagName(tagName);
+      if (value === null || value === undefined) {
+        return `${indent}<${safeTag} />`;
+      }
+      if (Array.isArray(value)) {
+        if (value.length === 0) return `${indent}<${safeTag} />`;
+        return value.map((item) => objectToXmlNodes(item, safeTag, indent)).join('\n');
+      }
+      if (typeof value === 'object') {
+        const children = Object.entries(value)
+          .map(([k, v]) => objectToXmlNodes(v, k, `${indent}  `))
+          .join('\n');
+        return `${indent}<${safeTag}>\n${children}\n${indent}</${safeTag}>`;
+      }
+      return `${indent}<${safeTag}>${escapeXmlText(value)}</${safeTag}>`;
+    }
+
+    window.exportBackupCSV = function () {
+      const headers = [
+        'tipo_registro',
+        'atleta_id',
+        'atleta_nome',
+        'status',
+        'modalidade',
+        'categoria',
+        'posicao',
+        'peso_kg',
+        'altura_cm',
+        'semana_id',
+        'semana_numero',
+        'semana_titulo',
+        'semana_inicio',
+        'dia_chave',
+        'dia_label',
+        'arquitetura_id',
+        'objetivo',
+        'duracao_min',
+        'pse_alvo',
+        'srpe_ua',
+        'saltos',
+        'exercicio_id',
+        'exercicio_nome',
+        'carga_kg',
+        'series',
+        'reps',
+        'rir',
+        'vl_pct',
+        'cardio_ativo',
+        'cardio_modalidade',
+        'cardio_duracao_min',
+        'cardio_intensidade',
+        'feedback_concluido',
+        'feedback_pse_real',
+        'feedback_dor',
+        'feedback_nota',
+        'avaliacao_id',
+        'avaliacao_data',
+        'avaliacao_protocolo',
+        'avaliacao_valor_1',
+        'avaliacao_valor_2',
+        'avaliacao_valor_3',
+        'avaliacao_detalhes',
+        'observacoes'
+      ];
+
+      const rows = [headers.map(escapeCsvCell).join(';')];
+
+      (state.students || []).forEach((st) => {
+        rows.push([
+          'ATLETA', st.id, st.name, st.status, st.sport, st.category, st.position,
+          st.weightKg, st.heightCm, '', '', '', '', '', '', '', '', '', '', '', '',
+          '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
+          '', '', '', '', '', '', '', st.notes
+        ].map(escapeCsvCell).join(';'));
+
+        (st.weeks || []).forEach((wk) => {
+          const wkMetrics = computeWeekMetrics(wk);
+          rows.push([
+            'SEMANA', st.id, st.name, st.status, st.sport, st.category, st.position,
+            st.weightKg, st.heightCm, wk.id, wk.number, wk.title, wk.startDate,
+            '', '', '', '', '', '', wkMetrics.totalSrpe, wkMetrics.totalJumps,
+            '', '', '', wkMetrics.totalSets, '', '', '', '', '', '', '',
+            '', '', '', '', '', '', '', '', '', '', '', ''
+          ].map(escapeCsvCell).join(';'));
+
+          (wk.days || []).forEach((day) => {
+            const dayMetrics = computeDayMetrics(day);
+            const fb = day.feedback || {};
+            const exList = Array.isArray(day.exercises) && day.exercises.length > 0
+              ? day.exercises
+              : [null];
+
+            exList.forEach((ex) => {
+              rows.push([
+                ex ? 'EXERCICIO' : 'DIA_SESSAO',
+                st.id, st.name, st.status, st.sport, st.category, st.position,
+                st.weightKg, st.heightCm, wk.id, wk.number, wk.title, wk.startDate,
+                day.dayKey, day.dayLabel, day.architectureId, day.objective,
+                day.durationMin, day.rpeTarget, dayMetrics.srpe, day.jumpsCount,
+                ex ? ex.id : '',
+                ex ? ex.name : '',
+                ex ? ex.loadKg : '',
+                ex ? ex.sets : '',
+                ex ? ex.reps : '',
+                ex ? ex.rir : '',
+                ex ? ex.vl : '',
+                day.cardio?.enabled ? 'SIM' : 'NAO',
+                day.cardio?.modality || '',
+                day.cardio?.durationMin || 0,
+                day.cardio?.intensity || '',
+                fb.completed ? 'SIM' : 'NAO',
+                fb.rpeReal ?? '',
+                fb.soreness ?? '',
+                fb.note || '',
+                '', '', '', '', '', '', '',
+                day.notes || ''
+              ].map(escapeCsvCell).join(';'));
+            });
+          });
+        });
+
+        (st.evaluations || []).forEach((ev) => {
+          const asym = computeAsymmetry(ev.leftVal, ev.rightVal);
+          rows.push([
+            'AVAL_ASSIMETRIA', st.id, st.name, st.status, st.sport, st.category, st.position,
+            st.weightKg, st.heightCm, '', '', '', '', '', '', '', '', '', '', '', '',
+            '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
+            ev.id, ev.date, ev.testName, ev.leftVal, ev.rightVal, ev.bilateralCmj ?? '',
+            `Assimetria ${asym.pct}% (${asym.side}) - ${asym.label}`, ev.notes || ''
+          ].map(escapeCsvCell).join(';'));
+        });
+
+        (st.flexibilityEvaluations || []).forEach((fl) => {
+          rows.push([
+            'AVAL_FLEXIBILIDADE', st.id, st.name, st.status, st.sport, st.category, st.position,
+            st.weightKg, st.heightCm, '', '', '', '', '', '', '', '', '', '', '', '',
+            '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
+            fl.id, fl.date, `FLEXIBILIDADE (ESCALA 0-${fl.scaleMax})`,
+            JSON.stringify(fl.regions || {}), '', '', '', fl.notes || ''
+          ].map(escapeCsvCell).join(';'));
+        });
+
+        (st.skinfoldEvaluations || []).forEach((sk) => {
+          const calc = computeJacksonPollockBodyFat(sk.sex, sk.age, sk.protocol, sk.folds);
+          rows.push([
+            'AVAL_DOBRAS_JP', st.id, st.name, st.status, st.sport, st.category, st.position,
+            st.weightKg, st.heightCm, '', '', '', '', '', '', '', '', '', '', '', '',
+            '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
+            sk.id, sk.date, `JACKSON_POLLOCK_${sk.protocol.toUpperCase()}`,
+            calc.sumMm, calc.density, calc.bodyFatPct, calc.classification, sk.notes || ''
+          ].map(escapeCsvCell).join(';'));
+        });
+
+        (st.eccEvaluations || []).forEach((ec) => {
+          const calc = computeEccMetrics(ec.cmjVal, ec.sjVal, ec.unit);
+          rows.push([
+            'AVAL_TUE', st.id, st.name, st.status, st.sport, st.category, st.position,
+            st.weightKg, st.heightCm, '', '', '', '', '', '', '', '', '', '', '', '',
+            '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
+            ec.id, ec.date, `TUE_${String(ec.unit || 'cm').toUpperCase()}`,
+            ec.cmjVal, ec.sjVal, calc.ratio, calc.interpretation, ec.notes || ''
+          ].map(escapeCsvCell).join(';'));
+        });
+
+        (st.bioimpedanceEvaluations || []).forEach((bio) => {
+          rows.push([
+            'AVAL_BIOIMPEDANCIA', st.id, st.name, st.status, st.sport, st.category, st.position,
+            bio.weightKg || st.weightKg, st.heightCm, '', '', '', '', '', '', '', '', '', '', '', '',
+            '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
+            bio.id, bio.date, bio.device || 'RELAXMEDIC NIVORA',
+            `Gord:${bio.bodyFatPct}%`, `Musc:${bio.muscleMassKg}kg`, `Agua:${bio.bodyWaterPct}%`,
+            `Visc:${bio.visceralFat} | TMB:${bio.bmrKcal} | IMC:${bio.bmi}`, bio.notes || ''
+          ].map(escapeCsvCell).join(';'));
+        });
+      });
+
+      const csvContent = '\uFEFF' + rows.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vinicius-neves-performance-completo-${getLocalDateISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      const nowStr = new Date().toLocaleString('pt-BR');
+      localStorage.setItem(BACKUP_META_KEY, nowStr);
+      renderHeader();
+    };
+
+    window.exportBackupXML = function () {
+      const xmlBody = objectToXmlNodes(state, 'viniciusNevesPerformanceExport', '  ');
+      const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>\n${xmlBody}\n`;
+      const blob = new Blob([xmlContent], { type: 'application/xml;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vinicius-neves-performance-completo-${getLocalDateISO()}.xml`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
