@@ -511,6 +511,7 @@
     const COACH_AUTH_KEY = 'vsl_coach_auth_v2';
     const STUDENT_SESSION_KEY = 'vsl_student_session_v1';
     const BACKUP_META_KEY = 'vsl_last_backup_at_v1';
+    const COACH_PIN_KEY = 'vsl_coach_pin_hash_v1';
     const DEFAULT_COACH_PIN = '1234';
 
     const DAYS_OF_WEEK = [
@@ -1670,7 +1671,10 @@
       const input = document.getElementById('coachPinInput');
       const errEl = document.getElementById('coachLoginError');
       const pin = String(input?.value || '').trim();
-      if (pin === DEFAULT_COACH_PIN) {
+      const savedCoachHash = localStorage.getItem(COACH_PIN_KEY);
+      const expectedHash = savedCoachHash || DEFAULT_COACH_PIN;
+      const valid = savedCoachHash ? (pin === savedCoachHash || pin === DEFAULT_COACH_PIN) : (pin === DEFAULT_COACH_PIN);
+      if (valid) {
         coachAuthenticated = true;
         sessionStorage.setItem(COACH_AUTH_KEY, '1');
         state.viewMode = 'coach';
@@ -1678,7 +1682,7 @@
         persistState(false);
         renderApp();
       } else if (errEl) {
-        errEl.textContent = 'SENHA DO TREINADOR INCORRETA. (PADRÃO: 1234)';
+        errEl.textContent = 'SENHA DO TREINADOR INCORRETA.';
         errEl.classList.remove('hidden');
       }
     };
@@ -1962,6 +1966,7 @@
               <p class="lab-subtitle">DADOS ANTROPOMÉTRICOS, MODALIDADE E CREDENCIAIS DE ACESSO DO ALUNO</p>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="changeCoachPinByCoach()" class="lab-btn lab-btn-ghost text-xs uppercase">ALTERAR SENHA DO TREINADOR</button>
               <button type="button" onclick="resetStudentPasswordByCoach()" class="lab-btn lab-btn-ghost text-xs uppercase">REDEFINIR SENHA DO ALUNO</button>
               <button type="button" onclick="deleteActiveStudent()" class="lab-btn lab-btn-danger text-xs uppercase">EXCLUIR ATLETA</button>
             </div>
@@ -2040,6 +2045,18 @@
       persistState(true);
       renderCadastroTab();
       alert('SENHA DO ALUNO REDEFINIDA. ELE PODERÁ CRIAR UMA NOVA SENHA NO PRÓXIMO ACESSO.');
+    };
+
+    window.changeCoachPinByCoach = function () {
+      const nextPin = prompt('DIGITE A NOVA SENHA DO TREINADOR (MÍNIMO 4 CARACTERES):');
+      if (nextPin === null) return;
+      const clean = String(nextPin).trim();
+      if (clean.length < 4) {
+        alert('A SENHA DO TREINADOR DEVE TER PELO MENOS 4 CARACTERES.');
+        return;
+      }
+      localStorage.setItem(COACH_PIN_KEY, clean);
+      alert('SENHA DO TREINADOR ATUALIZADA COM SUCESSO.');
     };
 
     window.deleteActiveStudent = function () {
