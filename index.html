@@ -536,26 +536,84 @@
       { id: 6, name: 'CONDICIONAMENTO / CAPACIDADE AERÓBIA & LACTATO', focus: 'METABÓLICO & LIMIARES' },
       { id: 7, name: 'MOBILIDADE, ESTABILIDADE & PREVENÇÃO', focus: 'CONTROLE & RESILIÊNCIA' },
       { id: 8, name: 'REGENERATIVO / RECUPERAÇÃO ATIVA', focus: 'DESCARGA & PRONTIDÃO' },
-      { id: 9, name: 'BLOCO ESTRUTURAL: FORÇA & HIPERTROFIA', focus: 'ACÚMULO ESTRUTURAL' }
+      { id: 9, name: 'BLOCO ESTRUTURAL: FORÇA & HIPERTROFIA', focus: 'ACÚMULO ESTRUTURAL' },
+      { id: 10, name: 'FORÇA E CONTRASTE (PAP / COMPLEX TRAINING)', focus: 'POTENCIAÇÃO PÓS-ATIVAÇÃO' },
+      { id: 11, name: 'FORÇA E CONTRASTE FRANCÊS (FRENCH CONTRAST)', focus: 'FORÇA + PLIOMETRIA + POTÊNCIA + ASSISTIDO' },
+      { id: 12, name: 'BI-SET CONTRASTE DE FORÇA E PLIOMETRIA', focus: 'CARGA ALTA + SALTO EXPLOSIVO' },
+      { id: 13, name: 'BI-SET CONTRASTE VELOCIDADE E PLIOMETRIA', focus: 'ALTA VELOCIDADE + REATIVIDADE CAE' }
     ];
 
     const MOVEMENT_PATTERNS = [
       { key: 'joelho', label: 'DOMINÂNCIA DE JOELHO (AGACHAR / LUNGE)' },
       { key: 'quadril', label: 'DOMINÂNCIA DE QUADRIL (HINGE / POSTERIOR)' },
-      { key: 'empurrar', label: 'EMPURRAR (HORIZONTAL / VERTICAL)' },
-      { key: 'puxar', label: 'PUXAR (HORIZONTAL / VERTICAL)' },
-      { key: 'pliometria', label: 'PLIOMETRIA, SALTOS & SPRINT' },
+      { key: 'empurrar_h', label: 'EMPURRAR HORIZONTAL' },
+      { key: 'empurrar_v', label: 'EMPURRAR VERTICAL' },
+      { key: 'puxar_h', label: 'PUXAR HORIZONTAL' },
+      { key: 'puxar_v', label: 'PUXAR VERTICAL' },
+      { key: 'lpo_balistico', label: 'LPO / POTÊNCIA BALÍSTICA & CONTRASTE' },
+      { key: 'pliometria', label: 'PLIOMETRIA & SALTOS (CAE)' },
+      { key: 'sprint_cod', label: 'SPRINT, ACELERAÇÃO & COD' },
       { key: 'core', label: 'CORE, ESTABILIDADE & PREVENÇÃO' }
     ];
 
     function classifyMovementPattern(exerciseName) {
       const n = normalizeName(exerciseName);
-      if (/agach|squat|bulgaro|leg press|afundo|passada|extensora|hack/.test(n)) return 'joelho';
-      if (/terra|rdl|stiff|hip thrust|elevacao pelvica|nordic|flexora|glute|posterior/.test(n)) return 'quadril';
-      if (/supino|bench|desenvolvimento|press|flexao|push|paralela|triceps/.test(n)) return 'empurrar';
-      if (/remada|barra fixa|puxada|pull|row|lat|biceps|face pull/.test(n)) return 'puxar';
-      if (/salto|jump|cmj|drop|pliometr|sprint|tiro|cod|agilidade|skip/.test(n)) return 'pliometria';
+      if (/clean|snatch|arranco|arremesso|trap bar jump|jump squat|agachamento com salto|arremesso medicine|landmine press explosivo/.test(n)) return 'lpo_balistico';
+      if (/sprint|tiro|cod|agilidade|skip|aceleracao|desaceleracao|shuttle|5-0-5|pro agility/.test(n)) return 'sprint_cod';
+      if (/salto|jump|cmj|sj|squat jump|drop|pliometr|hurdle|box jump|broad jump|bound|pogo/.test(n)) return 'pliometria';
+      if (/agach|squat|bulgaro|leg press|afundo|passada|extensora|hack|split squat|step up/.test(n)) return 'joelho';
+      if (/terra|rdl|stiff|hip thrust|elevacao pelvica|nordic|flexora|glute|posterior|good morning|kettlebell swing/.test(n)) return 'quadril';
+      if (/desenvolvimento|overhead press|militar|arnold|elevacao lateral|push press|jerk/.test(n)) return 'empurrar_v';
+      if (/supino|bench|flexao|push up|paralela|crucifixo|crossover|chest press/.test(n)) return 'empurrar_h';
+      if (/barra fixa|puxada|pulldown|pull up|chin up|lat/.test(n)) return 'puxar_v';
+      if (/remada|row|face pull|seal row|serrote|cavalinho/.test(n)) return 'puxar_h';
       return 'core';
+    }
+
+    const DEFAULT_EXERCISE_LIBRARY = [
+      { category: 'DOMINÂNCIA DE JOELHO', name: 'AGACHAMENTO LIVRE COM BARRA', patternKey: 'joelho', loadKg: 60, sets: 4, reps: '5 a 6', rir: '2', vl: '10%' },
+      { category: 'DOMINÂNCIA DE JOELHO', name: 'FRONT SQUAT (AGACHAMENTO FRONTAL)', patternKey: 'joelho', loadKg: 50, sets: 4, reps: '4 a 6', rir: '2', vl: '10%' },
+      { category: 'DOMINÂNCIA DE JOELHO', name: 'AGACHAMENTO BÚLGARO (REAR FOOT ELEVATED)', patternKey: 'joelho', loadKg: 24, sets: 3, reps: '6 a 8', rir: '2', vl: '15%' },
+      { category: 'DOMINÂNCIA DE JOELHO', name: 'HACK LINEAR / LEG PRESS 45°', patternKey: 'joelho', loadKg: 80, sets: 4, reps: '8 a 10', rir: '2', vl: '15%' },
+      { category: 'DOMINÂNCIA DE JOELHO', name: 'STEP-UP EXPLOSIVO NA CAIXA', patternKey: 'joelho', loadKg: 20, sets: 3, reps: '5 a 6', rir: '3', vl: '8%' },
+      { category: 'DOMINÂNCIA DE QUADRIL', name: 'LEVANTAMENTO TERRA CONVENCIONAL', patternKey: 'quadril', loadKg: 80, sets: 4, reps: '3 a 5', rir: '2', vl: '8%' },
+      { category: 'DOMINÂNCIA DE QUADRIL', name: 'LEVANTAMENTO TERRA ROMENO (RDL)', patternKey: 'quadril', loadKg: 55, sets: 4, reps: '6 a 8', rir: '2', vl: '12%' },
+      { category: 'DOMINÂNCIA DE QUADRIL', name: 'TRAP BAR DEADLIFT', patternKey: 'quadril', loadKg: 75, sets: 4, reps: '4 a 5', rir: '2', vl: '8%' },
+      { category: 'DOMINÂNCIA DE QUADRIL', name: 'HIP THRUST COM BARRA', patternKey: 'quadril', loadKg: 80, sets: 4, reps: '6 a 10', rir: '2', vl: '15%' },
+      { category: 'DOMINÂNCIA DE QUADRIL', name: 'RDL UNIPODAL COM HALTER', patternKey: 'quadril', loadKg: 18, sets: 3, reps: '6 a 8', rir: '2', vl: '12%' },
+      { category: 'DOMINÂNCIA DE QUADRIL', name: 'KETTLEBELL SWING BALÍSTICO', patternKey: 'quadril', loadKg: 24, sets: 4, reps: '10 a 12', rir: '3', vl: '8%' },
+      { category: 'EMPURRAR HORIZONTAL / VERTICAL', name: 'SUPINO RETO COM BARRA', patternKey: 'empurrar_h', loadKg: 50, sets: 4, reps: '5 a 8', rir: '2', vl: '12%' },
+      { category: 'EMPURRAR HORIZONTAL / VERTICAL', name: 'SUPINO INCLINADO COM HALTERES', patternKey: 'empurrar_h', loadKg: 22, sets: 3, reps: '8 a 10', rir: '2', vl: '15%' },
+      { category: 'EMPURRAR HORIZONTAL / VERTICAL', name: 'FLEXÃO DE BRAÇOS PLIOMÉTRICA / CLAP PUSH-UP', patternKey: 'empurrar_h', loadKg: 0, sets: 4, reps: '5 a 6', rir: '3', vl: '5%' },
+      { category: 'EMPURRAR HORIZONTAL / VERTICAL', name: 'DESENVOLVIMENTO MILITAR (OVERHEAD PRESS)', patternKey: 'empurrar_v', loadKg: 35, sets: 4, reps: '6 a 8', rir: '2', vl: '12%' },
+      { category: 'EMPURRAR HORIZONTAL / VERTICAL', name: 'PUSH PRESS COM BARRA', patternKey: 'empurrar_v', loadKg: 40, sets: 4, reps: '4 a 6', rir: '3', vl: '8%' },
+      { category: 'PUXAR HORIZONTAL / VERTICAL', name: 'REMADA CURVADA COM BARRA', patternKey: 'puxar_h', loadKg: 45, sets: 4, reps: '6 a 8', rir: '2', vl: '12%' },
+      { category: 'PUXAR HORIZONTAL / VERTICAL', name: 'REMADA APOIADA NO BANCO (SEAL ROW)', patternKey: 'puxar_h', loadKg: 24, sets: 3, reps: '8 a 10', rir: '2', vl: '15%' },
+      { category: 'PUXAR HORIZONTAL / VERTICAL', name: 'BARRA FIXA PRONADA (PULL-UP)', patternKey: 'puxar_v', loadKg: 0, sets: 4, reps: '5 a 8', rir: '2', vl: '12%' },
+      { category: 'PUXAR HORIZONTAL / VERTICAL', name: 'PUXADA ALTA NEUTRA / PULLEY', patternKey: 'puxar_v', loadKg: 45, sets: 3, reps: '8 a 12', rir: '2', vl: '15%' },
+      { category: 'LPO / POTÊNCIA & CONTRASTE', name: 'POWER CLEAN / HANG POWER CLEAN', patternKey: 'lpo_balistico', loadKg: 45, sets: 4, reps: '3 a 4', rir: '3', vl: '5%' },
+      { category: 'LPO / POTÊNCIA & CONTRASTE', name: 'TRAP BAR JUMP (SALTO COM BARRA HEXAGONAL)', patternKey: 'lpo_balistico', loadKg: 30, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' },
+      { category: 'LPO / POTÊNCIA & CONTRASTE', name: 'JUMP SQUAT COM CARGA LEVE (20–30% 1RM)', patternKey: 'lpo_balistico', loadKg: 25, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' },
+      { category: 'LPO / POTÊNCIA & CONTRASTE', name: 'ARREMESSO DE MEDICINE BALL (CHEST / ROTACIONAL)', patternKey: 'lpo_balistico', loadKg: 6, sets: 4, reps: '5 a 6', rir: '3', vl: '5%' },
+      { category: 'PLIOMETRIA & SALTOS', name: 'COUNTERMOVEMENT JUMP (CMJ)', patternKey: 'pliometria', loadKg: 0, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' },
+      { category: 'PLIOMETRIA & SALTOS', name: 'SQUAT JUMP (SJ)', patternKey: 'pliometria', loadKg: 0, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' },
+      { category: 'PLIOMETRIA & SALTOS', name: 'DROP JUMP / REATIVO (CAIXA 30–45CM)', patternKey: 'pliometria', loadKg: 0, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' },
+      { category: 'PLIOMETRIA & SALTOS', name: 'SALTO SOBRE BARREIRAS (HURDLE JUMPS)', patternKey: 'pliometria', loadKg: 0, sets: 4, reps: '4 a 6', rir: '3', vl: '5%' },
+      { category: 'PLIOMETRIA & SALTOS', name: 'SALTO HORIZONTAL (BROAD JUMP / TRIPLE BOUND)', patternKey: 'pliometria', loadKg: 0, sets: 3, reps: '3 a 5', rir: '3', vl: '5%' },
+      { category: 'PLIOMETRIA & SALTOS', name: 'SALTO UNIPODAL HORIZONTAL / LATERAL', patternKey: 'pliometria', loadKg: 0, sets: 3, reps: '4 a 5', rir: '3', vl: '8%' },
+      { category: 'PLIOMETRIA & SALTOS', name: 'POGO JUMPS / SALTITOS REATIVOS DE TORNOZELO', patternKey: 'pliometria', loadKg: 0, sets: 3, reps: '8 a 10', rir: '3', vl: '5%' },
+      { category: 'SPRINT & COD', name: 'SPRINT LINEAR 10M–20M (SAÍDA EXPLOSIVA)', patternKey: 'sprint_cod', loadKg: 0, sets: 5, reps: '1 a 2', rir: '3', vl: '-' },
+      { category: 'SPRINT & COD', name: 'SPRINT RESISTIDO (SLED / ELÁSTICO)', patternKey: 'sprint_cod', loadKg: 20, sets: 4, reps: '15m a 20m', rir: '3', vl: '-' },
+      { category: 'SPRINT & COD', name: 'COD 5-0-5 / MUDANÇA DE DIREÇÃO 180°', patternKey: 'sprint_cod', loadKg: 0, sets: 4, reps: '2 a 3', rir: '3', vl: '-' },
+      { category: 'PREVENÇÃO & CORE', name: 'NORDIC HAMSTRING CURL', patternKey: 'quadril', loadKg: 0, sets: 3, reps: '5 a 6', rir: '2', vl: '-' },
+      { category: 'PREVENÇÃO & CORE', name: 'COPENHAGEN PLANK (ADUTORES)', patternKey: 'core', loadKg: 0, sets: 3, reps: '20s a 30s', rir: '2', vl: '-' },
+      { category: 'PREVENÇÃO & CORE', name: 'PALLOF PRESS / ANTI-ROTAÇÃO', patternKey: 'core', loadKg: 15, sets: 3, reps: '8 a 12', rir: '2', vl: '-' },
+      { category: 'PREVENÇÃO & CORE', name: 'DEAD BUG / PRANCHA RKC ANTI-EXTENSÃO', patternKey: 'core', loadKg: 0, sets: 3, reps: '8 a 10', rir: '2', vl: '-' }
+    ];
+
+    function getFullExerciseLibrary() {
+      const custom = Array.isArray(state?.customExerciseLibrary) ? state.customExerciseLibrary : [];
+      return [...DEFAULT_EXERCISE_LIBRARY, ...custom];
     }
 
     const EXERCISE_LIBRARY = [
@@ -641,7 +699,7 @@
         architectureId: defaultArch,
         objective: index < 5 ? 'ESTÍMULO NEUROMUSCULAR & CONTROLE DE CARGA' : 'RECUPERAÇÃO / ADAPTAÇÃO',
         durationMin: index < 5 ? 65 : 35,
-        rpeTarget: index < 5 ? 7 : 4,
+        rpeTarget: index < 5 ? '7' : '4',
         jumpsCount: index === 0 || index === 3 ? 24 : 0,
         notes: '',
         exercises: [],
@@ -677,8 +735,8 @@
     function createDefaultStudent(name, sport, category, position, weightKg, heightCm, notes, weekTitle) {
       const w1 = createWeek(1, weekTitle || 'SEMANA 01 · BASE & ADAPTAÇÃO', getLocalDateISO());
       w1.days[0].exercises = [
-        { id: uid('ex'), name: 'AGACHAMENTO LIVRE COM BARRA', loadKg: 60, sets: 4, reps: '5', rir: '2', vl: '10%' },
-        { id: uid('ex'), name: 'COUNTERMOVEMENT JUMP (CMJ)', loadKg: 0, sets: 4, reps: '5', rir: '3', vl: '5%' }
+        { id: uid('ex'), name: 'AGACHAMENTO LIVRE COM BARRA', patternKey: 'joelho', loadKg: 60, sets: 4, reps: '5 a 6', rir: '2', vl: '10%' },
+        { id: uid('ex'), name: 'COUNTERMOVEMENT JUMP (CMJ)', patternKey: 'pliometria', loadKg: 0, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' }
       ];
       return {
         id: uid('st'),
@@ -736,6 +794,7 @@
         activeStudentId: s1.id,
         activeTab: 'semanal',
         viewMode: 'student',
+        customExerciseLibrary: [],
         students: [s1, s2]
       };
     }
@@ -764,15 +823,22 @@
             const baseDay = createDayPlan(dObj, dIdx);
             const src = daysMap.get(dObj.key) || {};
             const exList = Array.isArray(src.exercises)
-              ? src.exercises.map((ex) => ({
-                  id: ex.id || uid('ex'),
-                  name: String(ex.name || 'EXERCÍCIO'),
-                  loadKg: Math.max(0, Number(ex.loadKg) || 0),
-                  sets: Number(ex.sets) || 1,
-                  reps: String(ex.reps ?? '8'),
-                  rir: String(ex.rir ?? '2'),
-                  vl: String(ex.vl ?? '-')
-                }))
+              ? src.exercises.map((ex) => {
+                  const exName = String(ex.name || 'EXERCÍCIO');
+                  const validPattern = MOVEMENT_PATTERNS.some((p) => p.key === ex.patternKey)
+                    ? ex.patternKey
+                    : classifyMovementPattern(exName);
+                  return {
+                    id: ex.id || uid('ex'),
+                    name: exName,
+                    patternKey: validPattern,
+                    loadKg: Math.max(0, Number(ex.loadKg) || 0),
+                    sets: Number(ex.sets) || 1,
+                    reps: String(ex.reps ?? '8'),
+                    rir: String(ex.rir ?? '2'),
+                    vl: String(ex.vl ?? '-')
+                  };
+                })
               : [];
 
             const fbSrc = src.feedback || {};
@@ -784,12 +850,16 @@
                 }))
               : [];
 
+            const rawRpe = src.rpeTarget !== undefined && src.rpeTarget !== null && String(src.rpeTarget).trim() !== ''
+              ? String(src.rpeTarget).trim()
+              : String(baseDay.rpeTarget);
+
             return {
               ...baseDay,
               architectureId: Number(src.architectureId) || baseDay.architectureId,
               objective: String(src.objective ?? baseDay.objective),
               durationMin: Math.max(0, Number(src.durationMin) || 0),
-              rpeTarget: Math.min(10, Math.max(0, Number(src.rpeTarget) || 0)),
+              rpeTarget: rawRpe,
               jumpsCount: Math.max(0, Number(src.jumpsCount) || 0),
               notes: String(src.notes ?? ''),
               exercises: exList,
@@ -951,12 +1021,26 @@
       const validTabs = ['cadastro', 'semanal', 'microciclo', 'avaliacoes', 'graficos', 'impressao', 'feedbacks'];
       const activeTab = validTabs.includes(raw.activeTab) ? raw.activeTab : 'semanal';
 
+      const customExerciseLibrary = Array.isArray(raw.customExerciseLibrary)
+        ? raw.customExerciseLibrary.map((c) => ({
+            category: String(c.category || 'PERSONALIZADO').toUpperCase(),
+            name: String(c.name || 'EXERCÍCIO').toUpperCase(),
+            patternKey: MOVEMENT_PATTERNS.some((p) => p.key === c.patternKey) ? c.patternKey : classifyMovementPattern(c.name),
+            loadKg: Math.max(0, Number(c.loadKg) || 0),
+            sets: Math.max(1, Number(c.sets) || 3),
+            reps: String(c.reps ?? '6 a 8'),
+            rir: String(c.rir ?? '2'),
+            vl: String(c.vl ?? '-')
+          }))
+        : [];
+
       return {
         schemaVersion: 2,
         updatedAt: Number(raw.updatedAt) || 0,
         activeStudentId,
         activeTab,
         viewMode: raw.viewMode === 'coach' ? 'coach' : 'student',
+        customExerciseLibrary,
         students
       };
     }
@@ -996,19 +1080,17 @@
     function getActiveStudent() {
       return state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
     }
-
-    function getActiveWeek(student) {
-      const st = student || getActiveStudent();
-      return st.weeks.find((w) => w.id === st.activeWeekId) || st.weeks[st.weeks.length - 1];
-    }
-
-    function getArchitectureById(id) {
-      return ARCHITECTURES.find((a) => a.id === Number(id)) || ARCHITECTURES[0];
+    function parseNumericOrRange(val) {
+      const nums = String(val ?? '').match(/\d+(?:[.,]\d+)?/g);
+      if (!nums || nums.length === 0) return 0;
+      const parsed = nums.map((n) => Number(n.replace(',', '.'))).filter((n) => !Number.isNaN(n));
+      if (parsed.length === 0) return 0;
+      return parsed.reduce((a, b) => a + b, 0) / parsed.length;
     }
 
     function computeDayMetrics(day) {
       const duration = Math.max(0, Number(day.durationMin) || 0);
-      const rpe = Math.max(0, Number(day.rpeTarget) || 0);
+      const rpe = Math.max(0, parseNumericOrRange(day.rpeTarget));
       const srpe = Math.round(duration * rpe);
       const exercisesSets = (day.exercises || []).reduce((acc, ex) => acc + (Math.max(0, Number(ex.sets) || 0)), 0);
       return {
@@ -1041,7 +1123,9 @@
         const totalDayExSets = exercisesSets > 0 ? exercisesSets : exList.length;
         exList.forEach((ex) => {
           const setsVal = Math.max(0, Number(ex.sets) || 0);
-          const patKey = classifyMovementPattern(ex.name);
+          const patKey = MOVEMENT_PATTERNS.some((p) => p.key === ex.patternKey)
+            ? ex.patternKey
+            : classifyMovementPattern(ex.name);
           const entry = patternMap.get(patKey);
           if (entry) {
             entry.sets += setsVal;
@@ -2211,8 +2295,10 @@
     };
 
     function parseRepsNumber(repsStr) {
-      const match = String(repsStr ?? '').match(/(\d+(?:[.,]\d+)?)/);
-      return match ? Number(match[1].replace(',', '.')) : 0;
+      const matches = String(repsStr ?? '').match(/\d+(?:[.,]\d+)?/g);
+      if (!matches || matches.length === 0) return 0;
+      const nums = matches.map((m) => Number(m.replace(',', '.'))).filter((n) => !Number.isNaN(n));
+      return nums.length > 0 ? Math.max(...nums) : 0;
     }
 
     function getStudentUniqueExercises(st) {
@@ -2842,6 +2928,7 @@
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
       const main = document.getElementById('mainContent');
+      const fullLibrary = getFullExerciseLibrary();
 
       const visibleDays = selectedMicroDay === 'all'
         ? wk.days
@@ -2854,7 +2941,7 @@
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
               <h2 class="lab-heading text-lg">03 · PRESCRIÇÃO DO MICROCICLO</h2>
-              <p class="lab-subtitle">ARQUITETURAS 1 A 9, EXERCÍCIOS COM CARGA/SÉRIES/REPS/RIR/VL% E CONDICIONAMENTO CARDIO</p>
+              <p class="lab-subtitle">ARQUITETURAS 1 A 13, PADRÕES DE MOVIMENTO EDITÁVEIS, FAIXAS DE REPS/PSE E CONDICIONAMENTO CARDIO</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input type="text" value="${esc(wk.title)}" onchange="updateWeekTitle(this.value)" class="lab-input max-w-xs text-xs font-bold uppercase" />
@@ -2885,8 +2972,8 @@
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <select aria-label="Adicionar da Biblioteca" onchange="if(this.value!==''){addExerciseToDay('${day.dayKey}', Number(this.value)); this.value='';}" class="lab-select text-xs max-w-xs">
-                      <option value="">+ BIBLIOTECA DE EXERCÍCIOS...</option>
-                      ${EXERCISE_LIBRARY.map((ex, idx) => `<option value="${idx}">[${esc(ex.category)}] ${esc(ex.name)}</option>`).join('')}
+                      <option value="">+ BIBLIOTECA DE EXERCÍCIOS (${fullLibrary.length})...</option>
+                      ${fullLibrary.map((ex, idx) => `<option value="${idx}">[${esc(ex.category)}] ${esc(ex.name)}</option>`).join('')}
                     </select>
                     <button type="button" onclick="addExerciseToDay('${day.dayKey}', null)" class="lab-btn lab-btn-primary text-xs uppercase">+ EXERCÍCIO LIVRE</button>
                   </div>
@@ -2904,8 +2991,8 @@
                     <input type="number" min="0" value="${day.durationMin}" onchange="updateDayField('${day.dayKey}', 'durationMin', Number(this.value))" class="lab-input text-xs" />
                   </div>
                   <div>
-                    <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">PSE ALVO (0–10)</label>
-                    <input type="number" min="0" max="10" step="0.5" value="${day.rpeTarget}" onchange="updateDayField('${day.dayKey}', 'rpeTarget', Number(this.value))" class="lab-input text-xs" />
+                    <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">PSE ALVO (EX.: 7 OU 7 A 8)</label>
+                    <input type="text" value="${esc(day.rpeTarget)}" placeholder="Ex.: 7 ou 7 a 8" onchange="updateDayField('${day.dayKey}', 'rpeTarget', this.value)" class="lab-input text-xs font-mono" />
                   </div>
                   <div>
                     <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">SALTOS PLIOMÉTRICOS</label>
@@ -2930,26 +3017,30 @@
                     <table class="w-full text-left border-collapse text-xs">
                       <thead>
                         <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
-                          <th class="py-2 px-2">EXERCÍCIO</th>
-                          <th class="py-2 px-2">PADRÃO</th>
+                          <th class="py-2 px-2 min-w-[200px]">EXERCÍCIO</th>
+                          <th class="py-2 px-2 min-w-[190px]">PADRÃO DE MOVIMENTO</th>
                           <th class="py-2 px-2 w-24">CARGA (KG)</th>
                           <th class="py-2 px-2 w-20">SÉRIES</th>
-                          <th class="py-2 px-2 w-28">REPS</th>
+                          <th class="py-2 px-2 min-w-[125px]">REPS / FAIXA</th>
                           <th class="py-2 px-2 w-20">RIR</th>
                           <th class="py-2 px-2 w-20">VL%</th>
-                          <th class="py-2 px-2 w-16 text-right">AÇÃO</th>
+                          <th class="py-2 px-2 w-28 text-right">AÇÃO</th>
                         </tr>
                       </thead>
                       <tbody class="divide-y divide-slate-800/60">
                         ${day.exercises.map((ex) => {
-                          const patObj = MOVEMENT_PATTERNS.find((p) => p.key === classifyMovementPattern(ex.name));
+                          const currentPatKey = MOVEMENT_PATTERNS.some((p) => p.key === ex.patternKey)
+                            ? ex.patternKey
+                            : classifyMovementPattern(ex.name);
                           return `
                             <tr>
                               <td class="py-1.5 px-2">
-                                <input type="text" class="lab-input text-xs py-1.5" value="${esc(ex.name)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'name', this.value, true)" />
+                                <input type="text" class="lab-input text-xs py-1.5" value="${esc(ex.name)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'name', this.value, false)" />
                               </td>
-                              <td class="py-1.5 px-2 text-[10px] font-semibold text-sky-300 uppercase">
-                                ${esc(patObj ? patObj.label.split(' (')[0] : 'CORE')}
+                              <td class="py-1.5 px-2">
+                                <select aria-label="Padrão de Movimento" class="lab-select text-[11px] py-1.5 font-semibold text-sky-300" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'patternKey', this.value, true)">
+                                  ${MOVEMENT_PATTERNS.map((p) => `<option value="${esc(p.key)}" ${p.key === currentPatKey ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}
+                                </select>
                               </td>
                               <td class="py-1.5 px-2">
                                 <input type="number" min="0" step="0.5" class="lab-input text-xs py-1.5 font-mono" value="${Number(ex.loadKg) || 0}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'loadKg', this.value, true)" />
@@ -2958,7 +3049,7 @@
                                 <input type="number" min="1" class="lab-input text-xs py-1.5 font-mono" value="${ex.sets}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'sets', this.value, true)" />
                               </td>
                               <td class="py-1.5 px-2">
-                                <input type="text" class="lab-input text-xs py-1.5 font-mono" value="${esc(ex.reps)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'reps', this.value)" />
+                                <input type="text" placeholder="Ex.: 6 a 8" class="lab-input text-xs py-1.5 font-mono" value="${esc(ex.reps)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'reps', this.value)" />
                               </td>
                               <td class="py-1.5 px-2">
                                 <input type="text" class="lab-input text-xs py-1.5 font-mono" value="${esc(ex.rir)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'rir', this.value)" />
@@ -2966,7 +3057,8 @@
                               <td class="py-1.5 px-2">
                                 <input type="text" class="lab-input text-xs py-1.5 font-mono" value="${esc(ex.vl)}" onchange="updateDayExercise('${day.dayKey}', '${ex.id}', 'vl', this.value)" />
                               </td>
-                              <td class="py-1.5 px-2 text-right">
+                              <td class="py-1.5 px-2 text-right whitespace-nowrap space-x-1">
+                                <button type="button" title="Salvar exercício na biblioteca" onclick="saveExerciseToLibrary('${day.dayKey}', '${ex.id}')" class="lab-btn lab-btn-ghost text-[10px] py-1 px-2 uppercase">+ BIB</button>
                                 <button type="button" onclick="removeDayExercise('${day.dayKey}', '${ex.id}')" class="lab-btn lab-btn-danger text-[11px] py-1 px-2">X</button>
                               </td>
                             </tr>
@@ -3041,11 +3133,13 @@
       const wk = getActiveWeek();
       const day = wk?.days.find((d) => d.dayKey === dayKey);
       if (!day) return;
-      if (libIndex !== null && EXERCISE_LIBRARY[libIndex]) {
-        const tpl = EXERCISE_LIBRARY[libIndex];
+      const fullLibrary = getFullExerciseLibrary();
+      if (libIndex !== null && fullLibrary[libIndex]) {
+        const tpl = fullLibrary[libIndex];
         day.exercises.push({
           id: uid('ex'),
           name: tpl.name,
+          patternKey: tpl.patternKey || classifyMovementPattern(tpl.name),
           loadKg: Number(tpl.loadKg) || 0,
           sets: tpl.sets,
           reps: tpl.reps,
@@ -3056,15 +3150,45 @@
         day.exercises.push({
           id: uid('ex'),
           name: 'NOVO EXERCÍCIO',
+          patternKey: 'joelho',
           loadKg: 0,
           sets: 3,
-          reps: '8',
+          reps: '6 a 8',
           rir: '2',
           vl: '-'
         });
       }
       persistState(true);
       renderMicrocicloTab();
+    };
+
+    window.saveExerciseToLibrary = function (dayKey, exId) {
+      const wk = getActiveWeek();
+      const day = wk?.days.find((d) => d.dayKey === dayKey);
+      const ex = day?.exercises.find((e) => e.id === exId);
+      if (!ex) return;
+      state.customExerciseLibrary = state.customExerciseLibrary || [];
+      const patObj = MOVEMENT_PATTERNS.find((p) => p.key === ex.patternKey);
+      const categoryLabel = patObj ? patObj.label.split(' (')[0] : 'PERSONALIZADO';
+      const existsIdx = state.customExerciseLibrary.findIndex((c) => normalizeName(c.name) === normalizeName(ex.name));
+      const entry = {
+        category: categoryLabel,
+        name: String(ex.name).trim().toUpperCase(),
+        patternKey: ex.patternKey || classifyMovementPattern(ex.name),
+        loadKg: Number(ex.loadKg) || 0,
+        sets: Number(ex.sets) || 3,
+        reps: String(ex.reps || '6 a 8'),
+        rir: String(ex.rir || '2'),
+        vl: String(ex.vl || '-')
+      };
+      if (existsIdx >= 0) {
+        state.customExerciseLibrary[existsIdx] = entry;
+      } else {
+        state.customExerciseLibrary.push(entry);
+      }
+      persistState(true);
+      renderMicrocicloTab();
+      showStorageBanner(`EXERCÍCIO "${entry.name}" SALVO NA BIBLIOTECA.`);
     };
 
     window.updateDayExercise = function (dayKey, exId, field, value, rerender = false) {
@@ -3074,6 +3198,7 @@
       if (!ex) return;
       if (field === 'sets') ex[field] = Math.max(1, Number(value) || 1);
       else if (field === 'loadKg') ex[field] = Math.max(0, Number(value) || 0);
+      else if (field === 'patternKey') ex[field] = String(value);
       else ex[field] = String(value);
       persistState(true);
       if (rerender) renderMicrocicloTab();
