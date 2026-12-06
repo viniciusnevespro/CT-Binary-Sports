@@ -764,6 +764,16 @@
       return [...DEFAULT_EXERCISE_LIBRARY, ...(state.customExerciseLibrary || [])];
     }
 
+    function isDayHasPlannedWorkout(day) {
+      if (!day) return false;
+      const hasExercises = Array.isArray(day.exercises) && day.exercises.length > 0;
+      const hasCardio = Boolean(day.cardio?.enabled);
+      const hasJumps = Math.max(0, Number(day.jumpsCount) || 0) > 0;
+      const isRestArch = Number(day.architectureId) === 8;
+      const hasDuration = Math.max(0, Number(day.durationMin) || 0) > 0 && !isRestArch;
+      return hasExercises || hasCardio || hasJumps || hasDuration;
+    }
+
     function createDayPlan(dayObj, index = 0) {
       const defaultArch = index === 0 ? 1 : index === 1 ? 3 : index === 2 ? 9 : index === 3 ? 4 : index === 4 ? 5 : 8;
       return {
@@ -774,6 +784,7 @@
         durationMin: index < 5 ? 65 : 35,
         rpeTarget: index < 5 ? '7' : '4',
         jumpsCount: index === 0 || index === 3 ? 24 : 0,
+        hiddenInPrint: false,
         notes: '',
         exercises: [],
         cardio: {
@@ -938,6 +949,7 @@
               durationMin: Math.max(0, Number(src.durationMin) || 0),
               rpeTarget: rawRpe,
               jumpsCount: Math.max(0, Number(src.jumpsCount) || 0),
+              hiddenInPrint: Boolean(src.hiddenInPrint),
               notes: String(src.notes ?? ''),
               exercises: exList,
               cardio: {
@@ -1672,7 +1684,6 @@
       const errEl = document.getElementById('coachLoginError');
       const pin = String(input?.value || '').trim();
       const savedCoachHash = localStorage.getItem(COACH_PIN_KEY);
-      const expectedHash = savedCoachHash || DEFAULT_COACH_PIN;
       const valid = savedCoachHash ? (pin === savedCoachHash || pin === DEFAULT_COACH_PIN) : (pin === DEFAULT_COACH_PIN);
       if (valid) {
         coachAuthenticated = true;
@@ -2189,7 +2200,13 @@
       if (!wk || !wk.days[dayIndex]) return;
       wk.days[dayIndex][field] = value;
       persistState(true);
-      renderSemanalTab();
+      if (state.activeTab === 'microciclo') {
+        renderMicrocicloTab();
+      } else if (state.activeTab === 'impressao') {
+        renderImpressaoTab();
+      } else {
+        renderSemanalTab();
+      }
     };
 
     window.addNewWeek = function () {
@@ -2241,11 +2258,15 @@
           <div class="space-y-4">
             ${wk.days.map((day, dIdx) => {
               const arch = getArchitectureById(day.architectureId);
+              const hasWorkout = isDayHasPlannedWorkout(day);
               return `
-                <div class="lab-card-muted rounded-2xl p-4 space-y-3">
+                <div class="lab-card-muted rounded-2xl p-4 space-y-3 ${day.hiddenInPrint ? 'opacity-80' : ''}">
                   <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                     <div>
-                      <span class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)}</span>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)}</span>
+                        ${!hasWorkout ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-800 text-slate-400">SEM TREINO PROGRAMADO</span>` : ''}
+                      </div>
                       <h3 class="text-sm font-bold text-slate-100 uppercase">${arch.id}. ${esc(arch.name)}</h3>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -2263,6 +2284,7 @@
                       <table class="w-full text-left border-collapse text-xs">
                         <thead>
                           <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                            <th class="py-1.5 px-2 w-16">ORDEM</th>
                             <th class="py-1.5 px-2">EXERCÍCIO</th>
                             <th class="py-1.5 px-2">PADRÃO DE MOVIMENTO</th>
                             <th class="py-1.5 px-2 w-24">CARGA (KG)</th>
@@ -2276,6 +2298,12 @@
                         <tbody class="divide-y divide-slate-800/70">
                           ${day.exercises.map((ex, eIdx) => `
                             <tr>
+                              <td class="py-1.5 px-2 whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1">
+                                  <button type="button" onclick="moveExercise(${dIdx}, ${eIdx}, -1)" ${eIdx === 0 ? 'disabled' : ''} title="Mover exercício para cima" class="lab-btn lab-btn-ghost text-[10px] py-1 px-1.5">▲</button>
+                                  <button type="button" onclick="moveExercise(${dIdx}, ${eIdx}, 1)" ${eIdx === day.exercises.length - 1 ? 'disabled' : ''} title="Mover exercício para baixo" class="lab-btn lab-btn-ghost text-[10px] py-1 px-1.5">▼</button>
+                                </div>
+                              </td>
                               <td class="py-1.5 px-2">
                                 <input type="text" value="${esc(ex.name)}" onchange="updateExerciseField(${dIdx}, ${eIdx}, 'name', this.value)" class="lab-input text-xs font-semibold" />
                               </td>
@@ -2310,18 +2338,24 @@
                     </div>
                   ` : ''}
 
-                  <div class="pt-2 border-t border-slate-800/70 flex flex-wrap items-center gap-3">
-                    <label class="inline-flex items-center gap-1.5 text-xs font-bold uppercase cursor-pointer">
-                      <input type="checkbox" ${day.cardio?.enabled ? 'checked' : ''} onchange="toggleDayCardio(${dIdx}, this.checked)" class="accent-sky-400" />
-                      INCLUIR CARDIO
+                  <div class="pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                      <label class="inline-flex items-center gap-1.5 text-xs font-bold uppercase cursor-pointer">
+                        <input type="checkbox" ${day.cardio?.enabled ? 'checked' : ''} onchange="toggleDayCardio(${dIdx}, this.checked)" class="accent-sky-400" />
+                        INCLUIR CARDIO
+                      </label>
+                      ${day.cardio?.enabled ? `
+                        <select onchange="updateDayCardio(${dIdx}, 'modality', this.value)" class="lab-select text-xs max-w-xs">
+                          ${CARDIO_MODALITIES.map((cm) => `<option value="${cm.id}" ${cm.id === day.cardio.modality ? 'selected' : ''}>${esc(cm.label)}</option>`).join('')}
+                        </select>
+                        <input type="number" min="1" value="${day.cardio.durationMin}" onchange="updateDayCardio(${dIdx}, 'durationMin', Number(this.value))" class="lab-input text-xs w-24 font-mono" placeholder="Min" />
+                        <input type="text" value="${esc(day.cardio.intensity)}" onchange="updateDayCardio(${dIdx}, 'intensity', this.value)" class="lab-input text-xs max-w-xs" placeholder="Intensidade / Zona" />
+                      ` : ''}
+                    </div>
+                    <label class="inline-flex items-center gap-1.5 text-xs font-bold uppercase cursor-pointer text-slate-300">
+                      <input type="checkbox" ${day.hiddenInPrint ? 'checked' : ''} onchange="updateDayField(${dIdx}, 'hiddenInPrint', this.checked)" class="accent-sky-400" />
+                      OCULTAR ESTE DIA NA IMPRESSÃO / CARDS
                     </label>
-                    ${day.cardio?.enabled ? `
-                      <select onchange="updateDayCardio(${dIdx}, 'modality', this.value)" class="lab-select text-xs max-w-xs">
-                        ${CARDIO_MODALITIES.map((cm) => `<option value="${cm.id}" ${cm.id === day.cardio.modality ? 'selected' : ''}>${esc(cm.label)}</option>`).join('')}
-                      </select>
-                      <input type="number" min="1" value="${day.cardio.durationMin}" onchange="updateDayCardio(${dIdx}, 'durationMin', Number(this.value))" class="lab-input text-xs w-24 font-mono" placeholder="Min" />
-                      <input type="text" value="${esc(day.cardio.intensity)}" onchange="updateDayCardio(${dIdx}, 'intensity', this.value)" class="lab-input text-xs max-w-xs" placeholder="Intensidade / Zona" />
-                    ` : ''}
                   </div>
                 </div>
               `;
@@ -2348,6 +2382,7 @@
         rir: item.rir,
         vl: item.vl
       });
+      wk.days[dayIdx].hiddenInPrint = false;
       persistState(true);
       renderMicrocicloTab();
     };
@@ -2364,6 +2399,7 @@
         rir: '2',
         vl: '10%'
       });
+      wk.days[dayIdx].hiddenInPrint = false;
       persistState(true);
       renderMicrocicloTab();
     };
@@ -2374,6 +2410,19 @@
       if (!ex) return;
       ex[field] = value;
       persistState(true);
+    };
+
+    window.moveExercise = function (dayIdx, exIdx, direction) {
+      const wk = getActiveWeek();
+      const list = wk?.days[dayIdx]?.exercises;
+      if (!Array.isArray(list)) return;
+      const targetIdx = exIdx + direction;
+      if (exIdx < 0 || exIdx >= list.length || targetIdx < 0 || targetIdx >= list.length) return;
+      const temp = list[exIdx];
+      list[exIdx] = list[targetIdx];
+      list[targetIdx] = temp;
+      persistState(true);
+      renderMicrocicloTab();
     };
 
     window.removeExercise = function (dayIdx, exIdx) {
@@ -2405,6 +2454,7 @@
     window.toggleDayCardio = function (dayIdx, enabled) {
       const wk = getActiveWeek();
       wk.days[dayIdx].cardio.enabled = enabled;
+      if (enabled) wk.days[dayIdx].hiddenInPrint = false;
       persistState(true);
       renderMicrocicloTab();
     };
@@ -3780,7 +3830,7 @@
           return hasDayCollection || (d.exercises && d.exercises.length > 0) || Number(d.jumpsCount) > 0 || Number(d.durationMin) > 0;
         });
 
-        const dayLabels = trainedDays.map((d) => `${d.short} · ${wkTag}`);
+        const dayLabels = trainedDays.map((d) => `${d.short || d.dayKey.toUpperCase()} · ${wkTag}`);
         const dayJumpMeans = trainedDays.map((d) => {
           const dayCols = (st.dailyJumpCollections || []).filter(
             (j) => j.weekId === wkObj.id && j.dayKey === d.dayKey && j.protocol !== 'AVALIAÇÃO DE VELOCIDADE DE 10M'
@@ -4019,95 +4069,74 @@
 
           <div class="lab-card-muted rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="lab-heading text-sm text-slate-900">${esc(selectedExerciseChartName || 'SEM EXERCÍCIOS')}</h3>
-                <p class="text-[11px] font-semibold uppercase text-slate-500">PROGRESSÃO DE CARGA, SÉRIES E REPS ENTRE AS SEMANAS</p>
+              <div class="text-xs font-extrabold uppercase text-slate-900">
+                ${selectedExerciseChartName ? `EVOLUÇÃO: ${esc(selectedExerciseChartName)}` : 'NENHUM EXERCÍCIO PRESCRITO'}
               </div>
-              <span class="px-3 py-1 rounded-full text-xs font-extrabold font-mono bg-white border border-slate-200 text-slate-900">
-                ${Number(loadDeltaPct) >= 0 ? '+' : ''}${loadDeltaPct}% CARGA
-              </span>
+              <div class="flex flex-wrap gap-3 text-xs font-mono">
+                <span>INICIAL: <strong>${firstLoad} kg</strong></span>
+                <span>ATUAL: <strong>${lastLoad} kg</strong></span>
+                <span class="${Number(loadDeltaPct) >= 0 ? 'text-emerald-300' : 'text-rose-400'}">VARIAÇÃO: <strong>${Number(loadDeltaPct) >= 0 ? '+' : ''}${loadDeltaPct}%</strong></span>
+              </div>
             </div>
-
-            <div class="flex flex-wrap items-center justify-center gap-4 text-[9.5px] font-bold uppercase pt-1">
-              <span class="inline-flex items-center gap-1.5 text-[#be123c]"><span class="w-2.5 h-2.5 rounded-full bg-[#e11d48]"></span>REPETIÇÕES (REPS)</span>
-              <span class="inline-flex items-center gap-1.5 text-[#1d4ed8]"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>CARGA / PESO (KG)</span>
-              <span class="inline-flex items-center gap-1.5 text-[#047857]"><span class="w-2.5 h-2.5 rounded-full bg-[#059669]"></span>NÚMERO DE SÉRIES</span>
-            </div>
-
-            <div class="h-72 px-1 sm:px-2">
-              <canvas id="exerciseProgressionChart"></canvas>
+            <div class="h-80 w-full">
+              <canvas id="exerciseEvolutionChart"></canvas>
             </div>
           </div>
         </section>
       `;
 
-      const canvas = document.getElementById('exerciseProgressionChart');
+      const canvas = document.getElementById('exerciseEvolutionChart');
       if (canvas && typeof Chart !== 'undefined') {
         if (exerciseChartInstance) exerciseChartInstance.destroy();
         exerciseChartInstance = new Chart(canvas.getContext('2d'), {
-          type: 'bar',
+          type: 'line',
           data: {
-            labels: series.map((pt) => `${pt.loadKg} · ${pt.weekTag}`),
+            labels: series.map((s) => `${s.weekTag} (${s.dayShort})`),
             datasets: [
               {
-                type: 'bar',
-                label: 'CARGA / PESO (KG)',
-                data: series.map((pt) => pt.loadKg),
-                yAxisID: 'yLoad',
+                label: 'CARGA (KG)',
+                data: series.map((s) => s.loadKg),
+                borderColor: '#eb8535',
+                backgroundColor: 'rgba(235, 133, 53, 0.2)',
+                borderWidth: 3,
+                tension: 0.25,
+                yAxisID: 'y'
+              },
+              {
+                label: 'SÉRIES',
+                data: series.map((s) => s.sets),
+                borderColor: '#2563eb',
                 backgroundColor: '#2563eb',
-                borderColor: '#1d4ed8',
-                borderWidth: 1,
-                borderRadius: 6,
-                barPercentage: 0.45
+                borderDash: [5, 4],
+                tension: 0.2,
+                yAxisID: 'y1'
               },
               {
-                type: 'bar',
-                label: 'NÚMERO DE SÉRIES',
-                data: series.map((pt) => pt.sets),
-                yAxisID: 'yCount',
+                label: 'REPETIÇÕES (MÉDIA)',
+                data: series.map((s) => s.repsNum),
+                borderColor: '#059669',
                 backgroundColor: '#059669',
-                borderColor: '#047857',
-                borderWidth: 1,
-                borderRadius: 6,
-                barPercentage: 0.45
-              },
-              {
-                type: 'scatter',
-                label: 'REPETIÇÕES (REPS)',
-                data: series.map((pt, idx) => ({ x: idx, y: pt.repsNum, rawLabel: `${pt.repsNum}r` })),
-                yAxisID: 'yCount',
-                backgroundColor: '#e11d48',
-                borderColor: '#be123c',
-                pointRadius: 5
+                tension: 0.2,
+                yAxisID: 'y1'
               }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            layout: { padding: { top: 10, right: 6, left: 2, bottom: 2 } },
-            plugins: { legend: { display: false } },
             scales: {
-              x: {
-                ticks: { color: '#18181b', font: { size: 10, weight: 'bold' } },
-                grid: { display: false }
-              },
-              yLoad: {
+              y: {
                 type: 'linear',
                 position: 'left',
                 beginAtZero: true,
-                grace: '14%',
-                title: { display: true, text: 'PESO / CARGA (KG)', color: '#1d4ed8', font: { size: 10, weight: 'bold' } },
-                ticks: { color: '#1d4ed8', font: { size: 10, weight: 'bold' } }
+                title: { display: true, text: 'CARGA (KG)' }
               },
-              yCount: {
+              y1: {
                 type: 'linear',
                 position: 'right',
                 beginAtZero: true,
-                grace: '14%',
-                title: { display: true, text: 'REPS & SÉRIES', color: '#047857', font: { size: 10, weight: 'bold' } },
-                ticks: { color: '#047857', font: { size: 10, weight: 'bold' } },
-                grid: { drawOnChartArea: false }
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: 'SÉRIES / REPS' }
               }
             }
           }
@@ -4115,13 +4144,13 @@
       }
     }
 
-    window.handleExerciseChartSearch = function (q) {
-      exerciseSearchQuery = q;
+    window.handleExerciseChartSearch = function (val) {
+      exerciseSearchQuery = val;
       renderGraficosTab();
     };
 
-    window.handleExerciseChartSelect = function (name) {
-      selectedExerciseChartName = name;
+    window.handleExerciseChartSelect = function (val) {
+      selectedExerciseChartName = val;
       renderGraficosTab();
     };
 
@@ -4129,83 +4158,109 @@
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
       const metrics = computeWeekMetrics(wk);
+      const visibleDays = wk.days.filter((d) => !d.hiddenInPrint && isDayHasPlannedWorkout(d));
+      const hiddenCount = wk.days.length - visibleDays.length;
       const main = document.getElementById('mainContent');
 
       main.innerHTML = `
         <section class="lab-card rounded-2xl p-5 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-3 no-print">
             <div>
-              <h2 class="lab-heading text-lg">07 · IMPRESSÃO & RELATÓRIO DO MICROCICLO</h2>
-              <p class="lab-subtitle">FORMATO PRONTO PARA IMPRESSÃO OU EXPORTAÇÃO EM PDF</p>
+              <h2 class="lab-heading text-lg">07 · RELATÓRIO & IMPRESSÃO DE PLANILHA</h2>
+              <p class="lab-subtitle">VISUALIZAÇÃO LIMPA EM TABELA OU CARDS PARA EXPORTAÇÃO EM PDF</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="setPrintMode('table')" class="lab-btn ${printMode === 'table' ? 'lab-btn-primary' : 'lab-btn-ghost'} text-xs uppercase">MODO TABELA</button>
-              <button type="button" onclick="setPrintMode('cards')" class="lab-btn ${printMode === 'cards' ? 'lab-btn-primary' : 'lab-btn-ghost'} text-xs uppercase">MODO CARDS</button>
-              <button type="button" onclick="window.print()" class="lab-btn lab-btn-emerald text-xs uppercase">IMPRIMIR / PDF</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="setPrintMode('table')" class="lab-btn text-xs uppercase ${printMode === 'table' ? 'lab-btn-primary' : 'lab-btn-ghost'}">MODO TABELA</button>
+              <button type="button" onclick="setPrintMode('cards')" class="lab-btn text-xs uppercase ${printMode === 'cards' ? 'lab-btn-primary' : 'lab-btn-ghost'}">MODO CARDS</button>
+              <button type="button" onclick="window.print()" class="lab-btn lab-btn-emerald text-xs uppercase">IMPRIMIR / SALVAR PDF</button>
             </div>
           </div>
 
-          <div class="lab-card-muted rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70 pb-3">
-              <div>
-                <h3 class="lab-heading text-base">${esc(st.name)} · ${esc(wk.title)}</h3>
-                <p class="text-xs text-slate-400 uppercase">${esc(st.sport)} · ${esc(st.category)} · INÍCIO: ${formatDateBR(wk.startDate)}</p>
-              </div>
-              <div class="text-xs font-mono font-bold text-sky-300">
-                sRPE: ${metrics.totalSrpe} UA · MONOTONIA: ${metrics.monotonia} · STRAIN: ${metrics.strain}
-              </div>
+          <div class="no-print lab-card-muted rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-semibold text-slate-700 uppercase">
+              DIAS EXIBIDOS NA IMPRESSÃO: <strong>${visibleDays.length} DE ${wk.days.length}</strong> ${hiddenCount > 0 ? `(${hiddenCount} SEM TREINO / OCULTOS)` : ''}
             </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${wk.days.map((d, idx) => {
+                const hasWorkout = isDayHasPlannedWorkout(d);
+                const isShown = !d.hiddenInPrint && hasWorkout;
+                return `
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold uppercase cursor-pointer ${
+                    isShown ? 'bg-orange-50 border-orange-300 text-slate-900' : 'bg-white border-slate-300 text-slate-400'
+                  }">
+                    <input type="checkbox" ${isShown ? 'checked' : ''} onchange="togglePrintDayVisibility(${idx}, this.checked)" class="accent-sky-400" />
+                    <span>${DAYS_OF_WEEK[idx]?.short || d.dayKey.toUpperCase()}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
 
-            ${printMode === 'table' ? `
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
-                      <th class="py-2 px-2">DIA</th>
-                      <th class="py-2 px-2">ARQUITETURA</th>
-                      <th class="py-2 px-2">PRESCRIÇÃO DE EXERCÍCIOS</th>
-                      <th class="py-2 px-2 text-right">DUR. / PSE / sRPE</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-800/70">
-                    ${wk.days.map((day) => {
-                      const arch = getArchitectureById(day.architectureId);
-                      return `
-                        <tr>
-                          <td class="py-2 px-2 font-bold uppercase">${esc(day.dayLabel)}</td>
-                          <td class="py-2 px-2 uppercase font-semibold">${esc(arch.name)}</td>
-                          <td class="py-2 px-2">
-                            ${day.exercises.length > 0
-                              ? day.exercises.map((ex) => `<div class="uppercase">${esc(ex.name)} — <strong>${ex.loadKg > 0 ? `${ex.loadKg}kg · ` : ''}${ex.sets}x${ex.reps}</strong> (RIR ${esc(ex.rir)} · VL ${esc(ex.vl)})</div>`).join('')
-                              : `<span class="text-slate-400 uppercase">${esc(day.objective)}</span>`}
-                          </td>
-                          <td class="py-2 px-2 text-right font-mono">${day.durationMin}m · PSE ${esc(day.rpeTarget)} · <strong>${computeDaySrpe(day)} UA</strong></td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            ` : `
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                ${wk.days.map((day) => {
-                  const arch = getArchitectureById(day.architectureId);
-                  return `
-                    <div class="lab-card rounded-xl p-3.5 space-y-2">
-                      <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)}</span>
-                        <span class="text-xs font-mono font-bold">${computeDaySrpe(day)} UA</span>
-                      </div>
-                      <div class="text-xs font-bold uppercase">${esc(arch.name)}</div>
-                      <div class="space-y-1 text-xs">
-                        ${day.exercises.map((ex) => `<div class="uppercase">• ${esc(ex.name)} (${ex.loadKg > 0 ? `${ex.loadKg}kg · ` : ''}${ex.sets}x${ex.reps})</div>`).join('') || `<div class="text-slate-400 uppercase">${esc(day.objective)}</div>`}
-                      </div>
+          <div class="border-b border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-extrabold uppercase text-slate-900">VINICIUS NEVES PERFORMANCE · ${esc(st.name)}</h3>
+              <p class="text-xs uppercase text-slate-500">${esc(st.sport)} · ${esc(st.category)} · ${esc(wk.title)} (INÍCIO: ${formatDateBR(wk.startDate)})</p>
+            </div>
+            <div class="text-xs font-mono text-slate-700">
+              sRPE: <strong>${metrics.totalSrpe} UA</strong> · MONOTONIA: <strong>${metrics.monotonia}</strong> · TONELAGEM: <strong>${metrics.totalTonnage} KG</strong>
+            </div>
+          </div>
+
+          ${visibleDays.length === 0 ? `
+            <p class="text-xs text-slate-500 uppercase py-4">NENHUM DIA COM TREINO PROGRAMADO SELECIONADO PARA IMPRESSÃO.</p>
+          ` : printMode === 'table' ? `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-500 uppercase text-[10px]">
+                    <th class="py-2 px-2">DIA</th>
+                    <th class="py-2 px-2">SESSÃO / ARQUITETURA</th>
+                    <th class="py-2 px-2">PRESCRIÇÃO DETALHADA</th>
+                    <th class="py-2 px-2">CARGA / PSE</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  ${visibleDays.map((day) => {
+                    const arch = getArchitectureById(day.architectureId);
+                    return `
+                      <tr>
+                        <td class="py-2 px-2 font-bold uppercase align-top">${esc(day.dayLabel)}</td>
+                        <td class="py-2 px-2 align-top">
+                          <div class="font-bold uppercase">${esc(arch.name)}</div>
+                          <div class="text-[11px] text-slate-500 uppercase">${esc(day.objective)}</div>
+                        </td>
+                        <td class="py-2 px-2 align-top space-y-1">
+                          ${day.exercises.length > 0
+                            ? day.exercises.map((ex, i) => `<div><strong>${i + 1}. ${esc(ex.name)}</strong> — ${Number(ex.loadKg) > 0 ? `${ex.loadKg} kg · ` : ''}${ex.sets}x${esc(ex.reps)} (RIR ${esc(ex.rir)})</div>`).join('')
+                            : '<span class="text-slate-400">Sessão técnico-tática / regenerativa</span>'}
+                          ${day.cardio?.enabled ? `<div class="text-sky-300 font-semibold">+ CARDIO: ${esc(day.cardio.modality.replace('cardio_', '').toUpperCase())} (${day.cardio.durationMin} min · ${esc(day.cardio.intensity)})</div>` : ''}
+                        </td>
+                        <td class="py-2 px-2 font-mono align-top">${day.durationMin} min · PSE ${esc(day.rpeTarget)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${visibleDays.map((day) => {
+                const arch = getArchitectureById(day.architectureId);
+                return `
+                  <div class="lab-card-muted rounded-xl p-3.5 space-y-2">
+                    <div class="flex justify-between items-center">
+                      <span class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)}</span>
+                      <span class="text-[11px] font-mono">${day.durationMin} min · PSE ${esc(day.rpeTarget)}</span>
                     </div>
-                  `;
-                }).join('')}
-              </div>
-            `}
-          </div>
+                    <div class="text-xs font-bold uppercase">${esc(arch.name)}</div>
+                    <ul class="text-xs space-y-1">
+                      ${day.exercises.map((ex, i) => `<li>${i + 1}. <strong>${esc(ex.name)}</strong>: ${Number(ex.loadKg) > 0 ? `${ex.loadKg}kg · ` : ''}${ex.sets}x${esc(ex.reps)}</li>`).join('')}
+                    </ul>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
         </section>
       `;
     }
@@ -4215,54 +4270,58 @@
       renderImpressaoTab();
     };
 
+    window.togglePrintDayVisibility = function (dayIdx, isVisible) {
+      const wk = getActiveWeek();
+      if (!wk || !wk.days[dayIdx]) return;
+      wk.days[dayIdx].hiddenInPrint = !isVisible;
+      persistState(true);
+      renderImpressaoTab();
+    };
+
     function renderFeedbacksTab() {
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
       const main = document.getElementById('mainContent');
 
       main.innerHTML = `
-        <section class="lab-card rounded-2xl p-5 space-y-4">
+        <section class="lab-card rounded-2xl p-5 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="lab-heading text-lg">08 · FEEDBACKS PÓS-TREINO & COMUNICAÇÃO</h2>
-              <p class="lab-subtitle">ACOMPANHE A PSE REAL DO ATLETA E ENVIE ORIENTAÇÕES DIRETAS</p>
+              <h2 class="lab-heading text-lg">08 · FEEDBACKS & FÓRUM DE PRONTIDÃO</h2>
+              <p class="lab-subtitle">RETORNO SUBJETIVO DO ATLETA (PSE REAL, DOR MUSCULAR) E RESPOSTA DO TREINADOR</p>
             </div>
-            <select onchange="selectStudentWeek(this.value)" class="lab-select max-w-xs text-xs font-semibold">
+            <select onchange="selectStudentWeek(this.value)" class="lab-select text-xs font-semibold max-w-xs">
               ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === wk.id ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}
             </select>
           </div>
 
           <div class="space-y-3">
-            ${wk.days.map((day) => {
+            ${wk.days.map((day, dIdx) => {
               const fb = day.feedback;
-              const targetNum = parseNumericOrRange(day.rpeTarget);
-              const rpeDiff = fb.rpeReal !== '' ? Number((Number(fb.rpeReal) - targetNum).toFixed(1)) : null;
               return `
-                <div class="lab-card-muted rounded-xl p-4 space-y-2.5">
+                <div class="lab-card-muted rounded-2xl p-4 space-y-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <span class="font-bold text-xs uppercase text-slate-100">${esc(day.dayLabel)}</span>
-                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${fb.completed ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
-                        ${fb.completed ? 'CONCLUÍDO' : 'PENDENTE'}
-                      </span>
-                    </div>
-                    <div class="text-xs font-mono text-slate-300">
-                      PSE ALVO: <strong>${esc(day.rpeTarget)}</strong> · PSE REAL: <strong class="text-sky-300">${fb.rpeReal !== '' ? fb.rpeReal : '-'}</strong> · DOR: <strong class="text-amber-300">${fb.soreness !== '' ? fb.soreness : '-'}</strong>
-                      ${rpeDiff !== null && Math.abs(rpeDiff) >= 2 ? `<span class="ml-2 px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">DISCREPÂNCIA ${rpeDiff > 0 ? '+' : ''}${rpeDiff}</span>` : ''}
-                    </div>
+                    <div class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)} · ${esc(getArchitectureById(day.architectureId).name)}</div>
+                    <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase ${fb.completed ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-400'}">
+                      ${fb.completed ? 'CONCLUÍDO' : 'PENDENTE'}
+                    </span>
                   </div>
-
-                  ${fb.note ? `<p class="text-xs text-slate-200 bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">"${esc(fb.note)}"</p>` : '<p class="text-xs text-slate-500 uppercase">SEM OBSERVAÇÕES DO ATLETA NESTE DIA.</p>'}
+                  <div class="flex flex-wrap gap-4 text-xs font-mono">
+                    <span>PSE ALVO: <strong>${esc(day.rpeTarget)}</strong></span>
+                    <span>PSE REAL: <strong>${fb.rpeReal !== '' ? fb.rpeReal : '-'}</strong></span>
+                    <span>DOR MUSCULAR: <strong>${fb.soreness !== '' ? `${fb.soreness}/10` : '-'}</strong></span>
+                  </div>
+                  <p class="text-xs text-slate-300">${fb.note ? `RELATO DO ATLETA: "${esc(fb.note)}"` : 'Sem relato registrado pelo atleta neste dia.'}</p>
 
                   ${(fb.coachReplies || []).map((rep) => `
-                    <div class="text-xs bg-sky-950/35 border border-sky-500/25 rounded-lg px-3 py-2">
-                      <strong class="text-sky-300 uppercase">TREINADOR (${formatDateBR(rep.date)}):</strong> ${esc(rep.text)}
+                    <div class="text-xs bg-sky-500/10 border border-sky-400/30 rounded-lg px-3 py-2">
+                      <strong class="uppercase text-sky-300">TREINADOR (${formatDateBR(rep.date)}):</strong> ${esc(rep.text)}
                     </div>
                   `).join('')}
 
-                  <form onsubmit="addCoachReplyToDay(event, '${day.dayKey}')" class="flex gap-2 pt-1">
-                    <input name="replyText" type="text" class="lab-input text-xs py-1.5" placeholder="Responder ao aluno neste dia..." required />
-                    <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase shrink-0">RESPONDER</button>
+                  <form onsubmit="addCoachReplyToDay(event, ${dIdx})" class="flex gap-2 pt-1">
+                    <input name="replyText" type="text" placeholder="Responder feedback ao atleta..." class="lab-input text-xs flex-1" required />
+                    <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase">RESPONDER</button>
                   </form>
                 </div>
               `;
@@ -4272,20 +4331,18 @@
       `;
     }
 
-    window.addCoachReplyToDay = function (event, dayKey) {
+    window.addCoachReplyToDay = function (event, dayIdx) {
       event.preventDefault();
-      const input = event.target.elements.replyText;
-      const text = input?.value.trim();
-      if (!text) return;
       const wk = getActiveWeek();
-      const day = wk?.days.find((d) => d.dayKey === dayKey);
-      if (!day) return;
-      day.feedback.coachReplies.push({
+      const input = event.target.elements.replyText;
+      const text = String(input?.value || '').trim();
+      if (!text) return;
+      wk.days[dayIdx].feedback.coachReplies = wk.days[dayIdx].feedback.coachReplies || [];
+      wk.days[dayIdx].feedback.coachReplies.push({
         id: uid('rep'),
         date: getLocalDateISO(),
         text
       });
-      input.value = '';
       persistState(true);
       renderFeedbacksTab();
     };
@@ -4293,7 +4350,6 @@
     function renderApp() {
       renderHeader();
       const isCoachView = coachAuthenticated && state.viewMode === 'coach';
-
       if (!isCoachView) {
         const loggedStudent = studentSessionId
           ? state.students.find((s) => s.id === studentSessionId) || null
