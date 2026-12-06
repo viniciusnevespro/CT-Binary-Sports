@@ -723,6 +723,14 @@
       return Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
+    function parseDecimalInput(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val ?? '').trim().replace(',', '.');
+      if (!cleaned) return 0;
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
     function parseNumericOrRange(val) {
       if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
       const str = String(val ?? '').trim();
@@ -1021,13 +1029,13 @@
               age: Math.max(10, Math.min(100, Number(sk.age) || 25)),
               protocol: sk.protocol === '3folds' ? '3folds' : '7folds',
               folds: {
-                chest: Number(sk.folds?.chest) || 0,
-                midaxillary: Number(sk.folds?.midaxillary) || 0,
-                triceps: Number(sk.folds?.triceps) || 0,
-                subscapular: Number(sk.folds?.subscapular) || 0,
-                abdomen: Number(sk.folds?.abdomen) || 0,
-                suprailiac: Number(sk.folds?.suprailiac) || 0,
-                thigh: Number(sk.folds?.thigh) || 0
+                chest: parseDecimalInput(sk.folds?.chest),
+                midaxillary: parseDecimalInput(sk.folds?.midaxillary),
+                triceps: parseDecimalInput(sk.folds?.triceps),
+                subscapular: parseDecimalInput(sk.folds?.subscapular),
+                abdomen: parseDecimalInput(sk.folds?.abdomen),
+                suprailiac: parseDecimalInput(sk.folds?.suprailiac),
+                thigh: parseDecimalInput(sk.folds?.thigh)
               },
               notes: String(sk.notes || '')
             }))
@@ -2467,11 +2475,11 @@
 
     function computeJacksonPollock(sex, age, protocol, folds) {
       const f = folds || {};
-      const sum7 = (Number(f.chest) || 0) + (Number(f.midaxillary) || 0) + (Number(f.triceps) || 0) +
-        (Number(f.subscapular) || 0) + (Number(f.abdomen) || 0) + (Number(f.suprailiac) || 0) + (Number(f.thigh) || 0);
+      const sum7 = parseDecimalInput(f.chest) + parseDecimalInput(f.midaxillary) + parseDecimalInput(f.triceps) +
+        parseDecimalInput(f.subscapular) + parseDecimalInput(f.abdomen) + parseDecimalInput(f.suprailiac) + parseDecimalInput(f.thigh);
       const sum3 = sex === 'M'
-        ? (Number(f.chest) || 0) + (Number(f.abdomen) || 0) + (Number(f.thigh) || 0)
-        : (Number(f.triceps) || 0) + (Number(f.suprailiac) || 0) + (Number(f.thigh) || 0);
+        ? parseDecimalInput(f.chest) + parseDecimalInput(f.abdomen) + parseDecimalInput(f.thigh)
+        : parseDecimalInput(f.triceps) + parseDecimalInput(f.suprailiac) + parseDecimalInput(f.thigh);
 
       const s = protocol === '3folds' ? sum3 : sum7;
       if (s <= 0) return { sum: 0, density: 0, bodyFatPct: 0 };
@@ -2547,8 +2555,8 @@
         }
       );
       el.textContent = calc.sum > 0
-        ? `SOMA: ${calc.sum} MM · DENSIDADE: ${calc.density} · % GORDURA (SIRI): ${calc.bodyFatPct}%`
-        : 'SOMA: 0 MM · DENSIDADE: - · % GORDURA (SIRI): -';
+        ? `SOMA: ${calc.sum} MM · DENSIDADE: ${calc.density} · % GORDURA: ${calc.bodyFatPct}%`
+        : 'SOMA: 0 MM · DENSIDADE: - · % GORDURA: -';
     };
 
     window.updateEccLivePreview = function (form) {
@@ -2674,16 +2682,16 @@
                 <div><label class="block text-[10px] uppercase text-slate-400 mb-1">IDADE (ANOS)</label><input name="age" type="number" min="12" max="95" value="24" class="lab-input text-xs" /></div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">PEITORAL (MM)</label><input name="chest" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">AXILAR MÉDIA</label><input name="midaxillary" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TRÍCEPS (MM)</label><input name="triceps" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SUBESCAPULAR</label><input name="subscapular" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">ABDOMINAL (MM)</label><input name="abdomen" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SUPRAILÍACA</label><input name="suprailiac" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">COXA MEDIAL</label><input name="thigh" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">PEITORAL (MM)</label><input name="chest" type="text" inputmode="decimal" placeholder="Ex.: 12,5" class="lab-input text-xs font-mono" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">AXILAR MÉDIA</label><input name="midaxillary" type="text" inputmode="decimal" placeholder="Ex.: 8,5" class="lab-input text-xs font-mono" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TRÍCEPS (MM)</label><input name="triceps" type="text" inputmode="decimal" placeholder="Ex.: 17,2" class="lab-input text-xs font-mono" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SUBESCAPULAR</label><input name="subscapular" type="text" inputmode="decimal" placeholder="Ex.: 11,4" class="lab-input text-xs font-mono" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">ABDOMINAL (MM)</label><input name="abdomen" type="text" inputmode="decimal" placeholder="Ex.: 17,0" class="lab-input text-xs font-mono" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SUPRAILÍACA</label><input name="suprailiac" type="text" inputmode="decimal" placeholder="Ex.: 12,3" class="lab-input text-xs font-mono" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">COXA MEDIAL</label><input name="thigh" type="text" inputmode="decimal" placeholder="Ex.: 21,5" class="lab-input text-xs font-mono" /></div>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-                <span id="jpLiveSummary" class="font-mono font-bold text-sky-300">SOMA: 0 MM · DENSIDADE: - · % GORDURA (SIRI): -</span>
+                <span id="jpLiveSummary" class="font-mono font-bold text-sky-300">SOMA: 0 MM · DENSIDADE: - · % GORDURA: -</span>
                 <button type="submit" class="lab-btn lab-btn-emerald text-xs uppercase">+ SALVAR DOBRAS</button>
               </div>
             </form>
@@ -2998,13 +3006,13 @@
         age: Number(f.age.value) || 24,
         protocol: f.protocol.value === '3folds' ? '3folds' : '7folds',
         folds: {
-          chest: Number(f.chest.value) || 0,
-          midaxillary: Number(f.midaxillary.value) || 0,
-          triceps: Number(f.triceps.value) || 0,
-          subscapular: Number(f.subscapular.value) || 0,
-          abdomen: Number(f.abdomen.value) || 0,
-          suprailiac: Number(f.suprailiac.value) || 0,
-          thigh: Number(f.thigh.value) || 0
+          chest: parseDecimalInput(f.chest.value),
+          midaxillary: parseDecimalInput(f.midaxillary.value),
+          triceps: parseDecimalInput(f.triceps.value),
+          subscapular: parseDecimalInput(f.subscapular.value),
+          abdomen: parseDecimalInput(f.abdomen.value),
+          suprailiac: parseDecimalInput(f.suprailiac.value),
+          thigh: parseDecimalInput(f.thigh.value)
         },
         notes: String(f.notes?.value || '')
       });
