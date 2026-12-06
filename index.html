@@ -782,6 +782,58 @@
       return hasExercises || hasCardio || hasJumps || hasDuration;
     }
 
+    function isDayExcluded(day) {
+      return Boolean(day?.excludedDay);
+    }
+
+    function getActiveDays(week) {
+      return (week?.days || []).filter((d) => !isDayExcluded(d));
+    }
+
+    function cloneDayPlanPayload(srcDay, targetDayObj) {
+      return {
+        dayKey: targetDayObj.key,
+        dayLabel: targetDayObj.label,
+        architectureId: Number(srcDay.architectureId) || 8,
+        objective: String(srcDay.objective ?? ''),
+        durationMin: Math.max(0, Number(srcDay.durationMin) || 0),
+        rpeTarget: String(srcDay.rpeTarget ?? '0'),
+        jumpsCount: Math.max(0, Number(srcDay.jumpsCount) || 0),
+        hiddenInPrint: false,
+        excludedDay: false,
+        notes: String(srcDay.notes ?? ''),
+        exercises: Array.isArray(srcDay.exercises)
+          ? srcDay.exercises.map((ex) => ({
+              id: uid('ex'),
+              name: String(ex.name || 'EXERCÍCIO'),
+              patternKey: ex.patternKey || classifyMovementPattern(ex.name || ''),
+              loadKg: Math.max(0, Number(ex.loadKg) || 0),
+              sets: Number(ex.sets) || 1,
+              reps: String(ex.reps ?? '8'),
+              rir: String(ex.rir ?? '2'),
+              vl: String(ex.vl ?? '-')
+            }))
+          : [],
+        cardio: {
+          enabled: Boolean(srcDay.cardio?.enabled),
+          modality: String(srcDay.cardio?.modality || 'cardio_hiit'),
+          durationMin: Math.max(0, Number(srcDay.cardio?.durationMin) || 20),
+          intensity: String(srcDay.cardio?.intensity || 'MODERADA-ALTA'),
+          notes: String(srcDay.cardio?.notes || '')
+        },
+        feedback: {
+          completed: Boolean(srcDay.feedback?.completed),
+          rpeReal: srcDay.feedback?.rpeReal ?? '',
+          soreness: srcDay.feedback?.soreness ?? '',
+          note: String(srcDay.feedback?.note ?? ''),
+          updatedAt: String(srcDay.feedback?.updatedAt ?? ''),
+          coachReplies: Array.isArray(srcDay.feedback?.coachReplies)
+            ? srcDay.feedback.coachReplies.map((r) => ({ ...r, id: uid('rep') }))
+            : []
+        }
+      };
+    }
+
     function createDayPlan(dayObj, index = 0) {
       const defaultArch = index === 0 ? 1 : index === 1 ? 3 : index === 2 ? 9 : index === 3 ? 4 : index === 4 ? 5 : 8;
       return {
@@ -958,6 +1010,7 @@
               rpeTarget: rawRpe,
               jumpsCount: Math.max(0, Number(src.jumpsCount) || 0),
               hiddenInPrint: Boolean(src.hiddenInPrint),
+              excludedDay: Boolean(src.excludedDay),
               notes: String(src.notes ?? ''),
               exercises: exList,
               cardio: {
@@ -1516,7 +1569,8 @@
     }
 
     function computeWeekMetrics(week) {
-      const dailyLoads = (week?.days || []).map((d) => computeDaySrpe(d));
+      const activeDays = getActiveDays(week);
+      const dailyLoads = activeDays.map((d) => computeDaySrpe(d));
       const totalSrpe = dailyLoads.reduce((a, b) => a + b, 0);
       const meanLoad = dailyLoads.length ? totalSrpe / dailyLoads.length : 0;
       const variance = dailyLoads.length
@@ -1531,7 +1585,7 @@
       let totalJumps = 0;
       let totalCardioMin = 0;
 
-      (week?.days || []).forEach((d) => {
+      activeDays.forEach((d) => {
         totalJumps += Math.max(0, Number(d.jumpsCount) || 0);
         if (d.cardio?.enabled) totalCardioMin += Math.max(0, Number(d.cardio.durationMin) || 0);
         (d.exercises || []).forEach((ex) => {
@@ -1877,7 +1931,7 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${wk.days.map((day) => {
+            ${wk.days.filter((d) => !isDayExcluded(d)).map((day) => {
               const arch = getArchitectureById(day.architectureId);
               const fb = day.feedback;
               const hasActivity = isDayHasPlannedWorkout(day);
@@ -2102,6 +2156,9 @@
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
       const metrics = computeWeekMetrics(wk);
+      const excludedDays = wk.days
+        .map((d, idx) => ({ day: d, idx }))
+        .filter(({ day }) => isDayExcluded(day));
       const main = document.getElementById('mainContent');
 
       main.innerHTML = `
@@ -2109,7 +2166,7 @@
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
               <h2 class="lab-heading text-lg">02 · CONTROLE SEMANAL DE CARGA (sRPE, MONOTONIA & STRAIN)</h2>
-              <p class="lab-subtitle">PLANEJAMENTO DOS 7 DIAS DO MICROCICLO E INDICADORES DE CARGA INTERNA</p>
+              <p class="lab-subtitle">PLANEJAMENTO DOS 7 DIAS DO MICROCICLO, TROCA DE DIAS E INDICADORES DE CARGA INTERNA</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select onchange="selectStudentWeek(this.value)" class="lab-select text-xs font-semibold max-w-[260px]">
@@ -2158,6 +2215,24 @@
             </div>
           </div>
 
+          ${excludedDays.length > 0 ? `
+            <div class="lab-card-muted rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 border-amber-400/40">
+              <div class="text-xs font-bold uppercase text-amber-300">
+                DIAS EXCLUÍDOS / OCULTOS NESTA SEMANA (${excludedDays.length}):
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${excludedDays.map(({ day, idx }) => `
+                  <button type="button" onclick="restoreExcludedDay(${idx})" class="lab-btn lab-btn-emerald text-[11px] py-1 px-2.5 uppercase">
+                    + RETORNAR ${esc(day.dayLabel)}
+                  </button>
+                `).join('')}
+                <button type="button" onclick="restoreAllExcludedDays()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase">
+                  RETORNAR TODOS
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -2169,32 +2244,45 @@
                   <th class="py-2 px-2 w-28">PSE ALVO</th>
                   <th class="py-2 px-2 w-24">SALTOS</th>
                   <th class="py-2 px-2 text-right">sRPE DIA</th>
+                  <th class="py-2 px-2 text-right">DIA / TROCA</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800/70">
-                ${wk.days.map((day, dIdx) => `
-                  <tr>
-                    <td class="py-2 px-2 font-bold uppercase text-slate-100">${esc(day.dayLabel)}</td>
-                    <td class="py-2 px-2">
-                      <select onchange="updateDayField(${dIdx}, 'architectureId', Number(this.value))" class="lab-select text-xs font-semibold">
-                        ${ARCHITECTURES.map((a) => `<option value="${a.id}" ${a.id === day.architectureId ? 'selected' : ''}>${a.id}. ${esc(a.name)}</option>`).join('')}
-                      </select>
-                    </td>
-                    <td class="py-2 px-2">
-                      <input type="text" value="${esc(day.objective)}" onchange="updateDayField(${dIdx}, 'objective', this.value)" class="lab-input text-xs" />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input type="number" min="0" value="${day.durationMin}" onchange="updateDayField(${dIdx}, 'durationMin', Number(this.value))" class="lab-input text-xs font-mono" />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input type="text" value="${esc(day.rpeTarget)}" onchange="updateDayField(${dIdx}, 'rpeTarget', this.value)" placeholder="Ex.: 7 a 8" class="lab-input text-xs font-mono" />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input type="number" min="0" value="${day.jumpsCount}" onchange="updateDayField(${dIdx}, 'jumpsCount', Number(this.value))" class="lab-input text-xs font-mono" />
-                    </td>
-                    <td class="py-2 px-2 text-right font-mono font-bold text-sky-300">${computeDaySrpe(day)} UA</td>
-                  </tr>
-                `).join('')}
+                ${wk.days.map((day, dIdx) => {
+                  if (isDayExcluded(day)) return '';
+                  const hasWorkout = isDayHasPlannedWorkout(day);
+                  return `
+                    <tr>
+                      <td class="py-2 px-2 font-bold uppercase text-slate-100 whitespace-nowrap">
+                        <div>${esc(day.dayLabel)}</div>
+                        ${!hasWorkout ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-slate-800 text-slate-400">SEM TREINO</span>` : ''}
+                      </td>
+                      <td class="py-2 px-2">
+                        <select onchange="updateDayField(${dIdx}, 'architectureId', Number(this.value))" class="lab-select text-xs font-semibold">
+                          ${ARCHITECTURES.map((a) => `<option value="${a.id}" ${a.id === day.architectureId ? 'selected' : ''}>${a.id}. ${esc(a.name)}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="py-2 px-2">
+                        <input type="text" value="${esc(day.objective)}" onchange="updateDayField(${dIdx}, 'objective', this.value)" class="lab-input text-xs" />
+                      </td>
+                      <td class="py-2 px-2">
+                        <input type="number" min="0" value="${day.durationMin}" onchange="updateDayField(${dIdx}, 'durationMin', Number(this.value))" class="lab-input text-xs font-mono" />
+                      </td>
+                      <td class="py-2 px-2">
+                        <input type="text" value="${esc(day.rpeTarget)}" onchange="updateDayField(${dIdx}, 'rpeTarget', this.value)" placeholder="Ex.: 7 a 8" class="lab-input text-xs font-mono" />
+                      </td>
+                      <td class="py-2 px-2">
+                        <input type="number" min="0" value="${day.jumpsCount}" onchange="updateDayField(${dIdx}, 'jumpsCount', Number(this.value))" class="lab-input text-xs font-mono" />
+                      </td>
+                      <td class="py-2 px-2 text-right font-mono font-bold text-sky-300 whitespace-nowrap">${computeDaySrpe(day)} UA</td>
+                      <td class="py-2 px-2 text-right whitespace-nowrap">
+                        <button type="button" onclick="excludeWeekDay(${dIdx})" title="${hasWorkout ? 'Excluir/ocultar dia da semana' : 'Excluir dia sem treino programado'}" class="lab-btn lab-btn-danger text-[10px] py-1 px-2 uppercase">
+                          EXCLUIR
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
               </tbody>
             </table>
           </div>
@@ -2202,26 +2290,70 @@
       `;
     }
 
-    window.updateWeekMeta = function (field, value) {
+    window.excludeWeekDay = function (dayIdx) {
       const wk = getActiveWeek();
-      if (!wk) return;
-      wk[field] = value;
-      persistState(true);
-      renderSemanalTab();
-    };
-
-    window.updateDayField = function (dayIndex, field, value) {
-      const wk = getActiveWeek();
-      if (!wk || !wk.days[dayIndex]) return;
-      wk.days[dayIndex][field] = value;
+      if (!wk || !wk.days[dayIdx]) return;
+      const activeCount = getActiveDays(wk).length;
+      if (activeCount <= 1) {
+        alert('É PRECISO MANTER PELO MENOS UM DIA ATIVO NA SEMANA.');
+        return;
+      }
+      wk.days[dayIdx].excludedDay = true;
       persistState(true);
       if (state.activeTab === 'microciclo') {
         renderMicrocicloTab();
-      } else if (state.activeTab === 'impressao') {
-        renderImpressaoTab();
       } else {
         renderSemanalTab();
       }
+    };
+    window.updateWeekMeta = function (field, value) {
+      const wk = getActiveWeek();
+      if (!wk || !field) return;
+      if (field === 'title') {
+        wk.title = String(value ?? '').toUpperCase();
+      } else if (field === 'startDate') {
+        wk.startDate = String(value ?? getLocalDateISO());
+      } else {
+        wk[field] = value;
+      }
+      persistState(true);
+    };
+
+    window.updateDayField = function (dayIdx, field, value) {
+      const wk = getActiveWeek();
+      const day = wk?.days?.[dayIdx];
+      if (!day || !field) return;
+
+      if (field === 'architectureId') {
+        day.architectureId = Number(value) || 1;
+        persistState(true);
+        renderSemanalTab();
+        return;
+      }
+
+      if (field === 'durationMin' || field === 'jumpsCount') {
+        day[field] = Math.max(0, Number(value) || 0);
+        persistState(true);
+        if (state.activeTab === 'semanal') renderSemanalTab();
+        return;
+      }
+
+      if (field === 'rpeTarget') {
+        day.rpeTarget = String(value ?? '').trim() || '0';
+        persistState(true);
+        if (state.activeTab === 'semanal') renderSemanalTab();
+        return;
+      }
+
+      if (field === 'hiddenInPrint') {
+        day.hiddenInPrint = Boolean(value);
+        persistState(true);
+        if (state.activeTab === 'microciclo') renderMicrocicloTab();
+        return;
+      }
+
+      day[field] = value;
+      persistState(true);
     };
 
     window.addNewWeek = function () {
@@ -2272,6 +2404,7 @@
 
           <div class="space-y-4">
             ${wk.days.map((day, dIdx) => {
+              if (isDayExcluded(day)) return '';
               const arch = getArchitectureById(day.architectureId);
               const hasWorkout = isDayHasPlannedWorkout(day);
               return `
@@ -2285,6 +2418,11 @@
                       <h3 class="text-sm font-bold text-slate-100 uppercase">${arch.id}. ${esc(arch.name)}</h3>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                      <select onchange="swapWeekDays(${dIdx}, Number(this.value)); this.selectedIndex = 0;" title="Mover/trocar este dia com outro dia da semana" class="lab-select text-xs max-w-[140px]">
+                        <option value="">TROCAR DIA...</option>
+                        ${wk.days.map((other, oIdx) => oIdx !== dIdx ? `<option value="${oIdx}">COM ${esc(other.short)}</option>` : '').join('')}
+                      </select>
+                      <button type="button" onclick="excludeWeekDay(${dIdx})" class="lab-btn lab-btn-danger text-xs uppercase">EXCLUIR DIA</button>
                       <select id="libSelect_${dIdx}" class="lab-select text-xs max-w-xs">
                         <option value="">+ BIBLIOTECA DE EXERCÍCIOS...</option>
                         ${lib.map((item, idx) => `<option value="${idx}">[${esc(item.category)}] ${esc(item.name)}</option>`).join('')}
@@ -4173,8 +4311,9 @@
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
       const metrics = computeWeekMetrics(wk);
-      const visibleDays = wk.days.filter((d) => !d.hiddenInPrint && isDayHasPlannedWorkout(d));
-      const hiddenCount = wk.days.length - visibleDays.length;
+      const activeDays = getActiveDays(wk);
+      const visibleDays = activeDays.filter((d) => !d.hiddenInPrint && isDayHasPlannedWorkout(d));
+      const hiddenCount = activeDays.length - visibleDays.length;
       const main = document.getElementById('mainContent');
 
       main.innerHTML = `
@@ -4193,10 +4332,11 @@
 
           <div class="no-print lab-card-muted rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-semibold text-slate-700 uppercase">
-              DIAS EXIBIDOS NA IMPRESSÃO: <strong>${visibleDays.length} DE ${wk.days.length}</strong> ${hiddenCount > 0 ? `(${hiddenCount} SEM TREINO / OCULTOS)` : ''}
+              DIAS EXIBIDOS NA IMPRESSÃO: <strong>${visibleDays.length} DE ${activeDays.length}</strong> ${hiddenCount > 0 ? `(${hiddenCount} SEM TREINO / OCULTOS)` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2">
               ${wk.days.map((d, idx) => {
+                if (isDayExcluded(d)) return '';
                 const hasWorkout = isDayHasPlannedWorkout(d);
                 const isShown = !d.hiddenInPrint && hasWorkout;
                 return `
@@ -4312,6 +4452,7 @@
 
           <div class="space-y-3">
             ${wk.days.map((day, dIdx) => {
+              if (isDayExcluded(day) || !isDayHasPlannedWorkout(day)) return '';
               const fb = day.feedback;
               return `
                 <div class="lab-card-muted rounded-2xl p-4 space-y-2.5">
