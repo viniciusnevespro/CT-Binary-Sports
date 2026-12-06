@@ -2709,8 +2709,8 @@
       const el = form.querySelector('#eccLiveSummary');
       if (!el) return;
       const f = form.elements;
-      const cmj = Number(f.cmjVal?.value) || 0;
-      const sj = Number(f.sjVal?.value) || 0;
+      const cmj = parseDecimalInput(f.cmjVal?.value);
+      const sj = parseDecimalInput(f.sjVal?.value);
       const unit = f.unit?.value || 'cm';
       const res = evaluateEccRatio(cmj, sj, unit);
       el.textContent = res.ratio > 0
@@ -2886,8 +2886,8 @@
                     <option value="ms">TEMPO DE VOO (MS)</option>
                   </select>
                 </div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">CMJ</label><input name="cmjVal" type="number" step="0.1" class="lab-input text-xs" required /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SJ</label><input name="sjVal" type="number" step="0.1" class="lab-input text-xs" required /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">CMJ</label><input name="cmjVal" type="text" inputmode="decimal" placeholder="Ex.: 26,5" class="lab-input text-xs font-mono" required /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SJ</label><input name="sjVal" type="text" inputmode="decimal" placeholder="Ex.: 22,3" class="lab-input text-xs font-mono" required /></div>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 text-xs">
                 <span id="eccLiveSummary" class="font-bold uppercase text-amber-300">TUE: - · RECOMENDAÇÃO AUTOMÁTICA: PREENCHA CMJ E SJ</span>
@@ -3180,8 +3180,8 @@
         id: uid('ecc'),
         date: f.date.value || getLocalDateISO(),
         unit: f.unit.value === 'ms' ? 'ms' : 'cm',
-        cmjVal: Number(f.cmjVal.value) || 0,
-        sjVal: Number(f.sjVal.value) || 0,
+        cmjVal: parseDecimalInput(f.cmjVal.value),
+        sjVal: parseDecimalInput(f.sjVal.value),
         notes: ''
       });
       persistState(true);
