@@ -1568,6 +1568,24 @@
       return baseLoad + cardioLoad;
     }
 
+    function computeDayPlyoJumps(day) {
+      if (!day || !Array.isArray(day.exercises)) return 0;
+      let plyoSum = 0;
+      day.exercises.forEach((ex) => {
+        const isPlyo = ex.patternKey === 'pliometria' || classifyMovementPattern(ex.name || '') === 'pliometria';
+        if (!isPlyo) return;
+        const sets = Math.max(0, Number(ex.sets) || 0);
+        const repsNum = parseNumericOrRange(ex.reps);
+        plyoSum += Math.round(sets * repsNum);
+      });
+      return plyoSum;
+    }
+
+    function computeDayTotalJumps(day) {
+      const manualJumps = Math.max(0, Number(day?.jumpsCount) || 0);
+      return manualJumps + computeDayPlyoJumps(day);
+    }
+
     function computeWeekMetrics(week) {
       const activeDays = getActiveDays(week);
       const dailyLoads = activeDays.map((d) => computeDaySrpe(d));
@@ -1586,7 +1604,7 @@
       let totalCardioMin = 0;
 
       activeDays.forEach((d) => {
-        totalJumps += Math.max(0, Number(d.jumpsCount) || 0);
+        totalJumps += computeDayTotalJumps(d);
         if (d.cardio?.enabled) totalCardioMin += Math.max(0, Number(d.cardio.durationMin) || 0);
         (d.exercises || []).forEach((ex) => {
           const sets = Math.max(0, Number(ex.sets) || 0);
@@ -2272,7 +2290,8 @@
                         <input type="text" value="${esc(day.rpeTarget)}" onchange="updateDayField(${dIdx}, 'rpeTarget', this.value)" placeholder="Ex.: 7 a 8" class="lab-input text-xs font-mono" />
                       </td>
                       <td class="py-2 px-2">
-                        <input type="number" min="0" value="${day.jumpsCount}" onchange="updateDayField(${dIdx}, 'jumpsCount', Number(this.value))" class="lab-input text-xs font-mono" />
+                        <input type="number" min="0" value="${day.jumpsCount}" onchange="updateDayField(${dIdx}, 'jumpsCount', Number(this.value))" class="lab-input text-xs font-mono" title="Saltos manuais extras" />
+                        ${computeDayPlyoJumps(day) > 0 ? `<div class="text-[10px] font-mono font-bold text-sky-300 mt-0.5">+${computeDayPlyoJumps(day)} plio (${computeDayTotalJumps(day)})</div>` : ''}
                       </td>
                       <td class="py-2 px-2 text-right font-mono font-bold text-sky-300 whitespace-nowrap">${computeDaySrpe(day)} UA</td>
                       <td class="py-2 px-2 text-right whitespace-nowrap">
