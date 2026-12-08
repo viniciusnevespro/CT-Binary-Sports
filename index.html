@@ -3616,6 +3616,44 @@
               <span class="text-[11px] font-mono text-slate-400 uppercase">SEMANA ATIVA: ${esc(selectedWeek.title)}</span>
             </div>
 
+            ${(() => {
+              const allCols = st.dailyJumpCollections || [];
+              let bestHeight = 0;
+              let bestProto = '';
+              let bestDate = '';
+              let bestCmj = 0;
+              let bestSj = 0;
+              let bestDj = 0;
+              allCols.forEach((item) => {
+                const m = computeJumpCollectionMetrics(item);
+                if (m.avgHeightCm > bestHeight) {
+                  bestHeight = m.avgHeightCm;
+                  bestProto = item.protocol || '';
+                  bestDate = item.date || '';
+                }
+                if (m.avgCmjCm > bestCmj) bestCmj = m.avgCmjCm;
+                if (m.avgSjCm > bestSj) bestSj = m.avgSjCm;
+                if (item.protocol === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)' && m.avgHeightCm > bestDj) bestDj = m.avgHeightCm;
+              });
+              return `
+                <div class="lab-card rounded-xl p-3.5 border border-amber-400/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">RECORDE PESSOAL (PR) — MAIOR SALTO DO ATLETA</div>
+                    ${bestHeight > 0 ? `
+                      <div class="text-xl font-extrabold font-mono text-sky-300 mt-0.5">${bestHeight} CM <span class="text-xs font-semibold text-slate-400 uppercase">(${esc(bestProto)} · ${formatDateBR(bestDate)})</span></div>
+                    ` : `
+                      <div class="text-xs font-bold uppercase text-slate-400 mt-1">NENHUM SALTO REGISTRADO AINDA PARA ESTE ATLETA.</div>
+                    `}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">PR CMJ: <strong>${bestCmj > 0 ? `${bestCmj} cm` : '-'}</strong></span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">PR SJ: <strong>${bestSj > 0 ? `${bestSj} cm` : '-'}</strong></span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">PR DJ: <strong>${bestDj > 0 ? `${bestDj} cm` : '-'}</strong></span>
+                  </div>
+                </div>
+              `;
+            })()}
+
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">DATA</label>
@@ -3655,10 +3693,12 @@
               </div>
             ` : ''}
 
-            ${renderJtsDynamicProtocolBody(draft, liveCalc)}
+            <div id="jtsProtocolContainer">
+              ${renderJtsDynamicProtocolBody(draft, liveCalc)}
+            </div>
 
             <div class="flex flex-col sm:flex-row gap-2 pt-1">
-              <input type="text" value="${esc(draft.notes)}" onchange="handleJtsDraftField('notes', this.value)" placeholder="Observações da coleta pré-treino..." class="lab-input text-xs flex-1" />
+              <input id="jtsNotesInput" type="text" value="${esc(draft.notes)}" oninput="handleJtsNotesInput(this.value)" placeholder="Observações da coleta pré-treino..." class="lab-input text-xs flex-1" />
               <button type="button" onclick="saveDailyJumpCollection()" class="lab-btn lab-btn-emerald text-xs uppercase shrink-0">+ REGISTRAR COLETA</button>
             </div>
 
@@ -3671,6 +3711,7 @@
                       <th class="py-1.5 px-2">SEMANA</th>
                       <th class="py-1.5 px-2">PROTOCOLO</th>
                       <th class="py-1.5 px-2">RESULTADO / MÉDIA</th>
+                      <th class="py-1.5 px-2">VOO / POTÊNCIA / W/KG</th>
                       <th class="py-1.5 px-2">INDICADOR / DIREÇÃO</th>
                       <th class="py-1.5 px-2 text-right">AÇÃO</th>
                     </tr>
@@ -3685,12 +3726,21 @@
                         : j.protocol === 'SALTOS REPETIDOS / MÚLTIPLOS'
                         ? `${m.jumpCount} saltos · ${m.avgHeightCm} cm · ${m.avgPowerWatts} W/salto`
                         : `${m.avgHeightCm} cm${m.tueRatio > 0 ? ` · TUE ${m.tueRatio}` : ''}`;
+                      const relWkg = Number(j.peakPowerRelWkg) || (m.avgPowerWatts > 0 && st.weightKg > 0 ? Number((m.avgPowerWatts / st.weightKg).toFixed(2)) : 0);
+                      const flightVal = Number(j.flightTimeMs) || m.avgFlightMs || 0;
+                      const powerVal = Number(j.powerWatts) || m.avgPowerWatts || 0;
+                      const extraMetricsText = [
+                        flightVal > 0 ? `Voo: ${flightVal} ms` : '',
+                        powerVal > 0 ? `Pot.: ${powerVal} W` : '',
+                        relWkg > 0 ? `Pico: ${relWkg} W/kg` : ''
+                      ].filter(Boolean).join(' · ') || '-';
                       return `
                         <tr>
                           <td class="py-1.5 px-2 font-mono">${formatDateBR(j.date)} · ${dayLabel}</td>
                           <td class="py-1.5 px-2 text-[11px] font-semibold uppercase">${esc(wkLabel)}</td>
                           <td class="py-1.5 px-2 font-bold uppercase text-slate-100">${esc(j.protocol)} ${isProtocolJumpWithLat(j.protocol) ? `(${j.laterality === 'unilateral' ? 'UNIL.' : 'BIL.'})` : ''}</td>
                           <td class="py-1.5 px-2 font-mono font-bold text-sky-300">${esc(resText)}</td>
+                          <td class="py-1.5 px-2 font-mono text-[11px] text-slate-300">${esc(extraMetricsText)}</td>
                           <td class="py-1.5 px-2 text-[11px] font-semibold uppercase text-amber-300">${esc(m.directionLabel)}</td>
                           <td class="py-1.5 px-2 text-right"><button type="button" onclick="deleteDailyJumpCollection('${j.id}')" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">EXCLUIR</button></td>
                         </tr>
@@ -3827,6 +3877,10 @@
 
     function renderJtsDynamicProtocolBody(draft, liveCalc) {
       const proto = draft.protocol;
+      const st = getActiveStudent();
+      const autoRelWkg = (parseDecimalInput(draft.powerWatts) > 0 && Number(st?.weightKg) > 0)
+        ? Number((parseDecimalInput(draft.powerWatts) / Number(st.weightKg)).toFixed(2))
+        : '';
 
       if (proto === 'CMJ + SJ (TUE / EUR)') {
         const isUni = draft.laterality === 'unilateral';
@@ -3837,7 +3891,7 @@
                 <div class="lab-card rounded-xl p-3 space-y-2">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase text-sky-300">CMJ — 3 SALTOS VÁLIDOS (CM)</span>
-                    <span class="text-xs font-mono font-extrabold text-slate-900">MÉDIA: ${liveCalc.avgCmjCm} cm</span>
+                    <span id="jtsAvgCmjLabel" class="text-xs font-mono font-extrabold text-slate-900">MÉDIA: ${liveCalc.avgCmjCm} cm</span>
                   </div>
                   <div class="grid grid-cols-3 gap-2">
                     ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.cmjTrials[i])}" oninput="updateJtsTrial('cmjTrials', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
@@ -3846,7 +3900,7 @@
                 <div class="lab-card rounded-xl p-3 space-y-2">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase text-emerald-300">SJ — 3 SALTOS VÁLIDOS (CM)</span>
-                    <span class="text-xs font-mono font-extrabold text-slate-900">MÉDIA: ${liveCalc.avgSjCm} cm</span>
+                    <span id="jtsAvgSjLabel" class="text-xs font-mono font-extrabold text-slate-900">MÉDIA: ${liveCalc.avgSjCm} cm</span>
                   </div>
                   <div class="grid grid-cols-3 gap-2">
                     ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.sjTrials[i])}" oninput="updateJtsTrial('sjTrials', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
@@ -3857,95 +3911,133 @@
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div class="lab-card rounded-xl p-3 space-y-2">
                   <div class="text-xs font-bold uppercase text-sky-300">CMJ UNILATERAL — ESQUERDO & DIREITO (CM)</div>
-                  <div class="text-[10px] uppercase text-slate-400">PERNA ESQUERDA (MÉDIA: ${liveCalc.cmjLeftMean} CM)</div>
+                  <div id="jtsCmjLeftLabel" class="text-[10px] uppercase text-slate-400">PERNA ESQUERDA (MÉDIA: ${liveCalc.cmjLeftMean} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
                     ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.cmjLeftTrials[i])}" oninput="updateJtsTrial('cmjLeftTrials', ${i}, this.value)" placeholder="E${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
-                  <div class="text-[10px] uppercase text-slate-400">PERNA DIREITA (MÉDIA: ${liveCalc.cmjRightMean} CM)</div>
+                  <div id="jtsCmjRightLabel" class="text-[10px] uppercase text-slate-400 pt-1">PERNA DIREITA (MÉDIA: ${liveCalc.cmjRightMean} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
                     ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.cmjRightTrials[i])}" oninput="updateJtsTrial('cmjRightTrials', ${i}, this.value)" placeholder="D${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
-                  <div class="text-xs font-mono font-bold text-sky-300">MÉDIA ARITMÉTICA CMJ: ${liveCalc.avgCmjCm} cm</div>
                 </div>
                 <div class="lab-card rounded-xl p-3 space-y-2">
                   <div class="text-xs font-bold uppercase text-emerald-300">SJ UNILATERAL — ESQUERDO & DIREITO (CM)</div>
-                  <div class="text-[10px] uppercase text-slate-400">PERNA ESQUERDA (MÉDIA: ${liveCalc.sjLeftMean} CM)</div>
+                  <div id="jtsSjLeftLabel" class="text-[10px] uppercase text-slate-400">PERNA ESQUERDA (MÉDIA: ${liveCalc.sjLeftMean} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
                     ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.sjLeftTrials[i])}" oninput="updateJtsTrial('sjLeftTrials', ${i}, this.value)" placeholder="E${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
-                  <div class="text-[10px] uppercase text-slate-400">PERNA DIREITA (MÉDIA: ${liveCalc.sjRightMean} CM)</div>
+                  <div id="jtsSjRightLabel" class="text-[10px] uppercase text-slate-400 pt-1">PERNA DIREITA (MÉDIA: ${liveCalc.sjRightMean} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
                     ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.sjRightTrials[i])}" oninput="updateJtsTrial('sjRightTrials', ${i}, this.value)" placeholder="D${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
-                  <div class="text-xs font-mono font-bold text-emerald-300">MÉDIA ARITMÉTICA SJ: ${liveCalc.avgSjCm} cm</div>
                 </div>
               </div>
             `}
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TEMPO CONTATO (MS)</label><input type="text" inputmode="decimal" value="${esc(draft.contactTimeMs)}" oninput="handleJtsDraftField('contactTimeMs', this.value)" placeholder="Ex.: 185,4" class="lab-input text-xs font-mono" /></div>
-              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TEMPO VOO (MS)</label><input type="text" inputmode="decimal" value="${esc(draft.flightTimeMs)}" oninput="handleJtsDraftField('flightTimeMs', this.value)" placeholder="Ex.: 462,8" class="lab-input text-xs font-mono" /></div>
-              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">POTÊNCIA (W)</label><input type="text" inputmode="decimal" value="${esc(draft.powerWatts)}" oninput="handleJtsDraftField('powerWatts', this.value)" placeholder="Ex.: 2450,5" class="lab-input text-xs font-mono" /></div>
-              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">BASE CMJ (CM)</label><input type="text" inputmode="decimal" value="${esc(draft.baselineCmjCm)}" oninput="handleJtsDraftField('baselineCmjCm', this.value)" placeholder="Ex.: 36,5" class="lab-input text-xs font-mono" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">TEMPO DE VOO (MS)</label>
+                <input type="text" inputmode="decimal" value="${esc(draft.flightTimeMs)}" oninput="updateJtsScalar('flightTimeMs', this.value)" placeholder="Ex.: 512,4" class="lab-input text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">POTÊNCIA GERADA (W)</label>
+                <input type="text" inputmode="decimal" value="${esc(draft.powerWatts)}" oninput="updateJtsScalar('powerWatts', this.value)" placeholder="Ex.: 2850,5" class="lab-input text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">PICO DE POTÊNCIA / MASSA (W/KG)</label>
+                <input id="jtsPeakPowerRelInput" type="text" inputmode="decimal" value="${esc(draft.peakPowerRelWkg !== undefined && draft.peakPowerRelWkg !== '' ? draft.peakPowerRelWkg : autoRelWkg)}" oninput="updateJtsScalar('peakPowerRelWkg', this.value)" placeholder="Ex.: 48,7" class="lab-input text-xs font-mono" />
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="lab-card rounded-xl p-3">
-                <div class="text-[10px] uppercase text-slate-400">CÁLCULO DA TUE (MÉDIAS)</div>
-                <div class="text-lg font-extrabold font-mono text-sky-300">${liveCalc.tueRatio || '-'}</div>
-              </div>
-              <div class="lab-card rounded-xl p-3">
-                <div class="text-[10px] uppercase text-slate-400">RSI ESTIMADO (ALTURA/CONTATO)</div>
-                <div class="text-lg font-extrabold font-mono text-emerald-300">${liveCalc.rsiEst || '-'}</div>
-              </div>
-              <div class="lab-card rounded-xl p-3">
-                <div class="text-[10px] uppercase text-slate-400">DIREÇÃO DIÁRIA DO TREINO</div>
-                <div class="text-xs font-extrabold uppercase text-amber-300 mt-1">${esc(liveCalc.directionLabel)}</div>
-              </div>
+            <div id="jtsTueLiveBanner" class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs font-bold uppercase text-amber-300">
+              ${liveCalc.tueRatio > 0
+                ? `MÉDIA CMJ: ${liveCalc.avgCmjCm} CM · MÉDIA SJ: ${liveCalc.avgSjCm} CM · TUE: ${liveCalc.tueRatio} · ${liveCalc.directionLabel}`
+                : 'PREENCHA OS SALTOS DE CMJ E SJ PARA CALCULAR AS MÉDIAS E A TUE.'}
             </div>
           </div>
         `;
       }
 
-      if (proto === 'COUNTERMOVEMENT JUMP (CMJ)' || proto === 'SQUAT JUMP (SJ)' || proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)') {
-        const isDj = proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)';
-        const isUni = !isDj && draft.laterality === 'unilateral';
-        const trialKey = isDj ? 'djTrials' : (proto === 'SQUAT JUMP (SJ)' ? 'sjTrials' : 'cmjTrials');
-        const leftKey = proto === 'SQUAT JUMP (SJ)' ? 'sjLeftTrials' : 'cmjLeftTrials';
-        const rightKey = proto === 'SQUAT JUMP (SJ)' ? 'sjRightTrials' : 'cmjRightTrials';
-
+      if (proto === 'COUNTERMOVEMENT JUMP (CMJ)' || proto === 'SQUAT JUMP (SJ)') {
+        const isCmj = proto === 'COUNTERMOVEMENT JUMP (CMJ)';
+        const isUni = draft.laterality === 'unilateral';
+        const trialKey = isCmj ? 'cmjTrials' : 'sjTrials';
+        const leftKey = isCmj ? 'cmjLeftTrials' : 'sjLeftTrials';
+        const rightKey = isCmj ? 'cmjRightTrials' : 'sjRightTrials';
+        const meanVal = isCmj ? liveCalc.avgCmjCm : liveCalc.avgSjCm;
+        const leftMean = isCmj ? liveCalc.cmjLeftMean : liveCalc.sjLeftMean;
+        const rightMean = isCmj ? liveCalc.cmjRightMean : liveCalc.sjRightMean;
         return `
           <div class="space-y-3">
             ${!isUni ? `
               <div class="lab-card rounded-xl p-3 space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase text-sky-300">3 SALTOS VÁLIDOS — ${esc(proto)} (CM)</span>
-                  <span class="text-xs font-mono font-extrabold text-sky-300">MÉDIA: ${liveCalc.avgHeightCm} cm</span>
+                  <span class="text-xs font-bold uppercase text-sky-300">${esc(proto)} — 3 SALTOS VÁLIDOS (CM)</span>
+                  <span id="jtsSingleMeanLabel" class="text-sm font-mono font-extrabold text-slate-900">MÉDIA: ${meanVal} CM</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                   ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft[trialKey][i])}" oninput="updateJtsTrial('${trialKey}', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                 </div>
               </div>
             ` : `
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="lab-card rounded-xl p-3 space-y-2">
-                  <div class="text-xs font-bold uppercase text-sky-300">PERNA ESQUERDA (3 SALTOS · MÉDIA: ${isDj ? liveCalc.avgHeightCm : (proto === 'SQUAT JUMP (SJ)' ? liveCalc.sjLeftMean : liveCalc.cmjLeftMean)} CM)</div>
+                  <div id="jtsSingleLeftLabel" class="text-xs font-bold uppercase text-sky-300">PERNA ESQUERDA (3 SALTOS · MÉDIA: ${leftMean} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
                     ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft[leftKey][i])}" oninput="updateJtsTrial('${leftKey}', ${i}, this.value)" placeholder="E${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
                 </div>
                 <div class="lab-card rounded-xl p-3 space-y-2">
-                  <div class="text-xs font-bold uppercase text-emerald-300">PERNA DIREITA (3 SALTOS · MÉDIA: ${isDj ? liveCalc.avgHeightCm : (proto === 'SQUAT JUMP (SJ)' ? liveCalc.sjRightMean : liveCalc.cmjRightMean)} CM)</div>
+                  <div id="jtsSingleRightLabel" class="text-xs font-bold uppercase text-emerald-300">PERNA DIREITA (3 SALTOS · MÉDIA: ${rightMean} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
                     ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft[rightKey][i])}" oninput="updateJtsTrial('${rightKey}', ${i}, this.value)" placeholder="D${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
                 </div>
               </div>
             `}
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TEMPO DE CONTATO (MS)</label><input type="text" inputmode="decimal" value="${esc(draft.contactTimeMs)}" oninput="handleJtsDraftField('contactTimeMs', this.value)" placeholder="Ex.: 185,4" class="lab-input text-xs font-mono" /></div>
-              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TEMPO DE VOO (MS)</label><input type="text" inputmode="decimal" value="${esc(draft.flightTimeMs)}" oninput="handleJtsDraftField('flightTimeMs', this.value)" placeholder="Ex.: 462,8" class="lab-input text-xs font-mono" /></div>
-              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">POTÊNCIA (W)</label><input type="text" inputmode="decimal" value="${esc(draft.powerWatts)}" oninput="handleJtsDraftField('powerWatts', this.value)" placeholder="Ex.: 2450,5" class="lab-input text-xs font-mono" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">TEMPO DE VOO (MS)</label>
+                <input type="text" inputmode="decimal" value="${esc(draft.flightTimeMs)}" oninput="updateJtsScalar('flightTimeMs', this.value)" placeholder="Ex.: 510,2" class="lab-input text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">POTÊNCIA GERADA (W)</label>
+                <input type="text" inputmode="decimal" value="${esc(draft.powerWatts)}" oninput="updateJtsScalar('powerWatts', this.value)" placeholder="Ex.: 2800,0" class="lab-input text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">PICO DE POTÊNCIA / MASSA (W/KG)</label>
+                <input id="jtsPeakPowerRelInput" type="text" inputmode="decimal" value="${esc(draft.peakPowerRelWkg !== undefined && draft.peakPowerRelWkg !== '' ? draft.peakPowerRelWkg : autoRelWkg)}" oninput="updateJtsScalar('peakPowerRelWkg', this.value)" placeholder="Ex.: 47,9" class="lab-input text-xs font-mono" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)') {
+        return `
+          <div class="space-y-3">
+            <div class="lab-card rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-sky-300">DROP JUMP — 3 SALTOS VÁLIDOS (CM)</span>
+                <span id="jtsDjMeanLabel" class="text-sm font-mono font-extrabold text-slate-900">MÉDIA: ${liveCalc.djMean} CM</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.djTrials[i])}" oninput="updateJtsTrial('djTrials', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">TEMPO DE VOO (MS)</label>
+                <input type="text" inputmode="decimal" value="${esc(draft.flightTimeMs)}" oninput="updateJtsScalar('flightTimeMs', this.value)" placeholder="Ex.: 495,5" class="lab-input text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">POTÊNCIA GERADA (W)</label>
+                <input type="text" inputmode="decimal" value="${esc(draft.powerWatts)}" oninput="updateJtsScalar('powerWatts', this.value)" placeholder="Ex.: 3100,0" class="lab-input text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">PICO DE POTÊNCIA / MASSA (W/KG)</label>
+                <input id="jtsPeakPowerRelInput" type="text" inputmode="decimal" value="${esc(draft.peakPowerRelWkg !== undefined && draft.peakPowerRelWkg !== '' ? draft.peakPowerRelWkg : autoRelWkg)}" oninput="updateJtsScalar('peakPowerRelWkg', this.value)" placeholder="Ex.: 53,0" class="lab-input text-xs font-mono" />
+              </div>
             </div>
           </div>
         `;
@@ -3955,26 +4047,25 @@
         return `
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase text-sky-300">SALTOS REPETIDOS / MÚLTIPLOS (${draft.repeatedJumps.length} LINHAS)</span>
-              <button type="button" onclick="addRepeatedJumpRow()" class="lab-btn lab-btn-primary text-xs uppercase">+ ADICIONAR SALTO</button>
+              <span class="text-xs font-bold uppercase text-sky-300">SALTOS REPETIDOS — REGISTRO INDIVIDUAL (${draft.repeatedJumps.length} SALTOS)</span>
+              <button type="button" onclick="addRepeatedJumpRow()" class="lab-btn lab-btn-primary text-xs uppercase py-1 px-2.5">+ ADICIONAR SALTO</button>
             </div>
             <div class="space-y-2">
               ${draft.repeatedJumps.map((rj, idx) => `
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center lab-card rounded-xl p-2.5">
-                  <div><label class="block text-[10px] uppercase text-slate-400">SALTO ${idx + 1} · ALTURA (CM)</label><input type="text" inputmode="decimal" value="${esc(rj.heightCm)}" oninput="updateRepeatedJump(${idx}, 'heightCm', this.value)" class="lab-input text-xs font-mono" /></div>
-                  <div><label class="block text-[10px] uppercase text-slate-400">POTÊNCIA (W)</label><input type="text" inputmode="decimal" value="${esc(rj.powerWatts)}" oninput="updateRepeatedJump(${idx}, 'powerWatts', this.value)" class="lab-input text-xs font-mono" /></div>
-                  <div><label class="block text-[10px] uppercase text-slate-400">TEMPO VOO (MS)</label><input type="text" inputmode="decimal" value="${esc(rj.flightMs)}" oninput="updateRepeatedJump(${idx}, 'flightMs', this.value)" class="lab-input text-xs font-mono" /></div>
-                  <div><label class="block text-[10px] uppercase text-slate-400">TEMPO CONTATO (MS)</label><input type="text" inputmode="decimal" value="${esc(rj.contactMs)}" oninput="updateRepeatedJump(${idx}, 'contactMs', this.value)" class="lab-input text-xs font-mono" /></div>
-                  <div class="flex justify-end pt-3"><button type="button" onclick="removeRepeatedJumpRow('${rj.id}')" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">REMOVER</button></div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center bg-white/80 p-2 rounded-xl border border-slate-200">
+                  <div class="text-xs font-bold uppercase text-slate-700">SALTO #${idx + 1}</div>
+                  <input type="text" inputmode="decimal" value="${esc(rj.heightCm)}" oninput="updateRepeatedJumpField(${idx}, 'heightCm', this.value)" placeholder="Altura (cm)" class="lab-input text-xs font-mono" />
+                  <input type="text" inputmode="decimal" value="${esc(rj.powerWatts)}" oninput="updateRepeatedJumpField(${idx}, 'powerWatts', this.value)" placeholder="Potência (W)" class="lab-input text-xs font-mono" />
+                  <input type="text" inputmode="decimal" value="${esc(rj.flightMs)}" oninput="updateRepeatedJumpField(${idx}, 'flightMs', this.value)" placeholder="Voo (ms)" class="lab-input text-xs font-mono" />
+                  <div class="flex items-center gap-1">
+                    <input type="text" inputmode="decimal" value="${esc(rj.contactMs)}" oninput="updateRepeatedJumpField(${idx}, 'contactMs', this.value)" placeholder="Pico W/kg" class="lab-input text-xs font-mono" />
+                    ${draft.repeatedJumps.length > 1 ? `<button type="button" onclick="removeRepeatedJumpRow(${idx})" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">X</button>` : ''}
+                  </div>
                 </div>
               `).join('')}
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              <div class="lab-card rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400">QTD. SALTOS</div><div class="text-base font-extrabold font-mono text-slate-900">${liveCalc.jumpCount}</div></div>
-              <div class="lab-card rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400">POTÊNCIA MÉDIA SALTOS</div><div class="text-base font-extrabold font-mono text-sky-300">${liveCalc.totalPowerWatts || 0} W</div></div>
-              <div class="lab-card rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400">T. MÉDIO CONTATO</div><div class="text-base font-extrabold font-mono text-slate-900">${liveCalc.avgContactMs || 0} ms</div></div>
-              <div class="lab-card rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400">T. MÉDIO VOO</div><div class="text-base font-extrabold font-mono text-slate-900">${liveCalc.avgFlightMs || 0} ms</div></div>
-              <div class="lab-card rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400">POTÊNCIA MÉDIA / SALTO</div><div class="text-base font-extrabold font-mono text-emerald-300">${liveCalc.avgPowerWatts || 0} W</div></div>
+            <div id="jtsRepeatedSummaryBanner" class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs font-mono font-bold text-sky-300">
+              SALTOS: ${liveCalc.jumpCount} · ALTURA MÉDIA: ${liveCalc.avgHeightCm} CM · POTÊNCIA MÉDIA: ${liveCalc.avgPowerWatts} W/SALTO · TEMPO VOO MÉDIO: ${liveCalc.avgFlightMs} MS
             </div>
           </div>
         `;
@@ -3984,246 +4075,250 @@
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase text-sky-300">AVALIAÇÃO DE VELOCIDADE DE 10M — TENTATIVAS</span>
-            <button type="button" onclick="addSprintTrialRow()" class="lab-btn lab-btn-primary text-xs uppercase">+ ADICIONAR TENTATIVA</button>
+            <button type="button" onclick="addSprintTrialRow()" class="lab-btn lab-btn-primary text-xs uppercase py-1 px-2.5">+ ADICIONAR TENTATIVA 10M</button>
           </div>
           <div class="space-y-2">
             ${draft.sprintTrials.map((sp, idx) => `
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center lab-card rounded-xl p-2.5">
-                <div class="text-xs font-bold uppercase text-slate-800">TENTATIVA ${idx + 1} (10M)</div>
-                <div><label class="block text-[10px] uppercase text-slate-400">TEMPO (S)</label><input type="number" step="0.01" value="${esc(sp.timeSec)}" oninput="updateSprintTrial(${idx}, 'timeSec', this.value)" class="lab-input text-xs font-mono" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400">VELOCIDADE (M/S)</label><input type="number" step="0.01" value="${esc(sp.speedMs)}" oninput="updateSprintTrial(${idx}, 'speedMs', this.value)" placeholder="Auto: 10/t" class="lab-input text-xs font-mono" /></div>
-                <div class="flex justify-end pt-3"><button type="button" onclick="removeSprintTrialRow('${sp.id}')" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">REMOVER</button></div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center bg-white/80 p-2 rounded-xl border border-slate-200">
+                <span class="text-xs font-bold uppercase text-slate-700">TENTATIVA #${idx + 1} (10M)</span>
+                <input type="text" inputmode="decimal" value="${esc(sp.timeSec)}" oninput="updateSprintTrialField(${idx}, 'timeSec', this.value)" placeholder="Tempo (s)" class="lab-input text-xs font-mono" />
+                <input type="text" inputmode="decimal" value="${esc(sp.speedMs)}" oninput="updateSprintTrialField(${idx}, 'speedMs', this.value)" placeholder="Velocidade (m/s)" class="lab-input text-xs font-mono" />
+                <div class="flex justify-end">
+                  ${draft.sprintTrials.length > 1 ? `<button type="button" onclick="removeSprintTrialRow(${idx})" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">REMOVER</button>` : ''}
+                </div>
               </div>
             `).join('')}
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="lab-card rounded-xl p-3 space-y-2">
-              <div class="text-xs font-bold uppercase text-slate-800">VELOCIDADE & TEMPO MÉDIO</div>
-              <div class="text-xs font-mono text-slate-700">TEMPO MÉDIO: <strong>${liveCalc.avgTimeSec || 0} s</strong></div>
-              <div class="text-xs font-mono text-sky-300">VELOCIDADE MÉDIA: <strong>${liveCalc.avgSpeedMs || 0} m/s</strong></div>
-            </div>
-            <div class="lab-card rounded-xl p-3 space-y-2">
-              <div class="text-xs font-bold uppercase text-slate-800">INFORMAÇÕES DO APLICATIVO (JUMP TEST)</div>
-              <input type="text" value="${esc(draft.appMetrics?.appNotes || '')}" oninput="updateJtsAppMetric('appNotes', this.value)" placeholder="Dados exibidos no app (ex.: RFD, Split, Impulso)" class="lab-input text-xs" />
-            </div>
-          </div>
-
-          <div class="lab-card rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-sky-400/40">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <div class="text-[10px] font-bold uppercase text-sky-300">TEMPO DO ATLETA (DESTAQUE FINAL · 10M)</div>
-              <div class="text-xl font-extrabold font-mono text-slate-900">${liveCalc.finalTimeSec || 0} s</div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">DADOS DO APP JUMPTEST (MÉDIA / OBS.)</label>
+              <input type="text" value="${esc(draft.appMetrics.appAverage)}" oninput="updateSprintAppField('appAverage', this.value)" placeholder="Ex.: App 1,78s / 5,61 m/s" class="lab-input text-xs" />
             </div>
-            <div class="w-full sm:w-56">
-              <label class="block text-[10px] uppercase text-slate-400 mb-1">AJUSTAR TEMPO DO ATLETA (S)</label>
-              <input type="number" step="0.01" value="${esc(draft.athleteFinalTime)}" oninput="handleJtsDraftField('athleteFinalTime', this.value)" placeholder="Auto (melhor/médio)" class="lab-input text-xs font-mono" />
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">TEMPO DO ATLETA (S)</label>
+              <input type="text" inputmode="decimal" value="${esc(draft.athleteFinalTime)}" oninput="updateJtsScalar('athleteFinalTime', this.value)" placeholder="Ex.: 1,76" class="lab-input text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">RESUMO VELOCIDADE 10M</label>
+              <div id="jtsSprintSummaryBox" class="lab-input bg-slate-900 text-xs font-mono font-bold text-sky-300">
+                MÉDIA: ${liveCalc.avgTimeSec}s · ${liveCalc.avgSpeedMs} m/s
+              </div>
             </div>
           </div>
         </div>
       `;
     }
 
-    function renderJumpTestCharts(st, weekSummaries, chartWeekId) {
-      const weeklyCanvas = document.getElementById('jtsWeeklyComparisonChart');
-      if (weeklyCanvas && typeof Chart !== 'undefined') {
-        if (jtsWeeklyChartInstance) jtsWeeklyChartInstance.destroy();
-        jtsWeeklyChartInstance = new Chart(weeklyCanvas.getContext('2d'), {
-          type: 'bar',
-          data: {
-            labels: weekSummaries.map((w) => w.shortLabel),
-            datasets: [
-              {
-                label: 'MÉDIA GERAL SALTOS (CM)',
-                data: weekSummaries.map((w) => w.avgJumpCm),
-                backgroundColor: '#eb8535',
-                borderRadius: 6
-              },
-              {
-                label: 'MÉDIA CMJ (CM)',
-                data: weekSummaries.map((w) => w.avgCmjCm),
-                backgroundColor: '#2563eb',
-                borderRadius: 6
-              },
-              {
-                label: 'MÉDIA SJ (CM)',
-                data: weekSummaries.map((w) => w.avgSjCm),
-                backgroundColor: '#059669',
-                borderRadius: 6
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              x: { title: { display: true, text: 'SEMANAS DE TREINAMENTO' } },
-              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA DOS SALTOS (CM)' } }
-            }
-          }
-        });
+    function refreshJtsLiveLabels() {
+      const st = getActiveStudent();
+      const draft = ensureJtsDraft(st);
+      const isUni = isProtocolJumpWithLat(draft.protocol) && draft.laterality === 'unilateral';
+      const liveCalc = computeJumpCollectionMetrics({
+        ...draft,
+        cmjCm: arithmeticMean(isUni ? [arithmeticMean(draft.cmjLeftTrials), arithmeticMean(draft.cmjRightTrials)] : draft.cmjTrials),
+        sjCm: arithmeticMean(isUni ? [arithmeticMean(draft.sjLeftTrials), arithmeticMean(draft.sjRightTrials)] : draft.sjTrials),
+        djHeightCm: arithmeticMean(draft.djTrials)
+      });
+
+      const elCmj = document.getElementById('jtsAvgCmjLabel');
+      if (elCmj) elCmj.textContent = `MÉDIA: ${liveCalc.avgCmjCm} cm`;
+
+      const elSj = document.getElementById('jtsAvgSjLabel');
+      if (elSj) elSj.textContent = `MÉDIA: ${liveCalc.avgSjCm} cm`;
+
+      const elCmjL = document.getElementById('jtsCmjLeftLabel');
+      if (elCmjL) elCmjL.textContent = `PERNA ESQUERDA (MÉDIA: ${liveCalc.cmjLeftMean} CM)`;
+
+      const elCmjR = document.getElementById('jtsCmjRightLabel');
+      if (elCmjR) elCmjR.textContent = `PERNA DIREITA (MÉDIA: ${liveCalc.cmjRightMean} CM)`;
+
+      const elSjL = document.getElementById('jtsSjLeftLabel');
+      if (elSjL) elSjL.textContent = `PERNA ESQUERDA (MÉDIA: ${liveCalc.sjLeftMean} CM)`;
+
+      const elSjR = document.getElementById('jtsSjRightLabel');
+      if (elSjR) elSjR.textContent = `PERNA DIREITA (MÉDIA: ${liveCalc.sjRightMean} CM)`;
+
+      const elTue = document.getElementById('jtsTueLiveBanner');
+      if (elTue) {
+        elTue.textContent = liveCalc.tueRatio > 0
+          ? `MÉDIA CMJ: ${liveCalc.avgCmjCm} CM · MÉDIA SJ: ${liveCalc.avgSjCm} CM · TUE: ${liveCalc.tueRatio} · ${liveCalc.directionLabel}`
+          : 'PREENCHA OS SALTOS DE CMJ E SJ PARA CALCULAR AS MÉDIAS E A TUE.';
       }
 
-      const dailyCanvas = document.getElementById('jtsDailyJumpChart');
-      if (dailyCanvas && typeof Chart !== 'undefined') {
-        if (jtsDailyChartInstance) jtsDailyChartInstance.destroy();
-        const wkObj = st.weeks.find((w) => w.id === chartWeekId) || getActiveWeek(st);
-        const wkIdx = st.weeks.findIndex((w) => w.id === wkObj.id);
-        const wkTag = `S${String(wkObj.number || (wkIdx >= 0 ? wkIdx + 1 : 1)).padStart(2, '0')}`;
+      const isCmj = draft.protocol === 'COUNTERMOVEMENT JUMP (CMJ)';
+      const elSingle = document.getElementById('jtsSingleMeanLabel');
+      if (elSingle) elSingle.textContent = `MÉDIA: ${isCmj ? liveCalc.avgCmjCm : liveCalc.avgSjCm} CM`;
 
-        const trainedDays = (wkObj?.days || []).filter((d) => {
-          const hasDayCollection = (st.dailyJumpCollections || []).some(
-            (j) => j.weekId === wkObj.id && j.dayKey === d.dayKey && j.protocol !== 'AVALIAÇÃO DE VELOCIDADE DE 10M'
-          );
-          return hasDayCollection || (d.exercises && d.exercises.length > 0) || Number(d.jumpsCount) > 0 || Number(d.durationMin) > 0;
-        });
+      const elSingleL = document.getElementById('jtsSingleLeftLabel');
+      if (elSingleL) elSingleL.textContent = `PERNA ESQUERDA (3 SALTOS · MÉDIA: ${isCmj ? liveCalc.cmjLeftMean : liveCalc.sjLeftMean} CM)`;
 
-        const dayLabels = trainedDays.map((d) => `${d.short || d.dayKey.toUpperCase()} · ${wkTag}`);
-        const dayJumpMeans = trainedDays.map((d) => {
-          const dayCols = (st.dailyJumpCollections || []).filter(
-            (j) => j.weekId === wkObj.id && j.dayKey === d.dayKey && j.protocol !== 'AVALIAÇÃO DE VELOCIDADE DE 10M'
-          );
-          const vals = dayCols.map((c) => computeJumpCollectionMetrics(c).avgHeightCm).filter((n) => n > 0);
-          return vals.length > 0 ? arithmeticMean(vals) : null;
-        });
+      const elSingleR = document.getElementById('jtsSingleRightLabel');
+      if (elSingleR) elSingleR.textContent = `PERNA DIREITA (3 SALTOS · MÉDIA: ${isCmj ? liveCalc.cmjRightMean : liveCalc.sjRightMean} CM)`;
 
-        jtsDailyChartInstance = new Chart(dailyCanvas.getContext('2d'), {
-          type: 'line',
-          data: {
-            labels: dayLabels,
-            datasets: [
-              {
-                label: `MÉDIA DOS SALTOS (${wkTag})`,
-                data: dayJumpMeans,
-                borderColor: '#c25914',
-                backgroundColor: '#eb8535',
-                tension: 0.25,
-                spanGaps: true,
-                pointRadius: 5
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              x: { title: { display: true, text: 'DIAS DE TREINO & SEMANA' } },
-              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA DOS SALTOS (CM)' } }
-            }
-          }
-        });
+      const elDj = document.getElementById('jtsDjMeanLabel');
+      if (elDj) elDj.textContent = `MÉDIA: ${liveCalc.djMean} CM`;
+
+      const elRep = document.getElementById('jtsRepeatedSummaryBanner');
+      if (elRep) {
+        elRep.textContent = `SALTOS: ${liveCalc.jumpCount} · ALTURA MÉDIA: ${liveCalc.avgHeightCm} CM · POTÊNCIA MÉDIA: ${liveCalc.avgPowerWatts} W/SALTO · TEMPO VOO MÉDIO: ${liveCalc.avgFlightMs} MS`;
+      }
+
+      const elSpr = document.getElementById('jtsSprintSummaryBox');
+      if (elSpr) {
+        elSpr.textContent = `MÉDIA: ${liveCalc.avgTimeSec}s · ${liveCalc.avgSpeedMs} m/s`;
+      }
+
+      const elPeakRel = document.getElementById('jtsPeakPowerRelInput');
+      if (elPeakRel && (!draft.peakPowerRelWkg || draft.peakPowerRelWkg === '')) {
+        const pW = parseDecimalInput(draft.powerWatts);
+        const wKg = Number(st?.weightKg) || 0;
+        elPeakRel.value = (pW > 0 && wKg > 0) ? String(Number((pW / wKg).toFixed(2))) : '';
       }
     }
 
     window.handleJtsDateChange = function (val) {
-      if (!jtsDraft) return;
-      jtsDraft.date = val;
-      jtsDraft.dayKey = getWeekdayKeyFromISO(val);
-      renderJumpTestSystemTab();
-    };
-
-    window.handleJtsDraftField = function (field, val) {
-      if (!jtsDraft) return;
-      jtsDraft[field] = val;
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft.date = val || getLocalDateISO();
+      draft.dayKey = getWeekdayKeyFromISO(draft.date);
       renderJumpTestSystemTab();
     };
 
     window.handleJtsProtocolChange = function (val) {
-      if (!jtsDraft) return;
-      jtsDraft.protocol = val;
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft.protocol = val;
       renderJumpTestSystemTab();
     };
 
-    window.updateJtsTrial = function (arrKey, idx, val) {
-      if (!jtsDraft || !Array.isArray(jtsDraft[arrKey])) return;
-      jtsDraft[arrKey][idx] = val;
+    window.handleJtsDraftField = function (field, val) {
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft[field] = val;
       renderJumpTestSystemTab();
+    };
+
+    window.updateJtsTrial = function (key, idx, val) {
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft[key][idx] = val;
+      refreshJtsLiveLabels();
+    };
+
+    window.updateJtsScalar = function (key, val) {
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft[key] = val;
+      refreshJtsLiveLabels();
+    };
+
+    window.handleJtsNotesInput = function (val) {
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft.notes = val;
     };
 
     window.addRepeatedJumpRow = function () {
-      if (!jtsDraft) return;
-      jtsDraft.repeatedJumps.push({ id: uid('rj'), heightCm: '', powerWatts: '', flightMs: '', contactMs: '' });
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft.repeatedJumps.push({ id: uid('rj'), heightCm: '', powerWatts: '', flightMs: '', contactMs: '' });
       renderJumpTestSystemTab();
     };
 
-    window.removeRepeatedJumpRow = function (id) {
-      if (!jtsDraft || jtsDraft.repeatedJumps.length <= 1) return;
-      jtsDraft.repeatedJumps = jtsDraft.repeatedJumps.filter((r) => r.id !== id);
+    window.removeRepeatedJumpRow = function (idx) {
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft.repeatedJumps.splice(idx, 1);
       renderJumpTestSystemTab();
     };
 
-    window.updateRepeatedJump = function (idx, field, val) {
-      if (!jtsDraft || !jtsDraft.repeatedJumps[idx]) return;
-      jtsDraft.repeatedJumps[idx][field] = val;
-      renderJumpTestSystemTab();
+    window.updateRepeatedJumpField = function (idx, field, val) {
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft.repeatedJumps[idx][field] = val;
+      refreshJtsLiveLabels();
     };
 
     window.addSprintTrialRow = function () {
-      if (!jtsDraft) return;
-      const n = jtsDraft.sprintTrials.length + 1;
-      jtsDraft.sprintTrials.push({ id: uid('sp'), label: `TENTATIVA ${n} (10M)`, timeSec: '', speedMs: '' });
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft.sprintTrials.push({ id: uid('sp'), label: `TENTATIVA ${draft.sprintTrials.length + 1} (10M)`, timeSec: '', speedMs: '' });
       renderJumpTestSystemTab();
     };
 
-    window.removeSprintTrialRow = function (id) {
-      if (!jtsDraft || jtsDraft.sprintTrials.length <= 1) return;
-      jtsDraft.sprintTrials = jtsDraft.sprintTrials.filter((s) => s.id !== id);
+    window.removeSprintTrialRow = function (idx) {
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft.sprintTrials.splice(idx, 1);
       renderJumpTestSystemTab();
     };
 
-    window.updateSprintTrial = function (idx, field, val) {
-      if (!jtsDraft || !jtsDraft.sprintTrials[idx]) return;
-      jtsDraft.sprintTrials[idx][field] = val;
-      renderJumpTestSystemTab();
+    window.updateSprintTrialField = function (idx, field, val) {
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft.sprintTrials[idx][field] = val;
+      refreshJtsLiveLabels();
     };
 
-    window.updateJtsAppMetric = function (key, val) {
-      if (!jtsDraft) return;
-      jtsDraft.appMetrics = jtsDraft.appMetrics || {};
-      jtsDraft.appMetrics[key] = val;
+    window.updateSprintAppField = function (field, val) {
+      const draft = ensureJtsDraft(getActiveStudent());
+      draft.appMetrics[field] = val;
+    };
+
+    window.handleJtsChartWeekChange = function (weekId) {
+      jtsSelectedChartWeekId = weekId;
+      renderJumpTestSystemTab();
     };
 
     window.saveDailyJumpCollection = function () {
       const st = getActiveStudent();
       const draft = ensureJtsDraft(st);
-      const isUni = draft.laterality === 'unilateral';
-      const cmjMean = arithmeticMean(isUni ? [arithmeticMean(draft.cmjLeftTrials), arithmeticMean(draft.cmjRightTrials)] : draft.cmjTrials);
-      const sjMean = arithmeticMean(isUni ? [arithmeticMean(draft.sjLeftTrials), arithmeticMean(draft.sjRightTrials)] : draft.sjTrials);
-      const djMean = arithmeticMean(draft.djTrials);
+      const isUni = isProtocolJumpWithLat(draft.protocol) && draft.laterality === 'unilateral';
+      const calc = computeJumpCollectionMetrics({
+        ...draft,
+        cmjCm: arithmeticMean(isUni ? [arithmeticMean(draft.cmjLeftTrials), arithmeticMean(draft.cmjRightTrials)] : draft.cmjTrials),
+        sjCm: arithmeticMean(isUni ? [arithmeticMean(draft.sjLeftTrials), arithmeticMean(draft.sjRightTrials)] : draft.sjTrials),
+        djHeightCm: arithmeticMean(draft.djTrials)
+      });
 
-      const record = {
+      const powerWattsVal = parseDecimalInput(draft.powerWatts) || calc.avgPowerWatts || 0;
+      const flightTimeVal = parseDecimalInput(draft.flightTimeMs) || calc.avgFlightMs || 0;
+      const peakPowerRelVal = parseDecimalInput(draft.peakPowerRelWkg) || (powerWattsVal > 0 && Number(st.weightKg) > 0 ? Number((powerWattsVal / Number(st.weightKg)).toFixed(2)) : 0);
+
+      st.dailyJumpCollections = st.dailyJumpCollections || [];
+      st.dailyJumpCollections.push({
         id: uid('jts'),
         date: draft.date || getLocalDateISO(),
         weekId: draft.weekId || getActiveWeek(st).id,
         dayKey: draft.dayKey || 'seg',
         protocol: draft.protocol,
         laterality: draft.laterality,
-        cmjCm: cmjMean,
-        sjCm: sjMean,
-        djHeightCm: djMean,
-        contactTimeMs: parseDecimalInput(draft.contactTimeMs),
-        flightTimeMs: parseDecimalInput(draft.flightTimeMs),
-        powerWatts: parseDecimalInput(draft.powerWatts),
+        cmjCm: calc.avgCmjCm,
+        sjCm: calc.avgSjCm,
+        djHeightCm: calc.djMean,
+        cmjTrials: [...draft.cmjTrials],
+        sjTrials: [...draft.sjTrials],
+        djTrials: [...draft.djTrials],
+        cmjLeftTrials: [...draft.cmjLeftTrials],
+        cmjRightTrials: [...draft.cmjRightTrials],
+        sjLeftTrials: [...draft.sjLeftTrials],
+        sjRightTrials: [...draft.sjRightTrials],
+        contactTimeMs: 0,
+        flightTimeMs: flightTimeVal,
+        powerWatts: powerWattsVal,
+        peakPowerRelWkg: peakPowerRelVal,
         baselineCmjCm: parseDecimalInput(draft.baselineCmjCm),
-        trials: JSON.parse(JSON.stringify({
-          cmjTrials: draft.cmjTrials,
-          sjTrials: draft.sjTrials,
-          djTrials: draft.djTrials,
-          cmjLeftTrials: draft.cmjLeftTrials,
-          cmjRightTrials: draft.cmjRightTrials,
-          sjLeftTrials: draft.sjLeftTrials,
-          sjRightTrials: draft.sjRightTrials,
-          athleteFinalTime: draft.athleteFinalTime
-        })),
-        repeatedJumps: JSON.parse(JSON.stringify(draft.repeatedJumps || [])),
-        sprintTrials: JSON.parse(JSON.stringify(draft.sprintTrials || [])),
-        appMetrics: JSON.parse(JSON.stringify(draft.appMetrics || {})),
-        summaryText: '',
+        repeatedJumps: JSON.parse(JSON.stringify(draft.repeatedJumps)),
+        sprintTrials: JSON.parse(JSON.stringify(draft.sprintTrials)),
+        appMetrics: { ...draft.appMetrics },
+        athleteFinalTime: parseDecimalInput(draft.athleteFinalTime),
+        summaryText: calc.directionLabel,
         notes: String(draft.notes || '')
-      };
-      record.summaryText = computeJumpCollectionMetrics(record).directionLabel;
+      });
 
-      st.dailyJumpCollections = st.dailyJumpCollections || [];
-      st.dailyJumpCollections.push(record);
+      // Zera todos os campos numéricos e textos do formulário para uma nova avaliação
+      const keptDate = draft.date;
+      const keptDayKey = draft.dayKey;
+      const keptWeekId = draft.weekId;
+      const keptProtocol = draft.protocol;
+      const keptLaterality = draft.laterality;
+      jtsDraft = null;
+      const freshDraft = ensureJtsDraft(st);
+      freshDraft.date = keptDate;
+      freshDraft.dayKey = keptDayKey;
+      freshDraft.weekId = keptWeekId;
+      freshDraft.protocol = keptProtocol;
+      freshDraft.laterality = keptLaterality;
+      freshDraft.peakPowerRelWkg = '';
+
       persistState(true);
       renderJumpTestSystemTab();
     };
@@ -4235,23 +4330,92 @@
       renderJumpTestSystemTab();
     };
 
-    window.handleJtsChartWeekChange = function (weekId) {
-      jtsSelectedChartWeekId = weekId;
-      renderJumpTestSystemTab();
-    };
+    function renderJumpTestCharts(st, weekSummaries, chartWeekId) {
+      if (typeof Chart === 'undefined') return;
+      const weeklyCanvas = document.getElementById('jtsWeeklyComparisonChart');
+      const dailyCanvas = document.getElementById('jtsDailyJumpChart');
+
+      if (jtsWeeklyChartInstance) {
+        jtsWeeklyChartInstance.destroy();
+        jtsWeeklyChartInstance = null;
+      }
+      if (jtsDailyChartInstance) {
+        jtsDailyChartInstance.destroy();
+        jtsDailyChartInstance = null;
+      }
+
+      if (weeklyCanvas) {
+        jtsWeeklyChartInstance = new Chart(weeklyCanvas, {
+          type: 'bar',
+          data: {
+            labels: weekSummaries.map((w) => w.shortLabel),
+            datasets: [
+              {
+                label: 'MÉDIA SALTOS (CM)',
+                data: weekSummaries.map((w) => w.avgJumpCm || 0),
+                backgroundColor: 'rgba(235, 133, 53, 0.8)',
+                borderRadius: 6
+              },
+              {
+                label: 'MÉDIA CMJ (CM)',
+                data: weekSummaries.map((w) => w.avgCmjCm || 0),
+                backgroundColor: 'rgba(24, 24, 27, 0.75)',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      if (dailyCanvas) {
+        const weekItems = (st.dailyJumpCollections || []).filter((j) => j.weekId === chartWeekId);
+        const dayVals = DAYS_OF_WEEK.map((d) => {
+          const matching = weekItems
+            .filter((j) => j.dayKey === d.key)
+            .map((j) => computeJumpCollectionMetrics(j).avgHeightCm)
+            .filter((n) => n > 0);
+          return arithmeticMean(matching);
+        });
+        jtsDailyChartInstance = new Chart(dailyCanvas, {
+          type: 'line',
+          data: {
+            labels: DAYS_OF_WEEK.map((d) => d.short),
+            datasets: [
+              {
+                label: 'MÉDIA DIÁRIA (CM)',
+                data: dayVals,
+                borderColor: '#eb8535',
+                backgroundColor: 'rgba(235, 133, 53, 0.2)',
+                tension: 0.25,
+                fill: true
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+    }
 
     window.addEvaluationRecord = function (event) {
       event.preventDefault();
       const st = getActiveStudent();
       const f = event.target.elements;
-      const bilRaw = f.bilateralCmj?.value;
       st.evaluations.push({
         id: uid('ev'),
         date: f.date.value || getLocalDateISO(),
-        testName: String(f.testName.value || '').toUpperCase(),
+        testName: String(f.testName.value || 'TESTE NEUROMUSCULAR').toUpperCase(),
         leftVal: Number(f.leftVal.value) || 0,
         rightVal: Number(f.rightVal.value) || 0,
-        bilateralCmj: bilRaw !== '' && bilRaw !== undefined ? Number(bilRaw) : null,
+        bilateralCmj: f.bilateralCmj?.value !== '' ? Number(f.bilateralCmj.value) : null,
         notes: String(f.notes?.value || '')
       });
       persistState(true);
@@ -4268,276 +4432,172 @@
     function renderGraficosTab() {
       const st = getActiveStudent();
       const main = document.getElementById('mainContent');
-
-      const exerciseMap = new Map();
-      st.weeks.forEach((wk, wIdx) => {
-        const wkTag = `S${String(wk.number || wIdx + 1).padStart(2, '0')}`;
-        wk.days.forEach((day) => {
-          (day.exercises || []).forEach((ex) => {
-            const key = String(ex.name || '').toUpperCase().trim();
-            if (!key) return;
-            if (!exerciseMap.has(key)) exerciseMap.set(key, []);
-            exerciseMap.get(key).push({
-              weekTag: wkTag,
-              dayShort: day.short || day.dayKey.toUpperCase(),
-              loadKg: Number(ex.loadKg) || 0,
-              sets: Number(ex.sets) || 0,
-              repsNum: parseNumericOrRange(ex.reps),
-              repsText: String(ex.reps || '')
-            });
-          });
-        });
-      });
-
-      const allNames = Array.from(exerciseMap.keys()).filter((n) => !exerciseSearchQuery || normalizeName(n).includes(normalizeName(exerciseSearchQuery)));
-      if (!selectedExerciseChartName || !exerciseMap.has(selectedExerciseChartName)) {
-        selectedExerciseChartName = allNames[0] || Array.from(exerciseMap.keys())[0] || '';
+      const weekCards = st.weeks.map((wk) => ({ wk, metrics: computeWeekMetrics(wk) }));
+      const allExNames = Array.from(new Set(
+        st.weeks.flatMap((w) => w.days.flatMap((d) => (d.exercises || []).map((ex) => String(ex.name || '').toUpperCase())))
+      )).filter(Boolean);
+      if (!selectedExerciseChartName && allExNames.length > 0) {
+        selectedExerciseChartName = allExNames[0];
       }
-
-      const series = exerciseMap.get(selectedExerciseChartName) || [];
-      const firstLoad = series[0]?.loadKg || 0;
-      const lastLoad = series[series.length - 1]?.loadKg || 0;
-      const loadDeltaPct = firstLoad > 0 ? (((lastLoad - firstLoad) / firstLoad) * 100).toFixed(1) : '0.0';
 
       main.innerHTML = `
         <section class="lab-card rounded-2xl p-5 space-y-5">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div>
-              <h2 class="lab-heading text-lg">06 · GRÁFICOS & PROGRESSÃO POR EXERCÍCIO</h2>
-              <p class="lab-subtitle">EVOLUÇÃO DE CARGA (KG), SÉRIES E REPETIÇÕES AO LONGO DAS SEMANAS</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <input type="text" value="${esc(exerciseSearchQuery)}" oninput="handleExerciseChartSearch(this.value)" placeholder="Filtrar exercício..." class="lab-input text-xs w-44" />
-              <select onchange="handleExerciseChartSelect(this.value)" class="lab-select text-xs font-semibold max-w-xs">
-                ${allNames.map((name) => `<option value="${esc(name)}" ${name === selectedExerciseChartName ? 'selected' : ''}>${esc(name)}</option>`).join('')}
+          <div>
+            <h2 class="lab-heading text-lg">06 · GRÁFICOS & EVOLUÇÃO DE CARGA</h2>
+            <p class="lab-subtitle">EVOLUÇÃO SEMANAL DE sRPE, TONELAGEM, MONOTONIA E PROGRESSÃO POR EXERCÍCIO</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${weekCards.map(({ wk, metrics }) => `
+              <div class="lab-card-muted rounded-xl p-3 space-y-1">
+                <div class="text-xs font-bold uppercase text-sky-300">${esc(wk.title)}</div>
+                <div class="text-sm font-mono font-extrabold text-slate-900">sRPE: ${metrics.totalSrpe} UA · Strain: ${metrics.strain}</div>
+                <div class="text-xs font-mono text-slate-500">Tonelagem: ${metrics.totalTonnage} kg · Saltos: ${metrics.totalJumps}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="lab-card-muted rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase text-slate-800">PROGRESSÃO DE CARGA POR EXERCÍCIO</span>
+              <select onchange="selectedExerciseChartName = this.value; renderGraficosTab();" class="lab-select text-xs max-w-xs">
+                ${allExNames.map((n) => `<option value="${esc(n)}" ${n === selectedExerciseChartName ? 'selected' : ''}>${esc(n)}</option>`).join('')}
               </select>
             </div>
-          </div>
-
-          <div class="lab-card-muted rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-extrabold uppercase text-slate-900">
-                ${selectedExerciseChartName ? `EVOLUÇÃO: ${esc(selectedExerciseChartName)}` : 'NENHUM EXERCÍCIO PRESCRITO'}
-              </div>
-              <div class="flex flex-wrap gap-3 text-xs font-mono">
-                <span>INICIAL: <strong>${firstLoad} kg</strong></span>
-                <span>ATUAL: <strong>${lastLoad} kg</strong></span>
-                <span class="${Number(loadDeltaPct) >= 0 ? 'text-emerald-300' : 'text-rose-400'}">VARIAÇÃO: <strong>${Number(loadDeltaPct) >= 0 ? '+' : ''}${loadDeltaPct}%</strong></span>
-              </div>
-            </div>
-            <div class="h-80 w-full">
-              <canvas id="exerciseEvolutionChart"></canvas>
+            <div class="h-64">
+              <canvas id="exerciseProgressionChart"></canvas>
             </div>
           </div>
         </section>
       `;
 
-      const canvas = document.getElementById('exerciseEvolutionChart');
+      const canvas = document.getElementById('exerciseProgressionChart');
       if (canvas && typeof Chart !== 'undefined') {
-        if (exerciseChartInstance) exerciseChartInstance.destroy();
-        exerciseChartInstance = new Chart(canvas.getContext('2d'), {
+        if (exerciseChartInstance) {
+          exerciseChartInstance.destroy();
+          exerciseChartInstance = null;
+        }
+        const seriesData = st.weeks.map((wk) => {
+          let maxLoad = 0;
+          wk.days.forEach((d) => {
+            (d.exercises || []).forEach((ex) => {
+              if (String(ex.name || '').toUpperCase() === selectedExerciseChartName) {
+                maxLoad = Math.max(maxLoad, Number(ex.loadKg) || 0);
+              }
+            });
+          });
+          return maxLoad;
+        });
+        exerciseChartInstance = new Chart(canvas, {
           type: 'line',
           data: {
-            labels: series.map((s) => `${s.weekTag} (${s.dayShort})`),
-            datasets: [
-              {
-                label: 'CARGA (KG)',
-                data: series.map((s) => s.loadKg),
-                borderColor: '#eb8535',
-                backgroundColor: 'rgba(235, 133, 53, 0.2)',
-                borderWidth: 3,
-                tension: 0.25,
-                yAxisID: 'y'
-              },
-              {
-                label: 'SÉRIES',
-                data: series.map((s) => s.sets),
-                borderColor: '#2563eb',
-                backgroundColor: '#2563eb',
-                borderDash: [5, 4],
-                tension: 0.2,
-                yAxisID: 'y1'
-              },
-              {
-                label: 'REPETIÇÕES (MÉDIA)',
-                data: series.map((s) => s.repsNum),
-                borderColor: '#059669',
-                backgroundColor: '#059669',
-                tension: 0.2,
-                yAxisID: 'y1'
-              }
-            ]
+            labels: st.weeks.map((w) => w.title),
+            datasets: [{
+              label: `${selectedExerciseChartName || 'EXERCÍCIO'} (KG)`,
+              data: seriesData,
+              borderColor: '#eb8535',
+              backgroundColor: 'rgba(235, 133, 53, 0.2)',
+              tension: 0.25,
+              fill: true
+            }]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              y: {
-                type: 'linear',
-                position: 'left',
-                beginAtZero: true,
-                title: { display: true, text: 'CARGA (KG)' }
-              },
-              y1: {
-                type: 'linear',
-                position: 'right',
-                beginAtZero: true,
-                grid: { drawOnChartArea: false },
-                title: { display: true, text: 'SÉRIES / REPS' }
-              }
-            }
-          }
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
         });
       }
     }
-
-    window.handleExerciseChartSearch = function (val) {
-      exerciseSearchQuery = val;
-      renderGraficosTab();
-    };
-
-    window.handleExerciseChartSelect = function (val) {
-      selectedExerciseChartName = val;
-      renderGraficosTab();
-    };
 
     function renderImpressaoTab() {
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
-      const metrics = computeWeekMetrics(wk);
-      const activeDays = getActiveDays(wk);
-      const visibleDays = activeDays.filter((d) => !d.hiddenInPrint && isDayHasPlannedWorkout(d));
-      const hiddenCount = activeDays.length - visibleDays.length;
+      const visibleDays = wk.days.filter((d) => !isDayExcluded(d) && !d.hiddenInPrint && isDayHasPlannedWorkout(d));
       const main = document.getElementById('mainContent');
 
       main.innerHTML = `
         <section class="lab-card rounded-2xl p-5 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 no-print">
             <div>
-              <h2 class="lab-heading text-lg">07 · RELATÓRIO & IMPRESSÃO DE PLANILHA</h2>
-              <p class="lab-subtitle">VISUALIZAÇÃO LIMPA EM TABELA OU CARDS PARA EXPORTAÇÃO EM PDF</p>
+              <h2 class="lab-heading text-lg">07 · IMPRESSÃO & EXPORTAÇÃO DA PLANILHA</h2>
+              <p class="lab-subtitle">VISUALIZAÇÃO LIMPA DOS DIAS COM TREINO PROGRAMADO</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="setPrintMode('table')" class="lab-btn text-xs uppercase ${printMode === 'table' ? 'lab-btn-primary' : 'lab-btn-ghost'}">MODO TABELA</button>
-              <button type="button" onclick="setPrintMode('cards')" class="lab-btn text-xs uppercase ${printMode === 'cards' ? 'lab-btn-primary' : 'lab-btn-ghost'}">MODO CARDS</button>
-              <button type="button" onclick="window.print()" class="lab-btn lab-btn-emerald text-xs uppercase">IMPRIMIR / SALVAR PDF</button>
+              <button type="button" onclick="printMode = 'table'; renderImpressaoTab();" class="lab-btn text-xs uppercase ${printMode === 'table' ? 'lab-btn-primary' : 'lab-btn-ghost'}">TABELA</button>
+              <button type="button" onclick="printMode = 'cards'; renderImpressaoTab();" class="lab-btn text-xs uppercase ${printMode === 'cards' ? 'lab-btn-primary' : 'lab-btn-ghost'}">CARDS</button>
+              <button type="button" onclick="window.print()" class="lab-btn lab-btn-emerald text-xs uppercase">IMPRIMIR / PDF</button>
             </div>
           </div>
 
-          <div class="no-print lab-card-muted rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-semibold text-slate-700 uppercase">
-              DIAS EXIBIDOS NA IMPRESSÃO: <strong>${visibleDays.length} DE ${activeDays.length}</strong> ${hiddenCount > 0 ? `(${hiddenCount} SEM TREINO / OCULTOS)` : ''}
+          <div class="space-y-3">
+            <div class="border-b border-slate-300 pb-2">
+              <div class="text-sm font-extrabold uppercase text-slate-900">${esc(st.name)} · ${esc(wk.title)}</div>
+              <div class="text-xs text-slate-500 uppercase">${esc(st.sport)} · ${esc(st.category)}</div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              ${wk.days.map((d, idx) => {
-                if (isDayExcluded(d)) return '';
-                const hasWorkout = isDayHasPlannedWorkout(d);
-                const isShown = !d.hiddenInPrint && hasWorkout;
-                return `
-                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold uppercase cursor-pointer ${
-                    isShown ? 'bg-orange-50 border-orange-300 text-slate-900' : 'bg-white border-slate-300 text-slate-400'
-                  }">
-                    <input type="checkbox" ${isShown ? 'checked' : ''} onchange="togglePrintDayVisibility(${idx}, this.checked)" class="accent-sky-400" />
-                    <span>${DAYS_OF_WEEK[idx]?.short || d.dayKey.toUpperCase()}</span>
-                  </label>
-                `;
-              }).join('')}
-            </div>
-          </div>
 
-          <div class="border-b border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="font-display text-base font-extrabold uppercase text-slate-900">VINICIUS NEVES PERFORMANCE · ${esc(st.name)}</h3>
-              <p class="text-xs uppercase text-slate-500">${esc(st.sport)} · ${esc(st.category)} · ${esc(wk.title)} (INÍCIO: ${formatDateBR(wk.startDate)})</p>
-            </div>
-            <div class="text-xs font-mono text-slate-700">
-              sRPE: <strong>${metrics.totalSrpe} UA</strong> · MONOTONIA: <strong>${metrics.monotonia}</strong> · TONELAGEM: <strong>${metrics.totalTonnage} KG</strong>
-            </div>
-          </div>
-
-          ${visibleDays.length === 0 ? `
-            <p class="text-xs text-slate-500 uppercase py-4">NENHUM DIA COM TREINO PROGRAMADO SELECIONADO PARA IMPRESSÃO.</p>
-          ` : printMode === 'table' ? `
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="border-b border-slate-800 text-slate-500 uppercase text-[10px]">
-                    <th class="py-2 px-2">DIA</th>
-                    <th class="py-2 px-2">SESSÃO / ARQUITETURA</th>
-                    <th class="py-2 px-2">PRESCRIÇÃO DETALHADA</th>
-                    <th class="py-2 px-2">CARGA / PSE</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-800/70">
-                  ${visibleDays.map((day) => {
-                    const arch = getArchitectureById(day.architectureId);
-                    return `
-                      <tr>
-                        <td class="py-2 px-2 font-bold uppercase align-top">${esc(day.dayLabel)}</td>
-                        <td class="py-2 px-2 align-top">
-                          <div class="font-bold uppercase">${esc(arch.name)}</div>
-                          <div class="text-[11px] text-slate-500 uppercase">${esc(day.objective)}</div>
-                        </td>
-                        <td class="py-2 px-2 align-top space-y-1">
-                          ${day.exercises.length > 0
-                            ? day.exercises.map((ex, i) => `<div><strong>${i + 1}. ${esc(ex.name)}</strong> — ${Number(ex.loadKg) > 0 ? `${ex.loadKg} kg · ` : ''}${ex.sets}x${esc(ex.reps)} (RIR ${esc(ex.rir)})</div>`).join('')
-                            : '<span class="text-slate-400">Sessão técnico-tática / regenerativa</span>'}
-                          ${day.cardio?.enabled ? `<div class="text-sky-300 font-semibold">+ CARDIO: ${esc(day.cardio.modality.replace('cardio_', '').toUpperCase())} (${day.cardio.durationMin} min · ${esc(day.cardio.intensity)})</div>` : ''}
-                        </td>
-                        <td class="py-2 px-2 font-mono align-top">${day.durationMin} min · PSE ${esc(day.rpeTarget)}</td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          ` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${visibleDays.map((day) => {
-                const arch = getArchitectureById(day.architectureId);
-                return `
-                  <div class="lab-card-muted rounded-xl p-3.5 space-y-2">
-                    <div class="flex justify-between items-center">
-                      <span class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)}</span>
-                      <span class="text-[11px] font-mono">${day.durationMin} min · PSE ${esc(day.rpeTarget)}</span>
+            ${visibleDays.length === 0 ? `
+              <p class="text-xs text-slate-500 uppercase">NENHUM DIA COM TREINO VISÍVEL PARA IMPRESSÃO NESTA SEMANA.</p>
+            ` : printMode === 'cards' ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${visibleDays.map((day) => {
+                  const arch = getArchitectureById(day.architectureId);
+                  return `
+                    <div class="lab-card-muted rounded-xl p-4 space-y-2 border border-slate-300">
+                      <div class="font-extrabold text-xs uppercase text-sky-300">${esc(day.dayLabel)} — ${esc(arch.name)}</div>
+                      <div class="text-xs text-slate-600 uppercase">${esc(day.objective)}</div>
+                      <div class="space-y-1 pt-1">
+                        ${(day.exercises || []).map((ex, i) => `
+                          <div class="text-xs flex justify-between border-b border-slate-200 py-1">
+                            <span class="font-semibold uppercase">${i + 1}. ${esc(ex.name)}</span>
+                            <span class="font-mono">${Number(ex.loadKg) > 0 ? `${ex.loadKg}kg · ` : ''}${ex.sets}x${esc(ex.reps)}</span>
+                          </div>
+                        `).join('')}
+                      </div>
                     </div>
-                    <div class="text-xs font-bold uppercase">${esc(arch.name)}</div>
-                    <ul class="text-xs space-y-1">
-                      ${day.exercises.map((ex, i) => `<li>${i + 1}. <strong>${esc(ex.name)}</strong>: ${Number(ex.loadKg) > 0 ? `${ex.loadKg}kg · ` : ''}${ex.sets}x${esc(ex.reps)}</li>`).join('')}
-                    </ul>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `}
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-300 text-slate-500 uppercase text-[10px]">
+                      <th class="py-2 px-2">DIA</th>
+                      <th class="py-2 px-2">SESSÃO / ARQUITETURA</th>
+                      <th class="py-2 px-2">EXERCÍCIOS & PRESCRIÇÃO</th>
+                      <th class="py-2 px-2">DURAÇÃO / PSE</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    ${visibleDays.map((day) => {
+                      const arch = getArchitectureById(day.architectureId);
+                      return `
+                        <tr>
+                          <td class="py-2 px-2 font-bold uppercase align-top">${esc(day.dayLabel)}</td>
+                          <td class="py-2 px-2 uppercase align-top">${esc(arch.name)}</td>
+                          <td class="py-2 px-2 align-top space-y-1">
+                            ${(day.exercises || []).map((ex, i) => `<div>${i + 1}. <strong>${esc(ex.name)}</strong> — ${Number(ex.loadKg) > 0 ? `${ex.loadKg}kg · ` : ''}${ex.sets}x${esc(ex.reps)} (RIR ${esc(ex.rir)})</div>`).join('') || '-'}
+                          </td>
+                          <td class="py-2 px-2 font-mono align-top">${day.durationMin} min · PSE ${esc(day.rpeTarget)}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
         </section>
       `;
     }
 
-    window.setPrintMode = function (mode) {
-      printMode = mode;
-      renderImpressaoTab();
-    };
-
-    window.togglePrintDayVisibility = function (dayIdx, isVisible) {
-      const wk = getActiveWeek();
-      if (!wk || !wk.days[dayIdx]) return;
-      wk.days[dayIdx].hiddenInPrint = !isVisible;
-      persistState(true);
-      renderImpressaoTab();
-    };
-
     function renderFeedbacksTab() {
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
+      const activityDays = wk.days.filter((d) => !isDayExcluded(d) && isDayHasPlannedWorkout(d));
       const main = document.getElementById('mainContent');
 
       main.innerHTML = `
-        <section class="lab-card rounded-2xl p-5 space-y-5">
+        <section class="lab-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="lab-heading text-lg">08 · FEEDBACKS & FÓRUM DE PRONTIDÃO</h2>
-              <p class="lab-subtitle">RETORNO SUBJETIVO DO ATLETA (PSE REAL, DOR MUSCULAR) E RESPOSTA DO TREINADOR</p>
+              <h2 class="lab-heading text-lg">08 · FEEDBACKS & RESPOSTAS DO TREINADOR</h2>
+              <p class="lab-subtitle">EXIBINDO APENAS DIAS COM ATIVIDADE PROGRAMADA PARA O ALUNO</p>
             </div>
             <select onchange="selectStudentWeek(this.value)" class="lab-select text-xs font-semibold max-w-xs">
               ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === wk.id ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}
@@ -4545,48 +4605,37 @@
           </div>
 
           <div class="space-y-3">
-            ${wk.days.map((day, dIdx) => {
-              if (isDayExcluded(day) || !isDayHasPlannedWorkout(day)) return '';
-              const fb = day.feedback;
-              const historyList = Array.isArray(fb.history) ? fb.history : [];
+            ${activityDays.length === 0 ? `
+              <p class="text-xs text-slate-400 uppercase">NENHUM DIA COM ATIVIDADE PROGRAMADA NESTA SEMANA.</p>
+            ` : activityDays.map((day) => {
+              const fb = day.feedback || {};
+              const history = Array.isArray(fb.history) ? fb.history : [];
               return `
-                <div class="lab-card-muted rounded-2xl p-4 space-y-2.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)} · ${esc(getArchitectureById(day.architectureId).name)}</div>
-                    <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase ${fb.completed ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-400'}">
-                      ${fb.completed ? (historyList.length > 1 ? `CONCLUÍDO (${historyList.length}x)` : 'CONCLUÍDO') : 'PENDENTE'}
-                    </span>
+                <div class="lab-card-muted rounded-xl p-4 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)} — ${esc(getArchitectureById(day.architectureId).name)}</span>
+                    <span class="text-[11px] font-mono text-slate-400">${fb.completed ? 'CONCLUÍDO' : 'PENDENTE'}</span>
                   </div>
-                  ${historyList.length > 0 ? `
-                    <div class="space-y-1.5">
-                      ${historyList.slice().reverse().map((item) => `
-                        <div class="bg-white/85 border border-slate-200 rounded-xl px-3 py-2 text-xs space-y-1">
-                          <div class="flex flex-wrap items-center justify-between gap-2 font-mono">
-                            <span class="font-bold text-sky-300">DATA REALIZADA: ${formatDateBR(item.performedDate)}</span>
-                            <span>PSE ALVO: <strong>${esc(day.rpeTarget)}</strong> · PSE REAL: <strong>${item.rpeReal !== '' ? item.rpeReal : '-'}</strong> · DOR: <strong>${item.soreness !== '' ? `${item.soreness}/10` : '-'}</strong></span>
-                          </div>
-                          <p class="text-slate-600">${item.note ? `RELATO DO ATLETA: "${esc(item.note)}"` : 'Sem relato adicional neste registro.'}</p>
-                        </div>
-                      `).join('')}
+                  ${history.length > 0 ? history.slice().reverse().map((h) => `
+                    <div class="text-xs bg-white/85 border border-slate-200 rounded-lg px-3 py-2">
+                      <strong class="font-mono text-sky-300">${formatDateBR(h.performedDate)}</strong> · PSE: <strong>${h.rpeReal !== '' ? h.rpeReal : '-'}</strong> · DOR: <strong>${h.soreness !== '' ? `${h.soreness}/10` : '-'}</strong>
+                      ${h.note ? `<div class="text-slate-700 mt-0.5">"${esc(h.note)}"</div>` : ''}
                     </div>
-                  ` : `
-                    <div class="flex flex-wrap gap-4 text-xs font-mono">
-                      ${fb.performedDate || fb.updatedAt ? `<span>DATA REALIZADA: <strong>${formatDateBR(fb.performedDate || fb.updatedAt)}</strong></span>` : ''}
-                      <span>PSE ALVO: <strong>${esc(day.rpeTarget)}</strong></span>
-                      <span>PSE REAL: <strong>${fb.rpeReal !== '' ? fb.rpeReal : '-'}</strong></span>
-                      <span>DOR MUSCULAR: <strong>${fb.soreness !== '' ? `${fb.soreness}/10` : '-'}</strong></span>
+                  `).join('') : (fb.note || fb.rpeReal !== '' || fb.updatedAt) ? `
+                    <div class="text-xs bg-white/85 border border-slate-200 rounded-lg px-3 py-2">
+                      <strong class="font-mono text-sky-300">${formatDateBR(fb.performedDate || fb.updatedAt)}</strong> · PSE: <strong>${fb.rpeReal !== '' ? fb.rpeReal : '-'}</strong> · DOR: <strong>${fb.soreness !== '' ? `${fb.soreness}/10` : '-'}</strong>
+                      ${fb.note ? `<div class="text-slate-700 mt-0.5">"${esc(fb.note)}"</div>` : ''}
                     </div>
-                    <p class="text-xs text-slate-300">${fb.note ? `RELATO DO ATLETA: "${esc(fb.note)}"` : 'Sem relato registrado pelo atleta neste dia.'}</p>
-                  `}
+                  ` : '<p class="text-xs text-slate-400 uppercase">SEM FEEDBACK ENVIADO PELO ALUNO AINDA.</p>'}
 
                   ${(fb.coachReplies || []).map((rep) => `
-                    <div class="text-xs bg-sky-500/10 border border-sky-400/30 rounded-lg px-3 py-2">
-                      <strong class="uppercase text-sky-300">TREINADOR (${formatDateBR(rep.date)}):</strong> ${esc(rep.text)}
+                    <div class="text-xs bg-sky-500/10 border border-sky-500/30 rounded-lg px-3 py-1.5">
+                      <strong class="text-sky-300 uppercase">TREINADOR (${formatDateBR(rep.date)}):</strong> ${esc(rep.text)}
                     </div>
                   `).join('')}
 
-                  <form onsubmit="addCoachReplyToDay(event, ${dIdx})" class="flex gap-2 pt-1">
-                    <input name="replyText" type="text" placeholder="Responder feedback ao atleta..." class="lab-input text-xs flex-1" required />
+                  <form onsubmit="submitCoachReply(event, '${day.dayKey}')" class="flex gap-2 pt-1">
+                    <input name="replyText" type="text" placeholder="Responder ao feedback do aluno..." class="lab-input text-xs flex-1" required />
                     <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase">RESPONDER</button>
                   </form>
                 </div>
@@ -4597,20 +4646,47 @@
       `;
     }
 
-    window.addCoachReplyToDay = function (event, dayIdx) {
+    window.submitCoachReply = function (event, dayKey) {
       event.preventDefault();
       const wk = getActiveWeek();
-      const input = event.target.elements.replyText;
-      const text = String(input?.value || '').trim();
-      if (!text) return;
-      wk.days[dayIdx].feedback.coachReplies = wk.days[dayIdx].feedback.coachReplies || [];
-      wk.days[dayIdx].feedback.coachReplies.push({
-        id: uid('rep'),
-        date: getLocalDateISO(),
-        text
-      });
+      const day = wk?.days.find((d) => d.dayKey === dayKey);
+      const text = String(event.target.elements.replyText?.value || '').trim();
+      if (!day || !text) return;
+      day.feedback.coachReplies = day.feedback.coachReplies || [];
+      day.feedback.coachReplies.push({ id: uid('rep'), date: getLocalDateISO(), text });
       persistState(true);
       renderFeedbacksTab();
+    };
+
+    window.restoreExcludedDay = function (dayIdx) {
+      const wk = getActiveWeek();
+      if (!wk?.days[dayIdx]) return;
+      wk.days[dayIdx].excludedDay = false;
+      persistState(true);
+      renderSemanalTab();
+    };
+
+    window.restoreAllExcludedDays = function () {
+      const wk = getActiveWeek();
+      if (!wk) return;
+      wk.days.forEach((d) => { d.excludedDay = false; });
+      persistState(true);
+      renderSemanalTab();
+    };
+
+    window.swapWeekDays = function (fromIdx, toIdx) {
+      const wk = getActiveWeek();
+      if (!wk || !wk.days[fromIdx] || !wk.days[toIdx] || fromIdx === toIdx) return;
+      const dayA = wk.days[fromIdx];
+      const dayB = wk.days[toIdx];
+      const metaA = { key: dayA.dayKey, short: dayA.short, label: dayA.dayLabel };
+      const metaB = { key: dayB.dayKey, short: dayB.short, label: dayB.dayLabel };
+      const clonedForA = cloneDayPlanPayload(dayB, metaA);
+      const clonedForB = cloneDayPlanPayload(dayA, metaB);
+      wk.days[fromIdx] = { ...dayA, ...clonedForA };
+      wk.days[toIdx] = { ...dayB, ...clonedForB };
+      persistState(true);
+      renderApp();
     };
 
     function renderApp() {
