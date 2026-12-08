@@ -723,14 +723,6 @@
       return Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function parseDecimalInput(val) {
-      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
-      const cleaned = String(val ?? '').trim().replace(',', '.');
-      if (!cleaned) return 0;
-      const n = Number(cleaned);
-      return Number.isFinite(n) ? n : 0;
-    }
-
     function parseNumericOrRange(val) {
       if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
       const str = String(val ?? '').trim();
@@ -745,7 +737,7 @@
 
     function arithmeticMean(values) {
       const nums = (values || [])
-        .map((v) => parseDecimalInput(v))
+        .map((v) => Number(v))
         .filter((n) => Number.isFinite(n) && n > 0);
       if (nums.length === 0) return 0;
       const sum = nums.reduce((acc, n) => acc + n, 0);
@@ -772,68 +764,6 @@
       return [...DEFAULT_EXERCISE_LIBRARY, ...(state.customExerciseLibrary || [])];
     }
 
-    function isDayHasPlannedWorkout(day) {
-      if (!day) return false;
-      const hasExercises = Array.isArray(day.exercises) && day.exercises.length > 0;
-      const hasCardio = Boolean(day.cardio?.enabled);
-      const hasJumps = Math.max(0, Number(day.jumpsCount) || 0) > 0;
-      const isRestArch = Number(day.architectureId) === 8;
-      const hasDuration = Math.max(0, Number(day.durationMin) || 0) > 0 && !isRestArch;
-      return hasExercises || hasCardio || hasJumps || hasDuration;
-    }
-
-    function isDayExcluded(day) {
-      return Boolean(day?.excludedDay);
-    }
-
-    function getActiveDays(week) {
-      return (week?.days || []).filter((d) => !isDayExcluded(d));
-    }
-
-    function cloneDayPlanPayload(srcDay, targetDayObj) {
-      return {
-        dayKey: targetDayObj.key,
-        dayLabel: targetDayObj.label,
-        architectureId: Number(srcDay.architectureId) || 8,
-        objective: String(srcDay.objective ?? ''),
-        durationMin: Math.max(0, Number(srcDay.durationMin) || 0),
-        rpeTarget: String(srcDay.rpeTarget ?? '0'),
-        jumpsCount: Math.max(0, Number(srcDay.jumpsCount) || 0),
-        hiddenInPrint: false,
-        excludedDay: false,
-        notes: String(srcDay.notes ?? ''),
-        exercises: Array.isArray(srcDay.exercises)
-          ? srcDay.exercises.map((ex) => ({
-              id: uid('ex'),
-              name: String(ex.name || 'EXERCÍCIO'),
-              patternKey: ex.patternKey || classifyMovementPattern(ex.name || ''),
-              loadKg: Math.max(0, Number(ex.loadKg) || 0),
-              sets: Number(ex.sets) || 1,
-              reps: String(ex.reps ?? '8'),
-              rir: String(ex.rir ?? '2'),
-              vl: String(ex.vl ?? '-')
-            }))
-          : [],
-        cardio: {
-          enabled: Boolean(srcDay.cardio?.enabled),
-          modality: String(srcDay.cardio?.modality || 'cardio_hiit'),
-          durationMin: Math.max(0, Number(srcDay.cardio?.durationMin) || 20),
-          intensity: String(srcDay.cardio?.intensity || 'MODERADA-ALTA'),
-          notes: String(srcDay.cardio?.notes || '')
-        },
-        feedback: {
-          completed: Boolean(srcDay.feedback?.completed),
-          rpeReal: srcDay.feedback?.rpeReal ?? '',
-          soreness: srcDay.feedback?.soreness ?? '',
-          note: String(srcDay.feedback?.note ?? ''),
-          updatedAt: String(srcDay.feedback?.updatedAt ?? ''),
-          coachReplies: Array.isArray(srcDay.feedback?.coachReplies)
-            ? srcDay.feedback.coachReplies.map((r) => ({ ...r, id: uid('rep') }))
-            : []
-        }
-      };
-    }
-
     function createDayPlan(dayObj, index = 0) {
       const defaultArch = index === 0 ? 1 : index === 1 ? 3 : index === 2 ? 9 : index === 3 ? 4 : index === 4 ? 5 : 8;
       return {
@@ -844,7 +774,6 @@
         durationMin: index < 5 ? 65 : 35,
         rpeTarget: index < 5 ? '7' : '4',
         jumpsCount: index === 0 || index === 3 ? 24 : 0,
-        hiddenInPrint: false,
         notes: '',
         exercises: [],
         cardio: {
@@ -997,17 +926,6 @@
                   text: String(r.text || '')
                 }))
               : [];
-            const historyLogs = Array.isArray(fbSrc.history)
-              ? fbSrc.history.map((h) => ({
-                  id: h.id || uid('fbh'),
-                  performedDate: String(h.performedDate || getLocalDateISO()),
-                  completed: Boolean(h.completed),
-                  rpeReal: h.rpeReal === '' || h.rpeReal === undefined ? '' : Number(h.rpeReal),
-                  soreness: h.soreness === '' || h.soreness === undefined ? '' : Number(h.soreness),
-                  note: String(h.note ?? ''),
-                  updatedAt: String(h.updatedAt || h.performedDate || getLocalDateISO())
-                }))
-              : [];
 
             const rawRpe = src.rpeTarget !== undefined && src.rpeTarget !== null && String(src.rpeTarget).trim() !== ''
               ? String(src.rpeTarget).trim()
@@ -1020,8 +938,6 @@
               durationMin: Math.max(0, Number(src.durationMin) || 0),
               rpeTarget: rawRpe,
               jumpsCount: Math.max(0, Number(src.jumpsCount) || 0),
-              hiddenInPrint: Boolean(src.hiddenInPrint),
-              excludedDay: Boolean(src.excludedDay),
               notes: String(src.notes ?? ''),
               exercises: exList,
               cardio: {
@@ -1033,12 +949,10 @@
               },
               feedback: {
                 completed: Boolean(fbSrc.completed),
-                performedDate: String(fbSrc.performedDate || fbSrc.updatedAt || ''),
                 rpeReal: fbSrc.rpeReal === '' || fbSrc.rpeReal === undefined ? '' : Number(fbSrc.rpeReal),
                 soreness: fbSrc.soreness === '' || fbSrc.soreness === undefined ? '' : Number(fbSrc.soreness),
                 note: String(fbSrc.note ?? ''),
                 updatedAt: String(fbSrc.updatedAt ?? ''),
-                history: historyLogs,
                 coachReplies: replies
               }
             };
@@ -1095,13 +1009,13 @@
               age: Math.max(10, Math.min(100, Number(sk.age) || 25)),
               protocol: sk.protocol === '3folds' ? '3folds' : '7folds',
               folds: {
-                chest: parseDecimalInput(sk.folds?.chest),
-                midaxillary: parseDecimalInput(sk.folds?.midaxillary),
-                triceps: parseDecimalInput(sk.folds?.triceps),
-                subscapular: parseDecimalInput(sk.folds?.subscapular),
-                abdomen: parseDecimalInput(sk.folds?.abdomen),
-                suprailiac: parseDecimalInput(sk.folds?.suprailiac),
-                thigh: parseDecimalInput(sk.folds?.thigh)
+                chest: Number(sk.folds?.chest) || 0,
+                midaxillary: Number(sk.folds?.midaxillary) || 0,
+                triceps: Number(sk.folds?.triceps) || 0,
+                subscapular: Number(sk.folds?.subscapular) || 0,
+                abdomen: Number(sk.folds?.abdomen) || 0,
+                suprailiac: Number(sk.folds?.suprailiac) || 0,
+                thigh: Number(sk.folds?.thigh) || 0
               },
               notes: String(sk.notes || '')
             }))
@@ -1289,6 +1203,7 @@
     let exerciseChartInstance = null;
     let jtsWeeklyChartInstance = null;
     let jtsDailyChartInstance = null;
+    let jtsSideComparisonChartInstance = null;
     let jtsSelectedChartWeekId = null;
     let printMode = 'table';
     let jtsDraft = null;
@@ -1581,27 +1496,8 @@
       return baseLoad + cardioLoad;
     }
 
-    function computeDayPlyoJumps(day) {
-      if (!day || !Array.isArray(day.exercises)) return 0;
-      let plyoSum = 0;
-      day.exercises.forEach((ex) => {
-        const isPlyo = ex.patternKey === 'pliometria' || classifyMovementPattern(ex.name || '') === 'pliometria';
-        if (!isPlyo) return;
-        const sets = Math.max(0, Number(ex.sets) || 0);
-        const repsNum = parseNumericOrRange(ex.reps);
-        plyoSum += Math.round(sets * repsNum);
-      });
-      return plyoSum;
-    }
-
-    function computeDayTotalJumps(day) {
-      const manualJumps = Math.max(0, Number(day?.jumpsCount) || 0);
-      return manualJumps + computeDayPlyoJumps(day);
-    }
-
     function computeWeekMetrics(week) {
-      const activeDays = getActiveDays(week);
-      const dailyLoads = activeDays.map((d) => computeDaySrpe(d));
+      const dailyLoads = (week?.days || []).map((d) => computeDaySrpe(d));
       const totalSrpe = dailyLoads.reduce((a, b) => a + b, 0);
       const meanLoad = dailyLoads.length ? totalSrpe / dailyLoads.length : 0;
       const variance = dailyLoads.length
@@ -1616,8 +1512,8 @@
       let totalJumps = 0;
       let totalCardioMin = 0;
 
-      activeDays.forEach((d) => {
-        totalJumps += computeDayTotalJumps(d);
+      (week?.days || []).forEach((d) => {
+        totalJumps += Math.max(0, Number(d.jumpsCount) || 0);
         if (d.cardio?.enabled) totalCardioMin += Math.max(0, Number(d.cardio.durationMin) || 0);
         (d.exercises || []).forEach((ex) => {
           const sets = Math.max(0, Number(ex.sets) || 0);
@@ -1777,6 +1673,7 @@
       const errEl = document.getElementById('coachLoginError');
       const pin = String(input?.value || '').trim();
       const savedCoachHash = localStorage.getItem(COACH_PIN_KEY);
+      const expectedHash = savedCoachHash || DEFAULT_COACH_PIN;
       const valid = savedCoachHash ? (pin === savedCoachHash || pin === DEFAULT_COACH_PIN) : (pin === DEFAULT_COACH_PIN);
       if (valid) {
         coachAuthenticated = true;
@@ -1961,12 +1858,10 @@
             </select>
           </div>
 
-          <div class="flex flex-col gap-4">
-            ${wk.days.filter((d) => !isDayExcluded(d)).map((day) => {
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${wk.days.map((day) => {
               const arch = getArchitectureById(day.architectureId);
               const fb = day.feedback;
-              const hasActivity = isDayHasPlannedWorkout(day);
-              const historyList = Array.isArray(fb.history) ? fb.history : [];
               return `
                 <div class="lab-card-muted rounded-2xl p-4 space-y-3">
                   <div class="flex items-center justify-between gap-2">
@@ -1975,7 +1870,7 @@
                       <div class="text-sm font-bold text-slate-100 uppercase">${esc(arch.name)}</div>
                     </div>
                     <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${fb.completed ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
-                      ${fb.completed ? 'CONCLUÍDO' : (hasActivity ? `${day.durationMin} MIN · PSE ${esc(day.rpeTarget)}` : 'SEM ATIVIDADE')}
+                      ${fb.completed ? 'CONCLUÍDO' : `${day.durationMin} MIN · PSE ${esc(day.rpeTarget)}`}
                     </span>
                   </div>
 
@@ -2003,67 +1898,32 @@
 
                   ${day.notes ? `<p class="text-xs text-slate-400 italic">OBS. TREINADOR: ${esc(day.notes)}</p>` : ''}
 
-                  ${hasActivity ? `
-                    <form onsubmit="submitStudentDayFeedback(event, '${day.dayKey}')" class="border-t border-slate-800/70 pt-3 space-y-2.5">
-                      <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-[10px] font-bold uppercase text-slate-400">REGISTRAR REALIZAÇÃO DO TREINO</span>
-                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
-                          <input name="completed" type="checkbox" checked class="accent-sky-400" />
-                          TREINO CONCLUÍDO
-                        </label>
-                      </div>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div>
-                          <label class="block text-[10px] uppercase text-slate-400">DATA DO TREINO</label>
-                          <input name="performedDate" type="date" value="${getLocalDateISO()}" class="lab-input text-xs py-1" required />
-                        </div>
-                        <div>
-                          <label class="block text-[10px] uppercase text-slate-400">PSE REAL (0–10)</label>
-                          <input name="rpeReal" type="text" inputmode="decimal" class="lab-input text-xs py-1" placeholder="Ex.: 7,5" />
-                        </div>
-                        <div>
-                          <label class="block text-[10px] uppercase text-slate-400">DOR MUSCULAR (0–10)</label>
-                          <input name="soreness" type="text" inputmode="decimal" class="lab-input text-xs py-1" placeholder="Ex.: 3" />
-                        </div>
-                      </div>
-                      <input name="note" type="text" class="lab-input text-xs py-1" placeholder="Como você se sentiu na sessão?" />
-                      <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase w-full py-1.5">+ SALVAR REGISTRO DO TREINO</button>
-
-                      ${historyList.length > 0 ? `
-                        <div class="pt-2 space-y-1.5">
-                          <div class="text-[10px] font-bold uppercase text-slate-400">HISTÓRICO DE TREINOS REALIZADOS (${historyList.length})</div>
-                          ${historyList.slice().reverse().map((item) => `
-                            <div class="text-xs bg-white/85 border border-slate-200 rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                              <div>
-                                <strong class="font-mono text-sky-300">${formatDateBR(item.performedDate)}</strong>
-                                <span class="ml-1.5 font-semibold uppercase text-emerald-300">${item.completed ? '· CONCLUÍDO' : '· PARCIAL'}</span>
-                                ${item.note ? `<div class="text-slate-600 mt-0.5">"${esc(item.note)}"</div>` : ''}
-                              </div>
-                              <div class="text-[11px] font-mono text-slate-500 shrink-0">
-                                PSE: <strong>${item.rpeReal !== '' ? item.rpeReal : '-'}</strong> · DOR: <strong>${item.soreness !== '' ? `${item.soreness}/10` : '-'}</strong>
-                              </div>
-                            </div>
-                          `).join('')}
-                        </div>
-                      ` : (fb.updatedAt || fb.note || fb.rpeReal !== '') ? `
-                        <div class="text-xs bg-white/85 border border-slate-200 rounded-lg px-3 py-2">
-                          <strong class="font-mono text-sky-300">${formatDateBR(fb.performedDate || fb.updatedAt)}</strong> ·
-                          PSE: <strong>${fb.rpeReal !== '' ? fb.rpeReal : '-'}</strong> · DOR: <strong>${fb.soreness !== '' ? `${fb.soreness}/10` : '-'}</strong>
-                          ${fb.note ? `<div class="text-slate-600 mt-0.5">"${esc(fb.note)}"</div>` : ''}
-                        </div>
-                      ` : ''}
-
-                      ${(fb.coachReplies || []).map((rep) => `
-                        <div class="text-[11px] bg-sky-950/35 border border-sky-500/25 rounded-lg px-2.5 py-1.5">
-                          <strong class="text-sky-300 uppercase">RESPOSTA DO TREINADOR (${formatDateBR(rep.date)}):</strong> ${esc(rep.text)}
-                        </div>
-                      `).join('')}
-                    </form>
-                  ` : `
-                    <div class="border-t border-slate-800/70 pt-2.5 text-[11px] text-slate-400 uppercase">
-                      SEM ATIVIDADE PROGRAMADA NESTE DIA (FEEDBACK DISPONÍVEL APENAS EM DIAS COM ATIVIDADE).
+                  <form onsubmit="submitStudentDayFeedback(event, '${day.dayKey}')" class="border-t border-slate-800/70 pt-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-bold uppercase text-slate-400">FEEDBACK PÓS-TREINO</span>
+                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                        <input name="completed" type="checkbox" ${fb.completed ? 'checked' : ''} class="accent-sky-400" />
+                        TREINO CONCLUÍDO
+                      </label>
                     </div>
-                  `}
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-[10px] uppercase text-slate-400">PSE REAL (0–10)</label>
+                        <input name="rpeReal" type="number" step="0.5" min="0" max="10" value="${esc(fb.rpeReal)}" class="lab-input text-xs py-1" placeholder="Ex.: 7.5" />
+                      </div>
+                      <div>
+                        <label class="block text-[10px] uppercase text-slate-400">DOR MUSCULAR (0–10)</label>
+                        <input name="soreness" type="number" step="1" min="0" max="10" value="${esc(fb.soreness)}" class="lab-input text-xs py-1" placeholder="Ex.: 3" />
+                      </div>
+                    </div>
+                    <input name="note" type="text" value="${esc(fb.note)}" class="lab-input text-xs py-1" placeholder="Como você se sentiu na sessão?" />
+                    ${(fb.coachReplies || []).map((rep) => `
+                      <div class="text-[11px] bg-sky-950/35 border border-sky-500/25 rounded-lg px-2.5 py-1.5">
+                        <strong class="text-sky-300 uppercase">RESPOSTA DO TREINADOR (${formatDateBR(rep.date)}):</strong> ${esc(rep.text)}
+                      </div>
+                    `).join('')}
+                    <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase w-full py-1.5">ENVIAR FEEDBACK</button>
+                  </form>
                 </div>
               `;
             }).join('')}
@@ -2085,43 +1945,13 @@
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
       const day = wk?.days.find((d) => d.dayKey === dayKey);
-      if (!day || !isDayHasPlannedWorkout(day)) return;
+      if (!day) return;
       const form = event.target;
-      const performedDate = String(form.elements.performedDate?.value || getLocalDateISO());
-      const completed = Boolean(form.elements.completed?.checked);
-      const rpeReal = form.elements.rpeReal?.value.trim() !== '' ? parseDecimalInput(form.elements.rpeReal.value) : '';
-      const soreness = form.elements.soreness?.value.trim() !== '' ? parseDecimalInput(form.elements.soreness.value) : '';
-      const note = String(form.elements.note?.value || '').trim();
-
-      day.feedback.history = Array.isArray(day.feedback.history) ? day.feedback.history : [];
-      if (day.feedback.history.length === 0 && (day.feedback.updatedAt || day.feedback.note || day.feedback.rpeReal !== '')) {
-        day.feedback.history.push({
-          id: uid('fbh'),
-          performedDate: day.feedback.performedDate || day.feedback.updatedAt || getLocalDateISO(),
-          completed: Boolean(day.feedback.completed),
-          rpeReal: day.feedback.rpeReal,
-          soreness: day.feedback.soreness,
-          note: day.feedback.note || '',
-          updatedAt: day.feedback.updatedAt || getLocalDateISO()
-        });
-      }
-
-      day.feedback.history.push({
-        id: uid('fbh'),
-        performedDate,
-        completed,
-        rpeReal,
-        soreness,
-        note,
-        updatedAt: getLocalDateISO()
-      });
-
-      day.feedback.completed = completed;
-      day.feedback.performedDate = performedDate;
-      day.feedback.rpeReal = rpeReal;
-      day.feedback.soreness = soreness;
-      day.feedback.note = note;
-      day.feedback.updatedAt = performedDate;
+      day.feedback.completed = Boolean(form.elements.completed?.checked);
+      day.feedback.rpeReal = form.elements.rpeReal?.value !== '' ? Number(form.elements.rpeReal.value) : '';
+      day.feedback.soreness = form.elements.soreness?.value !== '' ? Number(form.elements.soreness.value) : '';
+      day.feedback.note = String(form.elements.note?.value || '');
+      day.feedback.updatedAt = getLocalDateISO();
       persistState(true);
       renderApp();
     };
@@ -2247,9 +2077,6 @@
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
       const metrics = computeWeekMetrics(wk);
-      const excludedDays = wk.days
-        .map((d, idx) => ({ day: d, idx }))
-        .filter(({ day }) => isDayExcluded(day));
       const main = document.getElementById('mainContent');
 
       main.innerHTML = `
@@ -2257,7 +2084,7 @@
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
               <h2 class="lab-heading text-lg">02 · CONTROLE SEMANAL DE CARGA (sRPE, MONOTONIA & STRAIN)</h2>
-              <p class="lab-subtitle">PLANEJAMENTO DOS 7 DIAS DO MICROCICLO, TROCA DE DIAS E INDICADORES DE CARGA INTERNA</p>
+              <p class="lab-subtitle">PLANEJAMENTO DOS 7 DIAS DO MICROCICLO E INDICADORES DE CARGA INTERNA</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select onchange="selectStudentWeek(this.value)" class="lab-select text-xs font-semibold max-w-[260px]">
@@ -2306,24 +2133,6 @@
             </div>
           </div>
 
-          ${excludedDays.length > 0 ? `
-            <div class="lab-card-muted rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 border-amber-400/40">
-              <div class="text-xs font-bold uppercase text-amber-300">
-                DIAS EXCLUÍDOS / OCULTOS NESTA SEMANA (${excludedDays.length}):
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                ${excludedDays.map(({ day, idx }) => `
-                  <button type="button" onclick="restoreExcludedDay(${idx})" class="lab-btn lab-btn-emerald text-[11px] py-1 px-2.5 uppercase">
-                    + RETORNAR ${esc(day.dayLabel)}
-                  </button>
-                `).join('')}
-                <button type="button" onclick="restoreAllExcludedDays()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase">
-                  RETORNAR TODOS
-                </button>
-              </div>
-            </div>
-          ` : ''}
-
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -2335,46 +2144,32 @@
                   <th class="py-2 px-2 w-28">PSE ALVO</th>
                   <th class="py-2 px-2 w-24">SALTOS</th>
                   <th class="py-2 px-2 text-right">sRPE DIA</th>
-                  <th class="py-2 px-2 text-right">DIA / TROCA</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800/70">
-                ${wk.days.map((day, dIdx) => {
-                  if (isDayExcluded(day)) return '';
-                  const hasWorkout = isDayHasPlannedWorkout(day);
-                  return `
-                    <tr>
-                      <td class="py-2 px-2 font-bold uppercase text-slate-100 whitespace-nowrap">
-                        <div>${esc(day.dayLabel)}</div>
-                        ${!hasWorkout ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-slate-800 text-slate-400">SEM TREINO</span>` : ''}
-                      </td>
-                      <td class="py-2 px-2">
-                        <select onchange="updateDayField(${dIdx}, 'architectureId', Number(this.value))" class="lab-select text-xs font-semibold">
-                          ${ARCHITECTURES.map((a) => `<option value="${a.id}" ${a.id === day.architectureId ? 'selected' : ''}>${a.id}. ${esc(a.name)}</option>`).join('')}
-                        </select>
-                      </td>
-                      <td class="py-2 px-2">
-                        <input type="text" value="${esc(day.objective)}" onchange="updateDayField(${dIdx}, 'objective', this.value)" class="lab-input text-xs" />
-                      </td>
-                      <td class="py-2 px-2">
-                        <input type="number" min="0" value="${day.durationMin}" onchange="updateDayField(${dIdx}, 'durationMin', Number(this.value))" class="lab-input text-xs font-mono" />
-                      </td>
-                      <td class="py-2 px-2">
-                        <input type="text" value="${esc(day.rpeTarget)}" onchange="updateDayField(${dIdx}, 'rpeTarget', this.value)" placeholder="Ex.: 7 a 8" class="lab-input text-xs font-mono" />
-                      </td>
-                      <td class="py-2 px-2">
-                        <input type="number" min="0" value="${day.jumpsCount}" onchange="updateDayField(${dIdx}, 'jumpsCount', Number(this.value))" class="lab-input text-xs font-mono" title="Saltos manuais extras" />
-                        ${computeDayPlyoJumps(day) > 0 ? `<div class="text-[10px] font-mono font-bold text-sky-300 mt-0.5">+${computeDayPlyoJumps(day)} plio (${computeDayTotalJumps(day)})</div>` : ''}
-                      </td>
-                      <td class="py-2 px-2 text-right font-mono font-bold text-sky-300 whitespace-nowrap">${computeDaySrpe(day)} UA</td>
-                      <td class="py-2 px-2 text-right whitespace-nowrap">
-                        <button type="button" onclick="excludeWeekDay(${dIdx})" title="${hasWorkout ? 'Excluir/ocultar dia da semana' : 'Excluir dia sem treino programado'}" class="lab-btn lab-btn-danger text-[10px] py-1 px-2 uppercase">
-                          EXCLUIR
-                        </button>
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
+                ${wk.days.map((day, dIdx) => `
+                  <tr>
+                    <td class="py-2 px-2 font-bold uppercase text-slate-100">${esc(day.dayLabel)}</td>
+                    <td class="py-2 px-2">
+                      <select onchange="updateDayField(${dIdx}, 'architectureId', Number(this.value))" class="lab-select text-xs font-semibold">
+                        ${ARCHITECTURES.map((a) => `<option value="${a.id}" ${a.id === day.architectureId ? 'selected' : ''}>${a.id}. ${esc(a.name)}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td class="py-2 px-2">
+                      <input type="text" value="${esc(day.objective)}" onchange="updateDayField(${dIdx}, 'objective', this.value)" class="lab-input text-xs" />
+                    </td>
+                    <td class="py-2 px-2">
+                      <input type="number" min="0" value="${day.durationMin}" onchange="updateDayField(${dIdx}, 'durationMin', Number(this.value))" class="lab-input text-xs font-mono" />
+                    </td>
+                    <td class="py-2 px-2">
+                      <input type="text" value="${esc(day.rpeTarget)}" onchange="updateDayField(${dIdx}, 'rpeTarget', this.value)" placeholder="Ex.: 7 a 8" class="lab-input text-xs font-mono" />
+                    </td>
+                    <td class="py-2 px-2">
+                      <input type="number" min="0" value="${day.jumpsCount}" onchange="updateDayField(${dIdx}, 'jumpsCount', Number(this.value))" class="lab-input text-xs font-mono" />
+                    </td>
+                    <td class="py-2 px-2 text-right font-mono font-bold text-sky-300">${computeDaySrpe(day)} UA</td>
+                  </tr>
+                `).join('')}
               </tbody>
             </table>
           </div>
@@ -2382,70 +2177,20 @@
       `;
     }
 
-    window.excludeWeekDay = function (dayIdx) {
-      const wk = getActiveWeek();
-      if (!wk || !wk.days[dayIdx]) return;
-      const activeCount = getActiveDays(wk).length;
-      if (activeCount <= 1) {
-        alert('É PRECISO MANTER PELO MENOS UM DIA ATIVO NA SEMANA.');
-        return;
-      }
-      wk.days[dayIdx].excludedDay = true;
-      persistState(true);
-      if (state.activeTab === 'microciclo') {
-        renderMicrocicloTab();
-      } else {
-        renderSemanalTab();
-      }
-    };
     window.updateWeekMeta = function (field, value) {
       const wk = getActiveWeek();
-      if (!wk || !field) return;
-      if (field === 'title') {
-        wk.title = String(value ?? '').toUpperCase();
-      } else if (field === 'startDate') {
-        wk.startDate = String(value ?? getLocalDateISO());
-      } else {
-        wk[field] = value;
-      }
+      if (!wk) return;
+      wk[field] = value;
       persistState(true);
+      renderSemanalTab();
     };
 
-    window.updateDayField = function (dayIdx, field, value) {
+    window.updateDayField = function (dayIndex, field, value) {
       const wk = getActiveWeek();
-      const day = wk?.days?.[dayIdx];
-      if (!day || !field) return;
-
-      if (field === 'architectureId') {
-        day.architectureId = Number(value) || 1;
-        persistState(true);
-        renderSemanalTab();
-        return;
-      }
-
-      if (field === 'durationMin' || field === 'jumpsCount') {
-        day[field] = Math.max(0, Number(value) || 0);
-        persistState(true);
-        if (state.activeTab === 'semanal') renderSemanalTab();
-        return;
-      }
-
-      if (field === 'rpeTarget') {
-        day.rpeTarget = String(value ?? '').trim() || '0';
-        persistState(true);
-        if (state.activeTab === 'semanal') renderSemanalTab();
-        return;
-      }
-
-      if (field === 'hiddenInPrint') {
-        day.hiddenInPrint = Boolean(value);
-        persistState(true);
-        if (state.activeTab === 'microciclo') renderMicrocicloTab();
-        return;
-      }
-
-      day[field] = value;
+      if (!wk || !wk.days[dayIndex]) return;
+      wk.days[dayIndex][field] = value;
       persistState(true);
+      renderSemanalTab();
     };
 
     window.addNewWeek = function () {
@@ -2496,25 +2241,15 @@
 
           <div class="space-y-4">
             ${wk.days.map((day, dIdx) => {
-              if (isDayExcluded(day)) return '';
               const arch = getArchitectureById(day.architectureId);
-              const hasWorkout = isDayHasPlannedWorkout(day);
               return `
-                <div class="lab-card-muted rounded-2xl p-4 space-y-3 ${day.hiddenInPrint ? 'opacity-80' : ''}">
+                <div class="lab-card-muted rounded-2xl p-4 space-y-3">
                   <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                     <div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)}</span>
-                        ${!hasWorkout ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-800 text-slate-400">SEM TREINO PROGRAMADO</span>` : ''}
-                      </div>
+                      <span class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)}</span>
                       <h3 class="text-sm font-bold text-slate-100 uppercase">${arch.id}. ${esc(arch.name)}</h3>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                      <select onchange="swapWeekDays(${dIdx}, Number(this.value)); this.selectedIndex = 0;" title="Mover/trocar este dia com outro dia da semana" class="lab-select text-xs max-w-[140px]">
-                        <option value="">TROCAR DIA...</option>
-                        ${wk.days.map((other, oIdx) => oIdx !== dIdx ? `<option value="${oIdx}">COM ${esc(other.short)}</option>` : '').join('')}
-                      </select>
-                      <button type="button" onclick="excludeWeekDay(${dIdx})" class="lab-btn lab-btn-danger text-xs uppercase">EXCLUIR DIA</button>
                       <select id="libSelect_${dIdx}" class="lab-select text-xs max-w-xs">
                         <option value="">+ BIBLIOTECA DE EXERCÍCIOS...</option>
                         ${lib.map((item, idx) => `<option value="${idx}">[${esc(item.category)}] ${esc(item.name)}</option>`).join('')}
@@ -2529,7 +2264,6 @@
                       <table class="w-full text-left border-collapse text-xs">
                         <thead>
                           <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
-                            <th class="py-1.5 px-2 w-16">ORDEM</th>
                             <th class="py-1.5 px-2">EXERCÍCIO</th>
                             <th class="py-1.5 px-2">PADRÃO DE MOVIMENTO</th>
                             <th class="py-1.5 px-2 w-24">CARGA (KG)</th>
@@ -2543,12 +2277,6 @@
                         <tbody class="divide-y divide-slate-800/70">
                           ${day.exercises.map((ex, eIdx) => `
                             <tr>
-                              <td class="py-1.5 px-2 whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1">
-                                  <button type="button" onclick="moveExercise(${dIdx}, ${eIdx}, -1)" ${eIdx === 0 ? 'disabled' : ''} title="Mover exercício para cima" class="lab-btn lab-btn-ghost text-[10px] py-1 px-1.5">▲</button>
-                                  <button type="button" onclick="moveExercise(${dIdx}, ${eIdx}, 1)" ${eIdx === day.exercises.length - 1 ? 'disabled' : ''} title="Mover exercício para baixo" class="lab-btn lab-btn-ghost text-[10px] py-1 px-1.5">▼</button>
-                                </div>
-                              </td>
                               <td class="py-1.5 px-2">
                                 <input type="text" value="${esc(ex.name)}" onchange="updateExerciseField(${dIdx}, ${eIdx}, 'name', this.value)" class="lab-input text-xs font-semibold" />
                               </td>
@@ -2583,24 +2311,18 @@
                     </div>
                   ` : ''}
 
-                  <div class="pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-3">
-                      <label class="inline-flex items-center gap-1.5 text-xs font-bold uppercase cursor-pointer">
-                        <input type="checkbox" ${day.cardio?.enabled ? 'checked' : ''} onchange="toggleDayCardio(${dIdx}, this.checked)" class="accent-sky-400" />
-                        INCLUIR CARDIO
-                      </label>
-                      ${day.cardio?.enabled ? `
-                        <select onchange="updateDayCardio(${dIdx}, 'modality', this.value)" class="lab-select text-xs max-w-xs">
-                          ${CARDIO_MODALITIES.map((cm) => `<option value="${cm.id}" ${cm.id === day.cardio.modality ? 'selected' : ''}>${esc(cm.label)}</option>`).join('')}
-                        </select>
-                        <input type="number" min="1" value="${day.cardio.durationMin}" onchange="updateDayCardio(${dIdx}, 'durationMin', Number(this.value))" class="lab-input text-xs w-24 font-mono" placeholder="Min" />
-                        <input type="text" value="${esc(day.cardio.intensity)}" onchange="updateDayCardio(${dIdx}, 'intensity', this.value)" class="lab-input text-xs max-w-xs" placeholder="Intensidade / Zona" />
-                      ` : ''}
-                    </div>
-                    <label class="inline-flex items-center gap-1.5 text-xs font-bold uppercase cursor-pointer text-slate-300">
-                      <input type="checkbox" ${day.hiddenInPrint ? 'checked' : ''} onchange="updateDayField(${dIdx}, 'hiddenInPrint', this.checked)" class="accent-sky-400" />
-                      OCULTAR ESTE DIA NA IMPRESSÃO / CARDS
+                  <div class="pt-2 border-t border-slate-800/70 flex flex-wrap items-center gap-3">
+                    <label class="inline-flex items-center gap-1.5 text-xs font-bold uppercase cursor-pointer">
+                      <input type="checkbox" ${day.cardio?.enabled ? 'checked' : ''} onchange="toggleDayCardio(${dIdx}, this.checked)" class="accent-sky-400" />
+                      INCLUIR CARDIO
                     </label>
+                    ${day.cardio?.enabled ? `
+                      <select onchange="updateDayCardio(${dIdx}, 'modality', this.value)" class="lab-select text-xs max-w-xs">
+                        ${CARDIO_MODALITIES.map((cm) => `<option value="${cm.id}" ${cm.id === day.cardio.modality ? 'selected' : ''}>${esc(cm.label)}</option>`).join('')}
+                      </select>
+                      <input type="number" min="1" value="${day.cardio.durationMin}" onchange="updateDayCardio(${dIdx}, 'durationMin', Number(this.value))" class="lab-input text-xs w-24 font-mono" placeholder="Min" />
+                      <input type="text" value="${esc(day.cardio.intensity)}" onchange="updateDayCardio(${dIdx}, 'intensity', this.value)" class="lab-input text-xs max-w-xs" placeholder="Intensidade / Zona" />
+                    ` : ''}
                   </div>
                 </div>
               `;
@@ -2627,7 +2349,6 @@
         rir: item.rir,
         vl: item.vl
       });
-      wk.days[dayIdx].hiddenInPrint = false;
       persistState(true);
       renderMicrocicloTab();
     };
@@ -2644,7 +2365,6 @@
         rir: '2',
         vl: '10%'
       });
-      wk.days[dayIdx].hiddenInPrint = false;
       persistState(true);
       renderMicrocicloTab();
     };
@@ -2655,19 +2375,6 @@
       if (!ex) return;
       ex[field] = value;
       persistState(true);
-    };
-
-    window.moveExercise = function (dayIdx, exIdx, direction) {
-      const wk = getActiveWeek();
-      const list = wk?.days[dayIdx]?.exercises;
-      if (!Array.isArray(list)) return;
-      const targetIdx = exIdx + direction;
-      if (exIdx < 0 || exIdx >= list.length || targetIdx < 0 || targetIdx >= list.length) return;
-      const temp = list[exIdx];
-      list[exIdx] = list[targetIdx];
-      list[targetIdx] = temp;
-      persistState(true);
-      renderMicrocicloTab();
     };
 
     window.removeExercise = function (dayIdx, exIdx) {
@@ -2699,7 +2406,6 @@
     window.toggleDayCardio = function (dayIdx, enabled) {
       const wk = getActiveWeek();
       wk.days[dayIdx].cardio.enabled = enabled;
-      if (enabled) wk.days[dayIdx].hiddenInPrint = false;
       persistState(true);
       renderMicrocicloTab();
     };
@@ -2712,11 +2418,11 @@
 
     function computeJacksonPollock(sex, age, protocol, folds) {
       const f = folds || {};
-      const sum7 = parseDecimalInput(f.chest) + parseDecimalInput(f.midaxillary) + parseDecimalInput(f.triceps) +
-        parseDecimalInput(f.subscapular) + parseDecimalInput(f.abdomen) + parseDecimalInput(f.suprailiac) + parseDecimalInput(f.thigh);
+      const sum7 = (Number(f.chest) || 0) + (Number(f.midaxillary) || 0) + (Number(f.triceps) || 0) +
+        (Number(f.subscapular) || 0) + (Number(f.abdomen) || 0) + (Number(f.suprailiac) || 0) + (Number(f.thigh) || 0);
       const sum3 = sex === 'M'
-        ? parseDecimalInput(f.chest) + parseDecimalInput(f.abdomen) + parseDecimalInput(f.thigh)
-        : parseDecimalInput(f.triceps) + parseDecimalInput(f.suprailiac) + parseDecimalInput(f.thigh);
+        ? (Number(f.chest) || 0) + (Number(f.abdomen) || 0) + (Number(f.thigh) || 0)
+        : (Number(f.triceps) || 0) + (Number(f.suprailiac) || 0) + (Number(f.thigh) || 0);
 
       const s = protocol === '3folds' ? sum3 : sum7;
       if (s <= 0) return { sum: 0, density: 0, bodyFatPct: 0 };
@@ -2792,8 +2498,8 @@
         }
       );
       el.textContent = calc.sum > 0
-        ? `SOMA: ${calc.sum} MM · DENSIDADE: ${calc.density} · % GORDURA: ${calc.bodyFatPct}%`
-        : 'SOMA: 0 MM · DENSIDADE: - · % GORDURA: -';
+        ? `SOMA: ${calc.sum} MM · DENSIDADE: ${calc.density} · % GORDURA (SIRI): ${calc.bodyFatPct}%`
+        : 'SOMA: 0 MM · DENSIDADE: - · % GORDURA (SIRI): -';
     };
 
     window.updateEccLivePreview = function (form) {
@@ -2801,8 +2507,8 @@
       const el = form.querySelector('#eccLiveSummary');
       if (!el) return;
       const f = form.elements;
-      const cmj = parseDecimalInput(f.cmjVal?.value);
-      const sj = parseDecimalInput(f.sjVal?.value);
+      const cmj = Number(f.cmjVal?.value) || 0;
+      const sj = Number(f.sjVal?.value) || 0;
       const unit = f.unit?.value || 'cm';
       const res = evaluateEccRatio(cmj, sj, unit);
       el.textContent = res.ratio > 0
@@ -2919,16 +2625,16 @@
                 <div><label class="block text-[10px] uppercase text-slate-400 mb-1">IDADE (ANOS)</label><input name="age" type="number" min="12" max="95" value="24" class="lab-input text-xs" /></div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">PEITORAL (MM)</label><input name="chest" type="text" inputmode="decimal" placeholder="Ex.: 12,5" class="lab-input text-xs font-mono" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">AXILAR MÉDIA</label><input name="midaxillary" type="text" inputmode="decimal" placeholder="Ex.: 8,5" class="lab-input text-xs font-mono" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TRÍCEPS (MM)</label><input name="triceps" type="text" inputmode="decimal" placeholder="Ex.: 17,2" class="lab-input text-xs font-mono" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SUBESCAPULAR</label><input name="subscapular" type="text" inputmode="decimal" placeholder="Ex.: 11,4" class="lab-input text-xs font-mono" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">ABDOMINAL (MM)</label><input name="abdomen" type="text" inputmode="decimal" placeholder="Ex.: 17,0" class="lab-input text-xs font-mono" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SUPRAILÍACA</label><input name="suprailiac" type="text" inputmode="decimal" placeholder="Ex.: 12,3" class="lab-input text-xs font-mono" /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">COXA MEDIAL</label><input name="thigh" type="text" inputmode="decimal" placeholder="Ex.: 21,5" class="lab-input text-xs font-mono" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">PEITORAL (MM)</label><input name="chest" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">AXILAR MÉDIA</label><input name="midaxillary" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TRÍCEPS (MM)</label><input name="triceps" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SUBESCAPULAR</label><input name="subscapular" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">ABDOMINAL (MM)</label><input name="abdomen" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SUPRAILÍACA</label><input name="suprailiac" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">COXA MEDIAL</label><input name="thigh" type="number" step="0.1" min="0" class="lab-input text-xs" /></div>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-                <span id="jpLiveSummary" class="font-mono font-bold text-sky-300">SOMA: 0 MM · DENSIDADE: - · % GORDURA: -</span>
+                <span id="jpLiveSummary" class="font-mono font-bold text-sky-300">SOMA: 0 MM · DENSIDADE: - · % GORDURA (SIRI): -</span>
                 <button type="submit" class="lab-btn lab-btn-emerald text-xs uppercase">+ SALVAR DOBRAS</button>
               </div>
             </form>
@@ -2978,8 +2684,8 @@
                     <option value="ms">TEMPO DE VOO (MS)</option>
                   </select>
                 </div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">CMJ</label><input name="cmjVal" type="text" inputmode="decimal" placeholder="Ex.: 26,5" class="lab-input text-xs font-mono" required /></div>
-                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SJ</label><input name="sjVal" type="text" inputmode="decimal" placeholder="Ex.: 22,3" class="lab-input text-xs font-mono" required /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">CMJ</label><input name="cmjVal" type="number" step="0.1" class="lab-input text-xs" required /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400 mb-1">SJ</label><input name="sjVal" type="number" step="0.1" class="lab-input text-xs" required /></div>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 text-xs">
                 <span id="eccLiveSummary" class="font-bold uppercase text-amber-300">TUE: - · RECOMENDAÇÃO AUTOMÁTICA: PREENCHA CMJ E SJ</span>
@@ -3137,8 +2843,7 @@
                       <option value="EXTENSÃO DE OMBRO (DELTOIDE POSTERIOR / DORSAL)">EXTENSÃO DE OMBRO (DELTOIDE POSTERIOR / DORSAL)</option>
                       <option value="ROTAÇÃO INTERNA DE OMBRO (SUBESCAPULAR)">ROTAÇÃO INTERNA DE OMBRO (SUBESCAPULAR)</option>
                       <option value="ROTAÇÃO EXTERNA DE OMBRO (INFRAESPINHAL / REDONDO MENOR)">ROTAÇÃO EXTERNA DE OMBRO (INFRAESPINHAL / REDONDO MENOR)</option>
-                      <option value="FLEXÃO DE COTOVELO (BÍCEPS / BRAQUIAL)">FLEXÃO DE COTOVELO (BÍCEPS / BRAQUIAL)</option>
-                      <option value="EXTENSÃO DE COTOVELO (TRÍCEPS BRAQUIAL)">EXTENSÃO DE COTOVELO (TRÍCEPS BRAQUIAL)</option>
+                      <option value="FLEXÃO / EXTENSÃO DE COTOVELO">FLEXÃO / EXTENSÃO DE COTOVELO</option>
                       <option value="FLEXÃO DE PUNHO (FLEXORES DO PUNHO)">FLEXÃO DE PUNHO (FLEXORES DO PUNHO)</option>
                       <option value="EXTENSÃO DE PUNHO (EXTENSORES DO PUNHO)">EXTENSÃO DE PUNHO (EXTENSORES DO PUNHO)</option>
                       <option value="DESVIO ULNAR / RADIAL DO PUNHO">DESVIO ULNAR / RADIAL DO PUNHO</option>
@@ -3244,13 +2949,13 @@
         age: Number(f.age.value) || 24,
         protocol: f.protocol.value === '3folds' ? '3folds' : '7folds',
         folds: {
-          chest: parseDecimalInput(f.chest.value),
-          midaxillary: parseDecimalInput(f.midaxillary.value),
-          triceps: parseDecimalInput(f.triceps.value),
-          subscapular: parseDecimalInput(f.subscapular.value),
-          abdomen: parseDecimalInput(f.abdomen.value),
-          suprailiac: parseDecimalInput(f.suprailiac.value),
-          thigh: parseDecimalInput(f.thigh.value)
+          chest: Number(f.chest.value) || 0,
+          midaxillary: Number(f.midaxillary.value) || 0,
+          triceps: Number(f.triceps.value) || 0,
+          subscapular: Number(f.subscapular.value) || 0,
+          abdomen: Number(f.abdomen.value) || 0,
+          suprailiac: Number(f.suprailiac.value) || 0,
+          thigh: Number(f.thigh.value) || 0
         },
         notes: String(f.notes?.value || '')
       });
@@ -3273,8 +2978,8 @@
         id: uid('ecc'),
         date: f.date.value || getLocalDateISO(),
         unit: f.unit.value === 'ms' ? 'ms' : 'cm',
-        cmjVal: parseDecimalInput(f.cmjVal.value),
-        sjVal: parseDecimalInput(f.sjVal.value),
+        cmjVal: Number(f.cmjVal.value) || 0,
+        sjVal: Number(f.sjVal.value) || 0,
         notes: ''
       });
       persistState(true);
@@ -3423,13 +3128,13 @@
 
       if (proto === 'SALTOS REPETIDOS / MÚLTIPLOS') {
         const list = Array.isArray(item.repeatedJumps) ? item.repeatedJumps : [];
-        const heights = list.map((r) => parseDecimalInput(r.heightCm)).filter((n) => Number.isFinite(n) && n > 0);
-        const powers = list.map((r) => parseDecimalInput(r.powerWatts)).filter((n) => Number.isFinite(n) && n > 0);
-        const flights = list.map((r) => parseDecimalInput(r.flightMs)).filter((n) => Number.isFinite(n) && n > 0);
-        const contacts = list.map((r) => parseDecimalInput(r.contactMs)).filter((n) => Number.isFinite(n) && n > 0);
+        const heights = list.map((r) => Number(r.heightCm)).filter((n) => Number.isFinite(n) && n > 0);
+        const powers = list.map((r) => Number(r.powerWatts)).filter((n) => Number.isFinite(n) && n > 0);
+        const flights = list.map((r) => Number(r.flightMs)).filter((n) => Number.isFinite(n) && n > 0);
+        const contacts = list.map((r) => Number(r.contactMs)).filter((n) => Number.isFinite(n) && n > 0);
         const count = Math.max(heights.length, powers.length, flights.length, contacts.length, list.filter((r) => r.heightCm !== '' || r.powerWatts !== '' || r.flightMs !== '' || r.contactMs !== '').length);
-        const totalPower = Number(powers.reduce((a, b) => a + b, 0).toFixed(2));
-        const meanPowerPerJump = powers.length > 0 ? Number((totalPower / powers.length).toFixed(2)) : 0;
+        const totalPower = Number(powers.reduce((a, b) => a + b, 0).toFixed(1));
+        const meanPowerPerJump = powers.length > 0 ? Number((totalPower / powers.length).toFixed(1)) : 0;
         const avgContactMs = arithmeticMean(contacts);
         const avgFlightMs = arithmeticMean(flights);
         const avgHeightCm = arithmeticMean(heights);
@@ -3450,18 +3155,18 @@
 
       if (proto === 'AVALIAÇÃO DE VELOCIDADE DE 10M') {
         const trials = Array.isArray(item.sprintTrials) ? item.sprintTrials : [];
-        const times = trials.map((t) => parseDecimalInput(t.timeSec)).filter((n) => Number.isFinite(n) && n > 0);
+        const times = trials.map((t) => Number(t.timeSec)).filter((n) => Number.isFinite(n) && n > 0);
         const speeds = trials.map((t) => {
-          const directSpeed = parseDecimalInput(t.speedMs);
+          const directSpeed = Number(t.speedMs);
           if (Number.isFinite(directSpeed) && directSpeed > 0) return directSpeed;
-          const sec = parseDecimalInput(t.timeSec);
+          const sec = Number(t.timeSec);
           if (Number.isFinite(sec) && sec > 0) return Number((10 / sec).toFixed(2));
           return 0;
         }).filter((n) => n > 0);
         const avgTimeSec = arithmeticMean(times);
         const avgSpeedMs = arithmeticMean(speeds);
-        const finalTime = parseDecimalInput(item.athleteFinalTime) > 0
-          ? parseDecimalInput(item.athleteFinalTime)
+        const finalTime = Number(item.athleteFinalTime) > 0
+          ? Number(item.athleteFinalTime)
           : (times.length > 0 ? Math.min(...times) : avgTimeSec);
         return {
           jumpCount: trials.length,
@@ -3501,33 +3206,32 @@
       }
       djMean = arithmeticMean(item.djTrials);
 
-      const contactMs = parseDecimalInput(item.contactTimeMs);
-      const flightMs = parseDecimalInput(item.flightTimeMs);
-      const powerW = parseDecimalInput(item.powerWatts);
+      const contactMs = Number(item.contactTimeMs) || 0;
+      const flightMs = Number(item.flightTimeMs) || 0;
+      const powerW = Number(item.powerWatts) || 0;
 
       const primaryHeight = proto === 'SQUAT JUMP (SJ)'
-        ? (sjMean || parseDecimalInput(item.sjCm))
+        ? (sjMean || Number(item.sjCm) || 0)
         : proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)'
-        ? (djMean || parseDecimalInput(item.djHeightCm))
-        : (cmjMean || parseDecimalInput(item.cmjCm));
+        ? (djMean || Number(item.djHeightCm) || 0)
+        : (cmjMean || Number(item.cmjCm) || 0);
 
-      const effectiveCmj = cmjMean || parseDecimalInput(item.cmjCm);
-      const effectiveSj = sjMean || parseDecimalInput(item.sjCm);
+      const effectiveCmj = cmjMean || Number(item.cmjCm) || 0;
+      const effectiveSj = sjMean || Number(item.sjCm) || 0;
 
       const tueRatio = (effectiveCmj > 0 && effectiveSj > 0)
         ? Number((effectiveCmj / effectiveSj).toFixed(2))
-        : (parseDecimalInput(item.tueRatio));
+        : (Number(item.tueRatio) || 0);
 
       const rsiEst = (primaryHeight > 0 && contactMs > 0)
         ? Number((primaryHeight / (contactMs / 1000) / 100).toFixed(2))
-        : (parseDecimalInput(item.rsiEst));
+        : (Number(item.rsiEst) || 0);
 
       let directionLabel = 'COLETA PRÉ-TREINO REGISTRADA';
       if (proto === 'CMJ + SJ (TUE / EUR)' && tueRatio > 0) {
         directionLabel = evaluateEccRatio(effectiveCmj, effectiveSj, 'cm').label;
-      } else if (parseDecimalInput(item.baselineCmjCm) > 0 && primaryHeight > 0) {
-        const baseCmj = parseDecimalInput(item.baselineCmjCm);
-        const diffPct = ((primaryHeight - baseCmj) / baseCmj) * 100;
+      } else if (Number(item.baselineCmjCm) > 0 && primaryHeight > 0) {
+        const diffPct = ((primaryHeight - Number(item.baselineCmjCm)) / Number(item.baselineCmjCm)) * 100;
         directionLabel = diffPct < -5
           ? `FADIGA / QUEDA ${diffPct.toFixed(1)}% · AJUSTAR CARGA / PRIORIZAR FORÇA`
           : `PRONTIDÃO OK (${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%) · ESTÍMULO PLIOMÉTRICO / POTÊNCIA`;
@@ -3570,11 +3274,11 @@
 
       const weekSummaries = weekOptions.map((wk, idx) => {
         const items = (st.dailyJumpCollections || []).filter((j) => j.weekId === wk.id);
-        const jumpHeights = items
-          .filter((j) => j.protocol !== 'AVALIAÇÃO DE VELOCIDADE DE 10M')
-          .map((j) => computeJumpCollectionMetrics(j).avgHeightCm)
+        const cmjList = items
+          .filter((j) => j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
+          .map((j) => computeJumpCollectionMetrics(j).avgCmjCm)
           .filter((n) => n > 0);
-        const cmjList = items.map((j) => computeJumpCollectionMetrics(j).avgCmjCm).filter((n) => n > 0);
+        const jumpHeights = cmjList;
         const sjList = items.map((j) => computeJumpCollectionMetrics(j).avgSjCm).filter((n) => n > 0);
         const tueList = items.map((j) => computeJumpCollectionMetrics(j).tueRatio).filter((n) => n > 0);
         return {
@@ -3616,44 +3320,6 @@
               <span class="text-[11px] font-mono text-slate-400 uppercase">SEMANA ATIVA: ${esc(selectedWeek.title)}</span>
             </div>
 
-            ${(() => {
-              const allCols = st.dailyJumpCollections || [];
-              let bestHeight = 0;
-              let bestProto = '';
-              let bestDate = '';
-              let bestCmj = 0;
-              let bestSj = 0;
-              let bestDj = 0;
-              allCols.forEach((item) => {
-                const m = computeJumpCollectionMetrics(item);
-                if (m.avgHeightCm > bestHeight) {
-                  bestHeight = m.avgHeightCm;
-                  bestProto = item.protocol || '';
-                  bestDate = item.date || '';
-                }
-                if (m.avgCmjCm > bestCmj) bestCmj = m.avgCmjCm;
-                if (m.avgSjCm > bestSj) bestSj = m.avgSjCm;
-                if (item.protocol === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)' && m.avgHeightCm > bestDj) bestDj = m.avgHeightCm;
-              });
-              return `
-                <div class="lab-card rounded-xl p-3.5 border border-amber-400/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div>
-                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">RECORDE PESSOAL (PR) — MAIOR SALTO DO ATLETA</div>
-                    ${bestHeight > 0 ? `
-                      <div class="text-xl font-extrabold font-mono text-sky-300 mt-0.5">${bestHeight} CM <span class="text-xs font-semibold text-slate-400 uppercase">(${esc(bestProto)} · ${formatDateBR(bestDate)})</span></div>
-                    ` : `
-                      <div class="text-xs font-bold uppercase text-slate-400 mt-1">NENHUM SALTO REGISTRADO AINDA PARA ESTE ATLETA.</div>
-                    `}
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">PR CMJ: <strong>${bestCmj > 0 ? `${bestCmj} cm` : '-'}</strong></span>
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">PR SJ: <strong>${bestSj > 0 ? `${bestSj} cm` : '-'}</strong></span>
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">PR DJ: <strong>${bestDj > 0 ? `${bestDj} cm` : '-'}</strong></span>
-                  </div>
-                </div>
-              `;
-            })()}
-
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">DATA</label>
@@ -3693,12 +3359,10 @@
               </div>
             ` : ''}
 
-            <div id="jtsProtocolContainer">
-              ${renderJtsDynamicProtocolBody(draft, liveCalc)}
-            </div>
+            ${renderJtsDynamicProtocolBody(draft, liveCalc)}
 
             <div class="flex flex-col sm:flex-row gap-2 pt-1">
-              <input id="jtsNotesInput" type="text" value="${esc(draft.notes)}" oninput="handleJtsNotesInput(this.value)" placeholder="Observações da coleta pré-treino..." class="lab-input text-xs flex-1" />
+              <input type="text" value="${esc(draft.notes)}" onchange="handleJtsDraftField('notes', this.value)" placeholder="Observações da coleta pré-treino..." class="lab-input text-xs flex-1" />
               <button type="button" onclick="saveDailyJumpCollection()" class="lab-btn lab-btn-emerald text-xs uppercase shrink-0">+ REGISTRAR COLETA</button>
             </div>
 
@@ -3711,7 +3375,6 @@
                       <th class="py-1.5 px-2">SEMANA</th>
                       <th class="py-1.5 px-2">PROTOCOLO</th>
                       <th class="py-1.5 px-2">RESULTADO / MÉDIA</th>
-                      <th class="py-1.5 px-2">VOO / POTÊNCIA / W/KG</th>
                       <th class="py-1.5 px-2">INDICADOR / DIREÇÃO</th>
                       <th class="py-1.5 px-2 text-right">AÇÃO</th>
                     </tr>
@@ -3726,21 +3389,12 @@
                         : j.protocol === 'SALTOS REPETIDOS / MÚLTIPLOS'
                         ? `${m.jumpCount} saltos · ${m.avgHeightCm} cm · ${m.avgPowerWatts} W/salto`
                         : `${m.avgHeightCm} cm${m.tueRatio > 0 ? ` · TUE ${m.tueRatio}` : ''}`;
-                      const relWkg = Number(j.peakPowerRelWkg) || (m.avgPowerWatts > 0 && st.weightKg > 0 ? Number((m.avgPowerWatts / st.weightKg).toFixed(2)) : 0);
-                      const flightVal = Number(j.flightTimeMs) || m.avgFlightMs || 0;
-                      const powerVal = Number(j.powerWatts) || m.avgPowerWatts || 0;
-                      const extraMetricsText = [
-                        flightVal > 0 ? `Voo: ${flightVal} ms` : '',
-                        powerVal > 0 ? `Pot.: ${powerVal} W` : '',
-                        relWkg > 0 ? `Pico: ${relWkg} W/kg` : ''
-                      ].filter(Boolean).join(' · ') || '-';
                       return `
                         <tr>
                           <td class="py-1.5 px-2 font-mono">${formatDateBR(j.date)} · ${dayLabel}</td>
                           <td class="py-1.5 px-2 text-[11px] font-semibold uppercase">${esc(wkLabel)}</td>
                           <td class="py-1.5 px-2 font-bold uppercase text-slate-100">${esc(j.protocol)} ${isProtocolJumpWithLat(j.protocol) ? `(${j.laterality === 'unilateral' ? 'UNIL.' : 'BIL.'})` : ''}</td>
                           <td class="py-1.5 px-2 font-mono font-bold text-sky-300">${esc(resText)}</td>
-                          <td class="py-1.5 px-2 font-mono text-[11px] text-slate-300">${esc(extraMetricsText)}</td>
                           <td class="py-1.5 px-2 text-[11px] font-semibold uppercase text-amber-300">${esc(m.directionLabel)}</td>
                           <td class="py-1.5 px-2 text-right"><button type="button" onclick="deleteDailyJumpCollection('${j.id}')" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">EXCLUIR</button></td>
                         </tr>
@@ -3785,16 +3439,26 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="lab-card rounded-xl p-3.5 space-y-2">
-                <div class="text-xs font-bold uppercase text-slate-800">MÉDIAS SEMANAIS DOS SALTOS ENTRE AS SEMANAS (CM)</div>
+                <div class="text-xs font-bold uppercase text-slate-800">MÉDIAS SEMANAIS DO CMJ ENTRE AS SEMANAS (CM)</div>
                 <div class="h-64">
                   <canvas id="jtsWeeklyComparisonChart"></canvas>
                 </div>
               </div>
               <div class="lab-card rounded-xl p-3.5 space-y-2">
-                <div class="text-xs font-bold uppercase text-slate-800">SALTOS REGISTRADOS NOS DIAS DE TREINO & SEMANAS (EIXO Y: MÉDIA CM)</div>
+                <div class="text-xs font-bold uppercase text-slate-800">CMJ REGISTRADO NOS DIAS DE TREINO & SEMANAS (EIXO Y: MÉDIA CM)</div>
                 <div class="h-64">
                   <canvas id="jtsDailyJumpChart"></canvas>
                 </div>
+              </div>
+            </div>
+
+            <div class="lab-card rounded-xl p-3.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold uppercase text-slate-800">COMPARAÇÃO SEPARADA: LADO DIREITO (DIR.) VS. LADO ESQUERDO (ESQ.)</div>
+                <span class="text-[10px] font-bold uppercase text-slate-500">PROTOCOLO UNILATERAL & AVALIAÇÕES BILATERAIS</span>
+              </div>
+              <div class="h-64">
+                <canvas id="jtsSideComparisonChart"></canvas>
               </div>
             </div>
           </div>
@@ -3877,10 +3541,6 @@
 
     function renderJtsDynamicProtocolBody(draft, liveCalc) {
       const proto = draft.protocol;
-      const st = getActiveStudent();
-      const autoRelWkg = (parseDecimalInput(draft.powerWatts) > 0 && Number(st?.weightKg) > 0)
-        ? Number((parseDecimalInput(draft.powerWatts) / Number(st.weightKg)).toFixed(2))
-        : '';
 
       if (proto === 'CMJ + SJ (TUE / EUR)') {
         const isUni = draft.laterality === 'unilateral';
@@ -3891,19 +3551,19 @@
                 <div class="lab-card rounded-xl p-3 space-y-2">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase text-sky-300">CMJ — 3 SALTOS VÁLIDOS (CM)</span>
-                    <span id="jtsAvgCmjLabel" class="text-xs font-mono font-extrabold text-slate-900">MÉDIA: ${liveCalc.avgCmjCm} cm</span>
+                    <span class="text-xs font-mono font-extrabold text-slate-900">MÉDIA: ${liveCalc.avgCmjCm} cm</span>
                   </div>
                   <div class="grid grid-cols-3 gap-2">
-                    ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.cmjTrials[i])}" oninput="updateJtsTrial('cmjTrials', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
+                    ${[0, 1, 2].map((i) => `<input type="number" step="0.1" value="${esc(draft.cmjTrials[i])}" oninput="updateJtsTrial('cmjTrials', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
                 </div>
                 <div class="lab-card rounded-xl p-3 space-y-2">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase text-emerald-300">SJ — 3 SALTOS VÁLIDOS (CM)</span>
-                    <span id="jtsAvgSjLabel" class="text-xs font-mono font-extrabold text-slate-900">MÉDIA: ${liveCalc.avgSjCm} cm</span>
+                    <span class="text-xs font-mono font-extrabold text-slate-900">MÉDIA: ${liveCalc.avgSjCm} cm</span>
                   </div>
                   <div class="grid grid-cols-3 gap-2">
-                    ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.sjTrials[i])}" oninput="updateJtsTrial('sjTrials', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
+                    ${[0, 1, 2].map((i) => `<input type="number" step="0.1" value="${esc(draft.sjTrials[i])}" oninput="updateJtsTrial('sjTrials', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
                 </div>
               </div>
@@ -3911,133 +3571,95 @@
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div class="lab-card rounded-xl p-3 space-y-2">
                   <div class="text-xs font-bold uppercase text-sky-300">CMJ UNILATERAL — ESQUERDO & DIREITO (CM)</div>
-                  <div id="jtsCmjLeftLabel" class="text-[10px] uppercase text-slate-400">PERNA ESQUERDA (MÉDIA: ${liveCalc.cmjLeftMean} CM)</div>
+                  <div class="text-[10px] uppercase text-slate-400">PERNA ESQUERDA (MÉDIA: ${liveCalc.cmjLeftMean} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
-                    ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.cmjLeftTrials[i])}" oninput="updateJtsTrial('cmjLeftTrials', ${i}, this.value)" placeholder="E${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
+                    ${[0, 1, 2].map((i) => `<input type="number" step="0.1" value="${esc(draft.cmjLeftTrials[i])}" oninput="updateJtsTrial('cmjLeftTrials', ${i}, this.value)" placeholder="E${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
-                  <div id="jtsCmjRightLabel" class="text-[10px] uppercase text-slate-400 pt-1">PERNA DIREITA (MÉDIA: ${liveCalc.cmjRightMean} CM)</div>
+                  <div class="text-[10px] uppercase text-slate-400">PERNA DIREITA (MÉDIA: ${liveCalc.cmjRightMean} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
-                    ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.cmjRightTrials[i])}" oninput="updateJtsTrial('cmjRightTrials', ${i}, this.value)" placeholder="D${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
+                    ${[0, 1, 2].map((i) => `<input type="number" step="0.1" value="${esc(draft.cmjRightTrials[i])}" oninput="updateJtsTrial('cmjRightTrials', ${i}, this.value)" placeholder="D${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
+                  <div class="text-xs font-mono font-bold text-sky-300">MÉDIA ARITMÉTICA CMJ: ${liveCalc.avgCmjCm} cm</div>
                 </div>
                 <div class="lab-card rounded-xl p-3 space-y-2">
                   <div class="text-xs font-bold uppercase text-emerald-300">SJ UNILATERAL — ESQUERDO & DIREITO (CM)</div>
-                  <div id="jtsSjLeftLabel" class="text-[10px] uppercase text-slate-400">PERNA ESQUERDA (MÉDIA: ${liveCalc.sjLeftMean} CM)</div>
+                  <div class="text-[10px] uppercase text-slate-400">PERNA ESQUERDA (MÉDIA: ${liveCalc.sjLeftMean} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
-                    ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.sjLeftTrials[i])}" oninput="updateJtsTrial('sjLeftTrials', ${i}, this.value)" placeholder="E${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
+                    ${[0, 1, 2].map((i) => `<input type="number" step="0.1" value="${esc(draft.sjLeftTrials[i])}" oninput="updateJtsTrial('sjLeftTrials', ${i}, this.value)" placeholder="E${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
-                  <div id="jtsSjRightLabel" class="text-[10px] uppercase text-slate-400 pt-1">PERNA DIREITA (MÉDIA: ${liveCalc.sjRightMean} CM)</div>
+                  <div class="text-[10px] uppercase text-slate-400">PERNA DIREITA (MÉDIA: ${liveCalc.sjRightMean} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
-                    ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.sjRightTrials[i])}" oninput="updateJtsTrial('sjRightTrials', ${i}, this.value)" placeholder="D${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
+                    ${[0, 1, 2].map((i) => `<input type="number" step="0.1" value="${esc(draft.sjRightTrials[i])}" oninput="updateJtsTrial('sjRightTrials', ${i}, this.value)" placeholder="D${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
+                  <div class="text-xs font-mono font-bold text-emerald-300">MÉDIA ARITMÉTICA SJ: ${liveCalc.avgSjCm} cm</div>
                 </div>
               </div>
             `}
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">TEMPO DE VOO (MS)</label>
-                <input type="text" inputmode="decimal" value="${esc(draft.flightTimeMs)}" oninput="updateJtsScalar('flightTimeMs', this.value)" placeholder="Ex.: 512,4" class="lab-input text-xs font-mono" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">POTÊNCIA GERADA (W)</label>
-                <input type="text" inputmode="decimal" value="${esc(draft.powerWatts)}" oninput="updateJtsScalar('powerWatts', this.value)" placeholder="Ex.: 2850,5" class="lab-input text-xs font-mono" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">PICO DE POTÊNCIA / MASSA (W/KG)</label>
-                <input id="jtsPeakPowerRelInput" type="text" inputmode="decimal" value="${esc(draft.peakPowerRelWkg !== undefined && draft.peakPowerRelWkg !== '' ? draft.peakPowerRelWkg : autoRelWkg)}" oninput="updateJtsScalar('peakPowerRelWkg', this.value)" placeholder="Ex.: 48,7" class="lab-input text-xs font-mono" />
-              </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TEMPO CONTATO (MS)</label><input type="number" step="1" value="${esc(draft.contactTimeMs)}" oninput="handleJtsDraftField('contactTimeMs', this.value)" class="lab-input text-xs font-mono" /></div>
+              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TEMPO VOO (MS)</label><input type="number" step="1" value="${esc(draft.flightTimeMs)}" oninput="handleJtsDraftField('flightTimeMs', this.value)" class="lab-input text-xs font-mono" /></div>
+              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">POTÊNCIA (W)</label><input type="number" step="1" value="${esc(draft.powerWatts)}" oninput="handleJtsDraftField('powerWatts', this.value)" class="lab-input text-xs font-mono" /></div>
+              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">BASE CMJ (CM)</label><input type="number" step="0.1" value="${esc(draft.baselineCmjCm)}" oninput="handleJtsDraftField('baselineCmjCm', this.value)" class="lab-input text-xs font-mono" /></div>
             </div>
 
-            <div id="jtsTueLiveBanner" class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs font-bold uppercase text-amber-300">
-              ${liveCalc.tueRatio > 0
-                ? `MÉDIA CMJ: ${liveCalc.avgCmjCm} CM · MÉDIA SJ: ${liveCalc.avgSjCm} CM · TUE: ${liveCalc.tueRatio} · ${liveCalc.directionLabel}`
-                : 'PREENCHA OS SALTOS DE CMJ E SJ PARA CALCULAR AS MÉDIAS E A TUE.'}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="lab-card rounded-xl p-3">
+                <div class="text-[10px] uppercase text-slate-400">CÁLCULO DA TUE (MÉDIAS)</div>
+                <div class="text-lg font-extrabold font-mono text-sky-300">${liveCalc.tueRatio || '-'}</div>
+              </div>
+              <div class="lab-card rounded-xl p-3">
+                <div class="text-[10px] uppercase text-slate-400">RSI ESTIMADO (ALTURA/CONTATO)</div>
+                <div class="text-lg font-extrabold font-mono text-emerald-300">${liveCalc.rsiEst || '-'}</div>
+              </div>
+              <div class="lab-card rounded-xl p-3">
+                <div class="text-[10px] uppercase text-slate-400">DIREÇÃO DIÁRIA DO TREINO</div>
+                <div class="text-xs font-extrabold uppercase text-amber-300 mt-1">${esc(liveCalc.directionLabel)}</div>
+              </div>
             </div>
           </div>
         `;
       }
 
-      if (proto === 'COUNTERMOVEMENT JUMP (CMJ)' || proto === 'SQUAT JUMP (SJ)') {
-        const isCmj = proto === 'COUNTERMOVEMENT JUMP (CMJ)';
-        const isUni = draft.laterality === 'unilateral';
-        const trialKey = isCmj ? 'cmjTrials' : 'sjTrials';
-        const leftKey = isCmj ? 'cmjLeftTrials' : 'sjLeftTrials';
-        const rightKey = isCmj ? 'cmjRightTrials' : 'sjRightTrials';
-        const meanVal = isCmj ? liveCalc.avgCmjCm : liveCalc.avgSjCm;
-        const leftMean = isCmj ? liveCalc.cmjLeftMean : liveCalc.sjLeftMean;
-        const rightMean = isCmj ? liveCalc.cmjRightMean : liveCalc.sjRightMean;
+      if (proto === 'COUNTERMOVEMENT JUMP (CMJ)' || proto === 'SQUAT JUMP (SJ)' || proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)') {
+        const isDj = proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)';
+        const isUni = !isDj && draft.laterality === 'unilateral';
+        const trialKey = isDj ? 'djTrials' : (proto === 'SQUAT JUMP (SJ)' ? 'sjTrials' : 'cmjTrials');
+        const leftKey = proto === 'SQUAT JUMP (SJ)' ? 'sjLeftTrials' : 'cmjLeftTrials';
+        const rightKey = proto === 'SQUAT JUMP (SJ)' ? 'sjRightTrials' : 'cmjRightTrials';
+
         return `
           <div class="space-y-3">
             ${!isUni ? `
               <div class="lab-card rounded-xl p-3 space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase text-sky-300">${esc(proto)} — 3 SALTOS VÁLIDOS (CM)</span>
-                  <span id="jtsSingleMeanLabel" class="text-sm font-mono font-extrabold text-slate-900">MÉDIA: ${meanVal} CM</span>
+                  <span class="text-xs font-bold uppercase text-sky-300">3 SALTOS VÁLIDOS — ${esc(proto)} (CM)</span>
+                  <span class="text-xs font-mono font-extrabold text-sky-300">MÉDIA: ${liveCalc.avgHeightCm} cm</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                  ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft[trialKey][i])}" oninput="updateJtsTrial('${trialKey}', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
+                  ${[0, 1, 2].map((i) => `<input type="number" step="0.1" value="${esc(draft[trialKey][i])}" oninput="updateJtsTrial('${trialKey}', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                 </div>
               </div>
             ` : `
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div class="lab-card rounded-xl p-3 space-y-2">
-                  <div id="jtsSingleLeftLabel" class="text-xs font-bold uppercase text-sky-300">PERNA ESQUERDA (3 SALTOS · MÉDIA: ${leftMean} CM)</div>
+                  <div class="text-xs font-bold uppercase text-sky-300">PERNA ESQUERDA (3 SALTOS · MÉDIA: ${isDj ? liveCalc.avgHeightCm : (proto === 'SQUAT JUMP (SJ)' ? liveCalc.sjLeftMean : liveCalc.cmjLeftMean)} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
-                    ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft[leftKey][i])}" oninput="updateJtsTrial('${leftKey}', ${i}, this.value)" placeholder="E${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
+                    ${[0, 1, 2].map((i) => `<input type="number" step="0.1" value="${esc(draft[leftKey][i])}" oninput="updateJtsTrial('${leftKey}', ${i}, this.value)" placeholder="E${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
                 </div>
                 <div class="lab-card rounded-xl p-3 space-y-2">
-                  <div id="jtsSingleRightLabel" class="text-xs font-bold uppercase text-emerald-300">PERNA DIREITA (3 SALTOS · MÉDIA: ${rightMean} CM)</div>
+                  <div class="text-xs font-bold uppercase text-emerald-300">PERNA DIREITA (3 SALTOS · MÉDIA: ${isDj ? liveCalc.avgHeightCm : (proto === 'SQUAT JUMP (SJ)' ? liveCalc.sjRightMean : liveCalc.cmjRightMean)} CM)</div>
                   <div class="grid grid-cols-3 gap-2">
-                    ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft[rightKey][i])}" oninput="updateJtsTrial('${rightKey}', ${i}, this.value)" placeholder="D${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
+                    ${[0, 1, 2].map((i) => `<input type="number" step="0.1" value="${esc(draft[rightKey][i])}" oninput="updateJtsTrial('${rightKey}', ${i}, this.value)" placeholder="D${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
                   </div>
                 </div>
               </div>
             `}
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">TEMPO DE VOO (MS)</label>
-                <input type="text" inputmode="decimal" value="${esc(draft.flightTimeMs)}" oninput="updateJtsScalar('flightTimeMs', this.value)" placeholder="Ex.: 510,2" class="lab-input text-xs font-mono" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">POTÊNCIA GERADA (W)</label>
-                <input type="text" inputmode="decimal" value="${esc(draft.powerWatts)}" oninput="updateJtsScalar('powerWatts', this.value)" placeholder="Ex.: 2800,0" class="lab-input text-xs font-mono" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">PICO DE POTÊNCIA / MASSA (W/KG)</label>
-                <input id="jtsPeakPowerRelInput" type="text" inputmode="decimal" value="${esc(draft.peakPowerRelWkg !== undefined && draft.peakPowerRelWkg !== '' ? draft.peakPowerRelWkg : autoRelWkg)}" oninput="updateJtsScalar('peakPowerRelWkg', this.value)" placeholder="Ex.: 47,9" class="lab-input text-xs font-mono" />
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      if (proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)') {
-        return `
-          <div class="space-y-3">
-            <div class="lab-card rounded-xl p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase text-sky-300">DROP JUMP — 3 SALTOS VÁLIDOS (CM)</span>
-                <span id="jtsDjMeanLabel" class="text-sm font-mono font-extrabold text-slate-900">MÉDIA: ${liveCalc.djMean} CM</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                ${[0, 1, 2].map((i) => `<input type="text" inputmode="decimal" value="${esc(draft.djTrials[i])}" oninput="updateJtsTrial('djTrials', ${i}, this.value)" placeholder="Salto ${i + 1}" class="lab-input text-xs font-mono" />`).join('')}
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">TEMPO DE VOO (MS)</label>
-                <input type="text" inputmode="decimal" value="${esc(draft.flightTimeMs)}" oninput="updateJtsScalar('flightTimeMs', this.value)" placeholder="Ex.: 495,5" class="lab-input text-xs font-mono" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">POTÊNCIA GERADA (W)</label>
-                <input type="text" inputmode="decimal" value="${esc(draft.powerWatts)}" oninput="updateJtsScalar('powerWatts', this.value)" placeholder="Ex.: 3100,0" class="lab-input text-xs font-mono" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">PICO DE POTÊNCIA / MASSA (W/KG)</label>
-                <input id="jtsPeakPowerRelInput" type="text" inputmode="decimal" value="${esc(draft.peakPowerRelWkg !== undefined && draft.peakPowerRelWkg !== '' ? draft.peakPowerRelWkg : autoRelWkg)}" oninput="updateJtsScalar('peakPowerRelWkg', this.value)" placeholder="Ex.: 53,0" class="lab-input text-xs font-mono" />
-              </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TEMPO DE CONTATO (MS)</label><input type="number" step="1" value="${esc(draft.contactTimeMs)}" oninput="handleJtsDraftField('contactTimeMs', this.value)" class="lab-input text-xs font-mono" /></div>
+              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">TEMPO DE VOO (MS)</label><input type="number" step="1" value="${esc(draft.flightTimeMs)}" oninput="handleJtsDraftField('flightTimeMs', this.value)" class="lab-input text-xs font-mono" /></div>
+              <div><label class="block text-[10px] uppercase text-slate-400 mb-1">POTÊNCIA (W)</label><input type="number" step="1" value="${esc(draft.powerWatts)}" oninput="handleJtsDraftField('powerWatts', this.value)" class="lab-input text-xs font-mono" /></div>
             </div>
           </div>
         `;
@@ -4047,25 +3669,26 @@
         return `
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase text-sky-300">SALTOS REPETIDOS — REGISTRO INDIVIDUAL (${draft.repeatedJumps.length} SALTOS)</span>
-              <button type="button" onclick="addRepeatedJumpRow()" class="lab-btn lab-btn-primary text-xs uppercase py-1 px-2.5">+ ADICIONAR SALTO</button>
+              <span class="text-xs font-bold uppercase text-sky-300">SALTOS REPETIDOS / MÚLTIPLOS (${draft.repeatedJumps.length} LINHAS)</span>
+              <button type="button" onclick="addRepeatedJumpRow()" class="lab-btn lab-btn-primary text-xs uppercase">+ ADICIONAR SALTO</button>
             </div>
             <div class="space-y-2">
               ${draft.repeatedJumps.map((rj, idx) => `
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center bg-white/80 p-2 rounded-xl border border-slate-200">
-                  <div class="text-xs font-bold uppercase text-slate-700">SALTO #${idx + 1}</div>
-                  <input type="text" inputmode="decimal" value="${esc(rj.heightCm)}" oninput="updateRepeatedJumpField(${idx}, 'heightCm', this.value)" placeholder="Altura (cm)" class="lab-input text-xs font-mono" />
-                  <input type="text" inputmode="decimal" value="${esc(rj.powerWatts)}" oninput="updateRepeatedJumpField(${idx}, 'powerWatts', this.value)" placeholder="Potência (W)" class="lab-input text-xs font-mono" />
-                  <input type="text" inputmode="decimal" value="${esc(rj.flightMs)}" oninput="updateRepeatedJumpField(${idx}, 'flightMs', this.value)" placeholder="Voo (ms)" class="lab-input text-xs font-mono" />
-                  <div class="flex items-center gap-1">
-                    <input type="text" inputmode="decimal" value="${esc(rj.contactMs)}" oninput="updateRepeatedJumpField(${idx}, 'contactMs', this.value)" placeholder="Pico W/kg" class="lab-input text-xs font-mono" />
-                    ${draft.repeatedJumps.length > 1 ? `<button type="button" onclick="removeRepeatedJumpRow(${idx})" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">X</button>` : ''}
-                  </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center lab-card rounded-xl p-2.5">
+                  <div><label class="block text-[10px] uppercase text-slate-400">SALTO ${idx + 1} · ALTURA (CM)</label><input type="number" step="0.1" value="${esc(rj.heightCm)}" oninput="updateRepeatedJump(${idx}, 'heightCm', this.value)" class="lab-input text-xs font-mono" /></div>
+                  <div><label class="block text-[10px] uppercase text-slate-400">POTÊNCIA (W)</label><input type="number" step="1" value="${esc(rj.powerWatts)}" oninput="updateRepeatedJump(${idx}, 'powerWatts', this.value)" class="lab-input text-xs font-mono" /></div>
+                  <div><label class="block text-[10px] uppercase text-slate-400">TEMPO VOO (MS)</label><input type="number" step="1" value="${esc(rj.flightMs)}" oninput="updateRepeatedJump(${idx}, 'flightMs', this.value)" class="lab-input text-xs font-mono" /></div>
+                  <div><label class="block text-[10px] uppercase text-slate-400">TEMPO CONTATO (MS)</label><input type="number" step="1" value="${esc(rj.contactMs)}" oninput="updateRepeatedJump(${idx}, 'contactMs', this.value)" class="lab-input text-xs font-mono" /></div>
+                  <div class="flex justify-end pt-3"><button type="button" onclick="removeRepeatedJumpRow('${rj.id}')" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">REMOVER</button></div>
                 </div>
               `).join('')}
             </div>
-            <div id="jtsRepeatedSummaryBanner" class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs font-mono font-bold text-sky-300">
-              SALTOS: ${liveCalc.jumpCount} · ALTURA MÉDIA: ${liveCalc.avgHeightCm} CM · POTÊNCIA MÉDIA: ${liveCalc.avgPowerWatts} W/SALTO · TEMPO VOO MÉDIO: ${liveCalc.avgFlightMs} MS
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div class="lab-card rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400">QTD. SALTOS</div><div class="text-base font-extrabold font-mono text-slate-900">${liveCalc.jumpCount}</div></div>
+              <div class="lab-card rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400">POTÊNCIA MÉDIA SALTOS</div><div class="text-base font-extrabold font-mono text-sky-300">${liveCalc.totalPowerWatts || 0} W</div></div>
+              <div class="lab-card rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400">T. MÉDIO CONTATO</div><div class="text-base font-extrabold font-mono text-slate-900">${liveCalc.avgContactMs || 0} ms</div></div>
+              <div class="lab-card rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400">T. MÉDIO VOO</div><div class="text-base font-extrabold font-mono text-slate-900">${liveCalc.avgFlightMs || 0} ms</div></div>
+              <div class="lab-card rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400">POTÊNCIA MÉDIA / SALTO</div><div class="text-base font-extrabold font-mono text-emerald-300">${liveCalc.avgPowerWatts || 0} W</div></div>
             </div>
           </div>
         `;
@@ -4075,250 +3698,310 @@
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase text-sky-300">AVALIAÇÃO DE VELOCIDADE DE 10M — TENTATIVAS</span>
-            <button type="button" onclick="addSprintTrialRow()" class="lab-btn lab-btn-primary text-xs uppercase py-1 px-2.5">+ ADICIONAR TENTATIVA 10M</button>
+            <button type="button" onclick="addSprintTrialRow()" class="lab-btn lab-btn-primary text-xs uppercase">+ ADICIONAR TENTATIVA</button>
           </div>
           <div class="space-y-2">
             ${draft.sprintTrials.map((sp, idx) => `
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center bg-white/80 p-2 rounded-xl border border-slate-200">
-                <span class="text-xs font-bold uppercase text-slate-700">TENTATIVA #${idx + 1} (10M)</span>
-                <input type="text" inputmode="decimal" value="${esc(sp.timeSec)}" oninput="updateSprintTrialField(${idx}, 'timeSec', this.value)" placeholder="Tempo (s)" class="lab-input text-xs font-mono" />
-                <input type="text" inputmode="decimal" value="${esc(sp.speedMs)}" oninput="updateSprintTrialField(${idx}, 'speedMs', this.value)" placeholder="Velocidade (m/s)" class="lab-input text-xs font-mono" />
-                <div class="flex justify-end">
-                  ${draft.sprintTrials.length > 1 ? `<button type="button" onclick="removeSprintTrialRow(${idx})" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">REMOVER</button>` : ''}
-                </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center lab-card rounded-xl p-2.5">
+                <div class="text-xs font-bold uppercase text-slate-800">TENTATIVA ${idx + 1} (10M)</div>
+                <div><label class="block text-[10px] uppercase text-slate-400">TEMPO (S)</label><input type="number" step="0.01" value="${esc(sp.timeSec)}" oninput="updateSprintTrial(${idx}, 'timeSec', this.value)" class="lab-input text-xs font-mono" /></div>
+                <div><label class="block text-[10px] uppercase text-slate-400">VELOCIDADE (M/S)</label><input type="number" step="0.01" value="${esc(sp.speedMs)}" oninput="updateSprintTrial(${idx}, 'speedMs', this.value)" placeholder="Auto: 10/t" class="lab-input text-xs font-mono" /></div>
+                <div class="flex justify-end pt-3"><button type="button" onclick="removeSprintTrialRow('${sp.id}')" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">REMOVER</button></div>
               </div>
             `).join('')}
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">DADOS DO APP JUMPTEST (MÉDIA / OBS.)</label>
-              <input type="text" value="${esc(draft.appMetrics.appAverage)}" oninput="updateSprintAppField('appAverage', this.value)" placeholder="Ex.: App 1,78s / 5,61 m/s" class="lab-input text-xs" />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="lab-card rounded-xl p-3 space-y-2">
+              <div class="text-xs font-bold uppercase text-slate-800">VELOCIDADE & TEMPO MÉDIO</div>
+              <div class="text-xs font-mono text-slate-700">TEMPO MÉDIO: <strong>${liveCalc.avgTimeSec || 0} s</strong></div>
+              <div class="text-xs font-mono text-sky-300">VELOCIDADE MÉDIA: <strong>${liveCalc.avgSpeedMs || 0} m/s</strong></div>
             </div>
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">TEMPO DO ATLETA (S)</label>
-              <input type="text" inputmode="decimal" value="${esc(draft.athleteFinalTime)}" oninput="updateJtsScalar('athleteFinalTime', this.value)" placeholder="Ex.: 1,76" class="lab-input text-xs font-mono" />
+            <div class="lab-card rounded-xl p-3 space-y-2">
+              <div class="text-xs font-bold uppercase text-slate-800">INFORMAÇÕES DO APLICATIVO (JUMP TEST)</div>
+              <input type="text" value="${esc(draft.appMetrics?.appNotes || '')}" oninput="updateJtsAppMetric('appNotes', this.value)" placeholder="Dados exibidos no app (ex.: RFD, Split, Impulso)" class="lab-input text-xs" />
             </div>
+          </div>
+
+          <div class="lab-card rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-sky-400/40">
             <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">RESUMO VELOCIDADE 10M</label>
-              <div id="jtsSprintSummaryBox" class="lab-input bg-slate-900 text-xs font-mono font-bold text-sky-300">
-                MÉDIA: ${liveCalc.avgTimeSec}s · ${liveCalc.avgSpeedMs} m/s
-              </div>
+              <div class="text-[10px] font-bold uppercase text-sky-300">TEMPO DO ATLETA (DESTAQUE FINAL · 10M)</div>
+              <div class="text-xl font-extrabold font-mono text-slate-900">${liveCalc.finalTimeSec || 0} s</div>
+            </div>
+            <div class="w-full sm:w-56">
+              <label class="block text-[10px] uppercase text-slate-400 mb-1">AJUSTAR TEMPO DO ATLETA (S)</label>
+              <input type="number" step="0.01" value="${esc(draft.athleteFinalTime)}" oninput="handleJtsDraftField('athleteFinalTime', this.value)" placeholder="Auto (melhor/médio)" class="lab-input text-xs font-mono" />
             </div>
           </div>
         </div>
       `;
     }
 
-    function refreshJtsLiveLabels() {
-      const st = getActiveStudent();
-      const draft = ensureJtsDraft(st);
-      const isUni = isProtocolJumpWithLat(draft.protocol) && draft.laterality === 'unilateral';
-      const liveCalc = computeJumpCollectionMetrics({
-        ...draft,
-        cmjCm: arithmeticMean(isUni ? [arithmeticMean(draft.cmjLeftTrials), arithmeticMean(draft.cmjRightTrials)] : draft.cmjTrials),
-        sjCm: arithmeticMean(isUni ? [arithmeticMean(draft.sjLeftTrials), arithmeticMean(draft.sjRightTrials)] : draft.sjTrials),
-        djHeightCm: arithmeticMean(draft.djTrials)
-      });
-
-      const elCmj = document.getElementById('jtsAvgCmjLabel');
-      if (elCmj) elCmj.textContent = `MÉDIA: ${liveCalc.avgCmjCm} cm`;
-
-      const elSj = document.getElementById('jtsAvgSjLabel');
-      if (elSj) elSj.textContent = `MÉDIA: ${liveCalc.avgSjCm} cm`;
-
-      const elCmjL = document.getElementById('jtsCmjLeftLabel');
-      if (elCmjL) elCmjL.textContent = `PERNA ESQUERDA (MÉDIA: ${liveCalc.cmjLeftMean} CM)`;
-
-      const elCmjR = document.getElementById('jtsCmjRightLabel');
-      if (elCmjR) elCmjR.textContent = `PERNA DIREITA (MÉDIA: ${liveCalc.cmjRightMean} CM)`;
-
-      const elSjL = document.getElementById('jtsSjLeftLabel');
-      if (elSjL) elSjL.textContent = `PERNA ESQUERDA (MÉDIA: ${liveCalc.sjLeftMean} CM)`;
-
-      const elSjR = document.getElementById('jtsSjRightLabel');
-      if (elSjR) elSjR.textContent = `PERNA DIREITA (MÉDIA: ${liveCalc.sjRightMean} CM)`;
-
-      const elTue = document.getElementById('jtsTueLiveBanner');
-      if (elTue) {
-        elTue.textContent = liveCalc.tueRatio > 0
-          ? `MÉDIA CMJ: ${liveCalc.avgCmjCm} CM · MÉDIA SJ: ${liveCalc.avgSjCm} CM · TUE: ${liveCalc.tueRatio} · ${liveCalc.directionLabel}`
-          : 'PREENCHA OS SALTOS DE CMJ E SJ PARA CALCULAR AS MÉDIAS E A TUE.';
+    function renderJumpTestCharts(st, weekSummaries, chartWeekId) {
+      const weeklyCanvas = document.getElementById('jtsWeeklyComparisonChart');
+      if (weeklyCanvas && typeof Chart !== 'undefined') {
+        if (jtsWeeklyChartInstance) jtsWeeklyChartInstance.destroy();
+        jtsWeeklyChartInstance = new Chart(weeklyCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: weekSummaries.map((w) => w.shortLabel),
+            datasets: [
+              {
+                label: 'MÉDIA SEMANAL CMJ (CM)',
+                data: weekSummaries.map((w) => w.avgCmjCm),
+                backgroundColor: '#eb8535',
+                borderColor: '#c25914',
+                borderWidth: 1,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { title: { display: true, text: 'SEMANAS DE TREINAMENTO' } },
+              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA CMJ (CM)' } }
+            }
+          }
+        });
       }
 
-      const isCmj = draft.protocol === 'COUNTERMOVEMENT JUMP (CMJ)';
-      const elSingle = document.getElementById('jtsSingleMeanLabel');
-      if (elSingle) elSingle.textContent = `MÉDIA: ${isCmj ? liveCalc.avgCmjCm : liveCalc.avgSjCm} CM`;
+      const dailyCanvas = document.getElementById('jtsDailyJumpChart');
+      if (dailyCanvas && typeof Chart !== 'undefined') {
+        if (jtsDailyChartInstance) jtsDailyChartInstance.destroy();
+        const wkObj = st.weeks.find((w) => w.id === chartWeekId) || getActiveWeek(st);
+        const wkIdx = st.weeks.findIndex((w) => w.id === wkObj.id);
+        const wkTag = `S${String(wkObj.number || (wkIdx >= 0 ? wkIdx + 1 : 1)).padStart(2, '0')}`;
 
-      const elSingleL = document.getElementById('jtsSingleLeftLabel');
-      if (elSingleL) elSingleL.textContent = `PERNA ESQUERDA (3 SALTOS · MÉDIA: ${isCmj ? liveCalc.cmjLeftMean : liveCalc.sjLeftMean} CM)`;
+        const trainedDays = (wkObj?.days || []).filter((d) => {
+          const hasDayCmj = (st.dailyJumpCollections || []).some(
+            (j) => j.weekId === wkObj.id && j.dayKey === d.dayKey && (j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
+          );
+          return hasDayCmj || (d.exercises && d.exercises.length > 0) || Number(d.jumpsCount) > 0 || Number(d.durationMin) > 0;
+        });
 
-      const elSingleR = document.getElementById('jtsSingleRightLabel');
-      if (elSingleR) elSingleR.textContent = `PERNA DIREITA (3 SALTOS · MÉDIA: ${isCmj ? liveCalc.cmjRightMean : liveCalc.sjRightMean} CM)`;
+        const dayLabels = trainedDays.map((d) => `${d.short} · ${wkTag}`);
+        const dayCmjMeans = trainedDays.map((d) => {
+          const dayCols = (st.dailyJumpCollections || []).filter(
+            (j) => j.weekId === wkObj.id && j.dayKey === d.dayKey && (j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
+          );
+          const vals = dayCols.map((c) => computeJumpCollectionMetrics(c).avgCmjCm).filter((n) => n > 0);
+          return vals.length > 0 ? arithmeticMean(vals) : null;
+        });
 
-      const elDj = document.getElementById('jtsDjMeanLabel');
-      if (elDj) elDj.textContent = `MÉDIA: ${liveCalc.djMean} CM`;
-
-      const elRep = document.getElementById('jtsRepeatedSummaryBanner');
-      if (elRep) {
-        elRep.textContent = `SALTOS: ${liveCalc.jumpCount} · ALTURA MÉDIA: ${liveCalc.avgHeightCm} CM · POTÊNCIA MÉDIA: ${liveCalc.avgPowerWatts} W/SALTO · TEMPO VOO MÉDIO: ${liveCalc.avgFlightMs} MS`;
+        jtsDailyChartInstance = new Chart(dailyCanvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: dayLabels,
+            datasets: [
+              {
+                label: `MÉDIA CMJ (${wkTag})`,
+                data: dayCmjMeans,
+                borderColor: '#c25914',
+                backgroundColor: '#eb8535',
+                tension: 0.25,
+                spanGaps: true,
+                pointRadius: 5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { title: { display: true, text: 'DIAS DE TREINO & SEMANA' } },
+              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA CMJ (CM)' } }
+            }
+          }
+        });
       }
 
-      const elSpr = document.getElementById('jtsSprintSummaryBox');
-      if (elSpr) {
-        elSpr.textContent = `MÉDIA: ${liveCalc.avgTimeSec}s · ${liveCalc.avgSpeedMs} m/s`;
-      }
+      const sideCanvas = document.getElementById('jtsSideComparisonChart');
+      if (sideCanvas && typeof Chart !== 'undefined') {
+        if (jtsSideComparisonChartInstance) jtsSideComparisonChartInstance.destroy();
 
-      const elPeakRel = document.getElementById('jtsPeakPowerRelInput');
-      if (elPeakRel && (!draft.peakPowerRelWkg || draft.peakPowerRelWkg === '')) {
-        const pW = parseDecimalInput(draft.powerWatts);
-        const wKg = Number(st?.weightKg) || 0;
-        elPeakRel.value = (pW > 0 && wKg > 0) ? String(Number((pW / wKg).toFixed(2))) : '';
+        const sideEntries = [];
+        (st.dailyJumpCollections || []).forEach((j) => {
+          const tr = j.trials || {};
+          const rightVals = [
+            ...(Array.isArray(tr.cmjRightTrials) ? tr.cmjRightTrials : []),
+            ...(Array.isArray(tr.sjRightTrials) ? tr.sjRightTrials : [])
+          ].map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0);
+          const leftVals = [
+            ...(Array.isArray(tr.cmjLeftTrials) ? tr.cmjLeftTrials : []),
+            ...(Array.isArray(tr.sjLeftTrials) ? tr.sjLeftTrials : [])
+          ].map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0);
+
+          const rMean = rightVals.length > 0 ? arithmeticMean(rightVals) : 0;
+          const lMean = leftVals.length > 0 ? arithmeticMean(leftVals) : 0;
+          if (rMean > 0 || lMean > 0) {
+            const dayShort = DAYS_OF_WEEK.find((d) => d.key === j.dayKey)?.short || '';
+            sideEntries.push({
+              label: `${formatDateBR(j.date)} ${dayShort}`.trim(),
+              rightVal: rMean,
+              leftVal: lMean
+            });
+          }
+        });
+
+        (st.evaluations || []).forEach((ev) => {
+          const rVal = Number(ev.rightVal) || 0;
+          const lVal = Number(ev.leftVal) || 0;
+          if (rVal > 0 || lVal > 0) {
+            sideEntries.push({
+              label: `${formatDateBR(ev.date)} · ${ev.testName}`,
+              rightVal: rVal,
+              leftVal: lVal
+            });
+          }
+        });
+
+        jtsSideComparisonChartInstance = new Chart(sideCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: sideEntries.map((e) => e.label),
+            datasets: [
+              {
+                label: 'DIREITO (DIR.)',
+                data: sideEntries.map((e) => e.rightVal),
+                backgroundColor: '#059669',
+                borderColor: '#047857',
+                borderWidth: 1,
+                borderRadius: 6
+              },
+              {
+                label: 'ESQUERDO (ESQ.)',
+                data: sideEntries.map((e) => e.leftVal),
+                backgroundColor: '#2563eb',
+                borderColor: '#1d4ed8',
+                borderWidth: 1,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { title: { display: true, text: 'REGISTROS DE COMPARAÇÃO (DIR. VS. ESQ.)' } },
+              y: { beginAtZero: true, title: { display: true, text: 'VALOR REGISTRADO' } }
+            }
+          }
+        });
       }
     }
 
     window.handleJtsDateChange = function (val) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft.date = val || getLocalDateISO();
-      draft.dayKey = getWeekdayKeyFromISO(draft.date);
-      renderJumpTestSystemTab();
-    };
-
-    window.handleJtsProtocolChange = function (val) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft.protocol = val;
+      if (!jtsDraft) return;
+      jtsDraft.date = val;
+      jtsDraft.dayKey = getWeekdayKeyFromISO(val);
       renderJumpTestSystemTab();
     };
 
     window.handleJtsDraftField = function (field, val) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft[field] = val;
+      if (!jtsDraft) return;
+      jtsDraft[field] = val;
       renderJumpTestSystemTab();
     };
 
-    window.updateJtsTrial = function (key, idx, val) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft[key][idx] = val;
-      refreshJtsLiveLabels();
+    window.handleJtsProtocolChange = function (val) {
+      if (!jtsDraft) return;
+      jtsDraft.protocol = val;
+      renderJumpTestSystemTab();
     };
 
-    window.updateJtsScalar = function (key, val) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft[key] = val;
-      refreshJtsLiveLabels();
-    };
-
-    window.handleJtsNotesInput = function (val) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft.notes = val;
+    window.updateJtsTrial = function (arrKey, idx, val) {
+      if (!jtsDraft || !Array.isArray(jtsDraft[arrKey])) return;
+      jtsDraft[arrKey][idx] = val;
+      renderJumpTestSystemTab();
     };
 
     window.addRepeatedJumpRow = function () {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft.repeatedJumps.push({ id: uid('rj'), heightCm: '', powerWatts: '', flightMs: '', contactMs: '' });
+      if (!jtsDraft) return;
+      jtsDraft.repeatedJumps.push({ id: uid('rj'), heightCm: '', powerWatts: '', flightMs: '', contactMs: '' });
       renderJumpTestSystemTab();
     };
 
-    window.removeRepeatedJumpRow = function (idx) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft.repeatedJumps.splice(idx, 1);
+    window.removeRepeatedJumpRow = function (id) {
+      if (!jtsDraft || jtsDraft.repeatedJumps.length <= 1) return;
+      jtsDraft.repeatedJumps = jtsDraft.repeatedJumps.filter((r) => r.id !== id);
       renderJumpTestSystemTab();
     };
 
-    window.updateRepeatedJumpField = function (idx, field, val) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft.repeatedJumps[idx][field] = val;
-      refreshJtsLiveLabels();
+    window.updateRepeatedJump = function (idx, field, val) {
+      if (!jtsDraft || !jtsDraft.repeatedJumps[idx]) return;
+      jtsDraft.repeatedJumps[idx][field] = val;
+      renderJumpTestSystemTab();
     };
 
     window.addSprintTrialRow = function () {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft.sprintTrials.push({ id: uid('sp'), label: `TENTATIVA ${draft.sprintTrials.length + 1} (10M)`, timeSec: '', speedMs: '' });
+      if (!jtsDraft) return;
+      const n = jtsDraft.sprintTrials.length + 1;
+      jtsDraft.sprintTrials.push({ id: uid('sp'), label: `TENTATIVA ${n} (10M)`, timeSec: '', speedMs: '' });
       renderJumpTestSystemTab();
     };
 
-    window.removeSprintTrialRow = function (idx) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft.sprintTrials.splice(idx, 1);
+    window.removeSprintTrialRow = function (id) {
+      if (!jtsDraft || jtsDraft.sprintTrials.length <= 1) return;
+      jtsDraft.sprintTrials = jtsDraft.sprintTrials.filter((s) => s.id !== id);
       renderJumpTestSystemTab();
     };
 
-    window.updateSprintTrialField = function (idx, field, val) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft.sprintTrials[idx][field] = val;
-      refreshJtsLiveLabels();
-    };
-
-    window.updateSprintAppField = function (field, val) {
-      const draft = ensureJtsDraft(getActiveStudent());
-      draft.appMetrics[field] = val;
-    };
-
-    window.handleJtsChartWeekChange = function (weekId) {
-      jtsSelectedChartWeekId = weekId;
+    window.updateSprintTrial = function (idx, field, val) {
+      if (!jtsDraft || !jtsDraft.sprintTrials[idx]) return;
+      jtsDraft.sprintTrials[idx][field] = val;
       renderJumpTestSystemTab();
+    };
+
+    window.updateJtsAppMetric = function (key, val) {
+      if (!jtsDraft) return;
+      jtsDraft.appMetrics = jtsDraft.appMetrics || {};
+      jtsDraft.appMetrics[key] = val;
     };
 
     window.saveDailyJumpCollection = function () {
       const st = getActiveStudent();
       const draft = ensureJtsDraft(st);
-      const isUni = isProtocolJumpWithLat(draft.protocol) && draft.laterality === 'unilateral';
-      const calc = computeJumpCollectionMetrics({
-        ...draft,
-        cmjCm: arithmeticMean(isUni ? [arithmeticMean(draft.cmjLeftTrials), arithmeticMean(draft.cmjRightTrials)] : draft.cmjTrials),
-        sjCm: arithmeticMean(isUni ? [arithmeticMean(draft.sjLeftTrials), arithmeticMean(draft.sjRightTrials)] : draft.sjTrials),
-        djHeightCm: arithmeticMean(draft.djTrials)
-      });
+      const isUni = draft.laterality === 'unilateral';
+      const cmjMean = arithmeticMean(isUni ? [arithmeticMean(draft.cmjLeftTrials), arithmeticMean(draft.cmjRightTrials)] : draft.cmjTrials);
+      const sjMean = arithmeticMean(isUni ? [arithmeticMean(draft.sjLeftTrials), arithmeticMean(draft.sjRightTrials)] : draft.sjTrials);
+      const djMean = arithmeticMean(draft.djTrials);
 
-      const powerWattsVal = parseDecimalInput(draft.powerWatts) || calc.avgPowerWatts || 0;
-      const flightTimeVal = parseDecimalInput(draft.flightTimeMs) || calc.avgFlightMs || 0;
-      const peakPowerRelVal = parseDecimalInput(draft.peakPowerRelWkg) || (powerWattsVal > 0 && Number(st.weightKg) > 0 ? Number((powerWattsVal / Number(st.weightKg)).toFixed(2)) : 0);
-
-      st.dailyJumpCollections = st.dailyJumpCollections || [];
-      st.dailyJumpCollections.push({
+      const record = {
         id: uid('jts'),
         date: draft.date || getLocalDateISO(),
         weekId: draft.weekId || getActiveWeek(st).id,
         dayKey: draft.dayKey || 'seg',
         protocol: draft.protocol,
         laterality: draft.laterality,
-        cmjCm: calc.avgCmjCm,
-        sjCm: calc.avgSjCm,
-        djHeightCm: calc.djMean,
-        cmjTrials: [...draft.cmjTrials],
-        sjTrials: [...draft.sjTrials],
-        djTrials: [...draft.djTrials],
-        cmjLeftTrials: [...draft.cmjLeftTrials],
-        cmjRightTrials: [...draft.cmjRightTrials],
-        sjLeftTrials: [...draft.sjLeftTrials],
-        sjRightTrials: [...draft.sjRightTrials],
-        contactTimeMs: 0,
-        flightTimeMs: flightTimeVal,
-        powerWatts: powerWattsVal,
-        peakPowerRelWkg: peakPowerRelVal,
-        baselineCmjCm: parseDecimalInput(draft.baselineCmjCm),
-        repeatedJumps: JSON.parse(JSON.stringify(draft.repeatedJumps)),
-        sprintTrials: JSON.parse(JSON.stringify(draft.sprintTrials)),
-        appMetrics: { ...draft.appMetrics },
-        athleteFinalTime: parseDecimalInput(draft.athleteFinalTime),
-        summaryText: calc.directionLabel,
+        cmjCm: cmjMean,
+        sjCm: sjMean,
+        djHeightCm: djMean,
+        contactTimeMs: Number(draft.contactTimeMs) || 0,
+        flightTimeMs: Number(draft.flightTimeMs) || 0,
+        powerWatts: Number(draft.powerWatts) || 0,
+        baselineCmjCm: Number(draft.baselineCmjCm) || 0,
+        trials: JSON.parse(JSON.stringify({
+          cmjTrials: draft.cmjTrials,
+          sjTrials: draft.sjTrials,
+          djTrials: draft.djTrials,
+          cmjLeftTrials: draft.cmjLeftTrials,
+          cmjRightTrials: draft.cmjRightTrials,
+          sjLeftTrials: draft.sjLeftTrials,
+          sjRightTrials: draft.sjRightTrials,
+          athleteFinalTime: draft.athleteFinalTime
+        })),
+        repeatedJumps: JSON.parse(JSON.stringify(draft.repeatedJumps || [])),
+        sprintTrials: JSON.parse(JSON.stringify(draft.sprintTrials || [])),
+        appMetrics: JSON.parse(JSON.stringify(draft.appMetrics || {})),
+        summaryText: '',
         notes: String(draft.notes || '')
-      });
+      };
+      record.summaryText = computeJumpCollectionMetrics(record).directionLabel;
 
-      // Zera todos os campos numéricos e textos do formulário para uma nova avaliação
-      const keptDate = draft.date;
-      const keptDayKey = draft.dayKey;
-      const keptWeekId = draft.weekId;
-      const keptProtocol = draft.protocol;
-      const keptLaterality = draft.laterality;
-      jtsDraft = null;
-      const freshDraft = ensureJtsDraft(st);
-      freshDraft.date = keptDate;
-      freshDraft.dayKey = keptDayKey;
-      freshDraft.weekId = keptWeekId;
-      freshDraft.protocol = keptProtocol;
-      freshDraft.laterality = keptLaterality;
-      freshDraft.peakPowerRelWkg = '';
-
+      st.dailyJumpCollections = st.dailyJumpCollections || [];
+      st.dailyJumpCollections.push(record);
       persistState(true);
       renderJumpTestSystemTab();
     };
@@ -4330,92 +4013,23 @@
       renderJumpTestSystemTab();
     };
 
-    function renderJumpTestCharts(st, weekSummaries, chartWeekId) {
-      if (typeof Chart === 'undefined') return;
-      const weeklyCanvas = document.getElementById('jtsWeeklyComparisonChart');
-      const dailyCanvas = document.getElementById('jtsDailyJumpChart');
-
-      if (jtsWeeklyChartInstance) {
-        jtsWeeklyChartInstance.destroy();
-        jtsWeeklyChartInstance = null;
-      }
-      if (jtsDailyChartInstance) {
-        jtsDailyChartInstance.destroy();
-        jtsDailyChartInstance = null;
-      }
-
-      if (weeklyCanvas) {
-        jtsWeeklyChartInstance = new Chart(weeklyCanvas, {
-          type: 'bar',
-          data: {
-            labels: weekSummaries.map((w) => w.shortLabel),
-            datasets: [
-              {
-                label: 'MÉDIA SALTOS (CM)',
-                data: weekSummaries.map((w) => w.avgJumpCm || 0),
-                backgroundColor: 'rgba(235, 133, 53, 0.8)',
-                borderRadius: 6
-              },
-              {
-                label: 'MÉDIA CMJ (CM)',
-                data: weekSummaries.map((w) => w.avgCmjCm || 0),
-                backgroundColor: 'rgba(24, 24, 27, 0.75)',
-                borderRadius: 6
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { y: { beginAtZero: true } }
-          }
-        });
-      }
-
-      if (dailyCanvas) {
-        const weekItems = (st.dailyJumpCollections || []).filter((j) => j.weekId === chartWeekId);
-        const dayVals = DAYS_OF_WEEK.map((d) => {
-          const matching = weekItems
-            .filter((j) => j.dayKey === d.key)
-            .map((j) => computeJumpCollectionMetrics(j).avgHeightCm)
-            .filter((n) => n > 0);
-          return arithmeticMean(matching);
-        });
-        jtsDailyChartInstance = new Chart(dailyCanvas, {
-          type: 'line',
-          data: {
-            labels: DAYS_OF_WEEK.map((d) => d.short),
-            datasets: [
-              {
-                label: 'MÉDIA DIÁRIA (CM)',
-                data: dayVals,
-                borderColor: '#eb8535',
-                backgroundColor: 'rgba(235, 133, 53, 0.2)',
-                tension: 0.25,
-                fill: true
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { y: { beginAtZero: true } }
-          }
-        });
-      }
-    }
+    window.handleJtsChartWeekChange = function (weekId) {
+      jtsSelectedChartWeekId = weekId;
+      renderJumpTestSystemTab();
+    };
 
     window.addEvaluationRecord = function (event) {
       event.preventDefault();
       const st = getActiveStudent();
       const f = event.target.elements;
+      const bilRaw = f.bilateralCmj?.value;
       st.evaluations.push({
         id: uid('ev'),
         date: f.date.value || getLocalDateISO(),
-        testName: String(f.testName.value || 'TESTE NEUROMUSCULAR').toUpperCase(),
+        testName: String(f.testName.value || '').toUpperCase(),
         leftVal: Number(f.leftVal.value) || 0,
         rightVal: Number(f.rightVal.value) || 0,
-        bilateralCmj: f.bilateralCmj?.value !== '' ? Number(f.bilateralCmj.value) : null,
+        bilateralCmj: bilRaw !== '' && bilRaw !== undefined ? Number(bilRaw) : null,
         notes: String(f.notes?.value || '')
       });
       persistState(true);
@@ -4432,37 +4046,70 @@
     function renderGraficosTab() {
       const st = getActiveStudent();
       const main = document.getElementById('mainContent');
-      const weekCards = st.weeks.map((wk) => ({ wk, metrics: computeWeekMetrics(wk) }));
-      const allExNames = Array.from(new Set(
-        st.weeks.flatMap((w) => w.days.flatMap((d) => (d.exercises || []).map((ex) => String(ex.name || '').toUpperCase())))
-      )).filter(Boolean);
-      if (!selectedExerciseChartName && allExNames.length > 0) {
-        selectedExerciseChartName = allExNames[0];
+
+      const exerciseMap = new Map();
+      st.weeks.forEach((wk, wIdx) => {
+        const wkTag = `S${String(wk.number || wIdx + 1).padStart(2, '0')}`;
+        wk.days.forEach((day) => {
+          (day.exercises || []).forEach((ex) => {
+            const key = String(ex.name || '').toUpperCase().trim();
+            if (!key) return;
+            if (!exerciseMap.has(key)) exerciseMap.set(key, []);
+            exerciseMap.get(key).push({
+              weekTag: wkTag,
+              dayShort: day.short || day.dayKey.toUpperCase(),
+              loadKg: Number(ex.loadKg) || 0,
+              sets: Number(ex.sets) || 0,
+              repsNum: parseNumericOrRange(ex.reps),
+              repsText: String(ex.reps || '')
+            });
+          });
+        });
+      });
+
+      const allNames = Array.from(exerciseMap.keys()).filter((n) => !exerciseSearchQuery || normalizeName(n).includes(normalizeName(exerciseSearchQuery)));
+      if (!selectedExerciseChartName || !exerciseMap.has(selectedExerciseChartName)) {
+        selectedExerciseChartName = allNames[0] || Array.from(exerciseMap.keys())[0] || '';
       }
+
+      const series = exerciseMap.get(selectedExerciseChartName) || [];
+      const firstLoad = series[0]?.loadKg || 0;
+      const lastLoad = series[series.length - 1]?.loadKg || 0;
+      const loadDeltaPct = firstLoad > 0 ? (((lastLoad - firstLoad) / firstLoad) * 100).toFixed(1) : '0.0';
 
       main.innerHTML = `
         <section class="lab-card rounded-2xl p-5 space-y-5">
-          <div>
-            <h2 class="lab-heading text-lg">06 · GRÁFICOS & EVOLUÇÃO DE CARGA</h2>
-            <p class="lab-subtitle">EVOLUÇÃO SEMANAL DE sRPE, TONELAGEM, MONOTONIA E PROGRESSÃO POR EXERCÍCIO</p>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            ${weekCards.map(({ wk, metrics }) => `
-              <div class="lab-card-muted rounded-xl p-3 space-y-1">
-                <div class="text-xs font-bold uppercase text-sky-300">${esc(wk.title)}</div>
-                <div class="text-sm font-mono font-extrabold text-slate-900">sRPE: ${metrics.totalSrpe} UA · Strain: ${metrics.strain}</div>
-                <div class="text-xs font-mono text-slate-500">Tonelagem: ${metrics.totalTonnage} kg · Saltos: ${metrics.totalJumps}</div>
-              </div>
-            `).join('')}
-          </div>
-          <div class="lab-card-muted rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase text-slate-800">PROGRESSÃO DE CARGA POR EXERCÍCIO</span>
-              <select onchange="selectedExerciseChartName = this.value; renderGraficosTab();" class="lab-select text-xs max-w-xs">
-                ${allExNames.map((n) => `<option value="${esc(n)}" ${n === selectedExerciseChartName ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h2 class="lab-heading text-lg">06 · GRÁFICOS & PROGRESSÃO POR EXERCÍCIO</h2>
+              <p class="lab-subtitle">EVOLUÇÃO DE CARGA (KG), SÉRIES E REPETIÇÕES AO LONGO DAS SEMANAS</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input type="text" value="${esc(exerciseSearchQuery)}" oninput="handleExerciseChartSearch(this.value)" placeholder="Filtrar exercício..." class="lab-input text-xs w-44" />
+              <select onchange="handleExerciseChartSelect(this.value)" class="lab-select text-xs font-semibold max-w-xs">
+                ${allNames.map((name) => `<option value="${esc(name)}" ${name === selectedExerciseChartName ? 'selected' : ''}>${esc(name)}</option>`).join('')}
               </select>
             </div>
-            <div class="h-64">
+          </div>
+
+          <div class="lab-card-muted rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="lab-heading text-sm text-slate-900">${esc(selectedExerciseChartName || 'SEM EXERCÍCIOS')}</h3>
+                <p class="text-[11px] font-semibold uppercase text-slate-500">PROGRESSÃO DE CARGA, SÉRIES E REPS ENTRE AS SEMANAS</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold font-mono bg-white border border-slate-200 text-slate-900">
+                ${Number(loadDeltaPct) >= 0 ? '+' : ''}${loadDeltaPct}% CARGA
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-4 text-[9.5px] font-bold uppercase pt-1">
+              <span class="inline-flex items-center gap-1.5 text-[#be123c]"><span class="w-2.5 h-2.5 rounded-full bg-[#e11d48]"></span>REPETIÇÕES (REPS)</span>
+              <span class="inline-flex items-center gap-1.5 text-[#1d4ed8]"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>CARGA / PESO (KG)</span>
+              <span class="inline-flex items-center gap-1.5 text-[#047857]"><span class="w-2.5 h-2.5 rounded-full bg-[#059669]"></span>NÚMERO DE SÉRIES</span>
+            </div>
+
+            <div class="h-72 px-1 sm:px-2">
               <canvas id="exerciseProgressionChart"></canvas>
             </div>
           </div>
@@ -4471,114 +4118,166 @@
 
       const canvas = document.getElementById('exerciseProgressionChart');
       if (canvas && typeof Chart !== 'undefined') {
-        if (exerciseChartInstance) {
-          exerciseChartInstance.destroy();
-          exerciseChartInstance = null;
-        }
-        const seriesData = st.weeks.map((wk) => {
-          let maxLoad = 0;
-          wk.days.forEach((d) => {
-            (d.exercises || []).forEach((ex) => {
-              if (String(ex.name || '').toUpperCase() === selectedExerciseChartName) {
-                maxLoad = Math.max(maxLoad, Number(ex.loadKg) || 0);
-              }
-            });
-          });
-          return maxLoad;
-        });
-        exerciseChartInstance = new Chart(canvas, {
-          type: 'line',
+        if (exerciseChartInstance) exerciseChartInstance.destroy();
+        exerciseChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
           data: {
-            labels: st.weeks.map((w) => w.title),
-            datasets: [{
-              label: `${selectedExerciseChartName || 'EXERCÍCIO'} (KG)`,
-              data: seriesData,
-              borderColor: '#eb8535',
-              backgroundColor: 'rgba(235, 133, 53, 0.2)',
-              tension: 0.25,
-              fill: true
-            }]
+            labels: series.map((pt) => `${pt.loadKg} · ${pt.weekTag}`),
+            datasets: [
+              {
+                type: 'bar',
+                label: 'CARGA / PESO (KG)',
+                data: series.map((pt) => pt.loadKg),
+                yAxisID: 'yLoad',
+                backgroundColor: '#2563eb',
+                borderColor: '#1d4ed8',
+                borderWidth: 1,
+                borderRadius: 6,
+                barPercentage: 0.45
+              },
+              {
+                type: 'bar',
+                label: 'NÚMERO DE SÉRIES',
+                data: series.map((pt) => pt.sets),
+                yAxisID: 'yCount',
+                backgroundColor: '#059669',
+                borderColor: '#047857',
+                borderWidth: 1,
+                borderRadius: 6,
+                barPercentage: 0.45
+              },
+              {
+                type: 'scatter',
+                label: 'REPETIÇÕES (REPS)',
+                data: series.map((pt, idx) => ({ x: idx, y: pt.repsNum, rawLabel: `${pt.repsNum}r` })),
+                yAxisID: 'yCount',
+                backgroundColor: '#e11d48',
+                borderColor: '#be123c',
+                pointRadius: 5
+              }
+            ]
           },
-          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 10, right: 6, left: 2, bottom: 2 } },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                ticks: { color: '#18181b', font: { size: 10, weight: 'bold' } },
+                grid: { display: false }
+              },
+              yLoad: {
+                type: 'linear',
+                position: 'left',
+                beginAtZero: true,
+                grace: '14%',
+                title: { display: true, text: 'PESO / CARGA (KG)', color: '#1d4ed8', font: { size: 10, weight: 'bold' } },
+                ticks: { color: '#1d4ed8', font: { size: 10, weight: 'bold' } }
+              },
+              yCount: {
+                type: 'linear',
+                position: 'right',
+                beginAtZero: true,
+                grace: '14%',
+                title: { display: true, text: 'REPS & SÉRIES', color: '#047857', font: { size: 10, weight: 'bold' } },
+                ticks: { color: '#047857', font: { size: 10, weight: 'bold' } },
+                grid: { drawOnChartArea: false }
+              }
+            }
+          }
         });
       }
     }
 
+    window.handleExerciseChartSearch = function (q) {
+      exerciseSearchQuery = q;
+      renderGraficosTab();
+    };
+
+    window.handleExerciseChartSelect = function (name) {
+      selectedExerciseChartName = name;
+      renderGraficosTab();
+    };
+
     function renderImpressaoTab() {
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
-      const visibleDays = wk.days.filter((d) => !isDayExcluded(d) && !d.hiddenInPrint && isDayHasPlannedWorkout(d));
+      const metrics = computeWeekMetrics(wk);
       const main = document.getElementById('mainContent');
 
       main.innerHTML = `
         <section class="lab-card rounded-2xl p-5 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
             <div>
-              <h2 class="lab-heading text-lg">07 · IMPRESSÃO & EXPORTAÇÃO DA PLANILHA</h2>
-              <p class="lab-subtitle">VISUALIZAÇÃO LIMPA DOS DIAS COM TREINO PROGRAMADO</p>
+              <h2 class="lab-heading text-lg">07 · IMPRESSÃO & RELATÓRIO DO MICROCICLO</h2>
+              <p class="lab-subtitle">FORMATO PRONTO PARA IMPRESSÃO OU EXPORTAÇÃO EM PDF</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="printMode = 'table'; renderImpressaoTab();" class="lab-btn text-xs uppercase ${printMode === 'table' ? 'lab-btn-primary' : 'lab-btn-ghost'}">TABELA</button>
-              <button type="button" onclick="printMode = 'cards'; renderImpressaoTab();" class="lab-btn text-xs uppercase ${printMode === 'cards' ? 'lab-btn-primary' : 'lab-btn-ghost'}">CARDS</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="setPrintMode('table')" class="lab-btn ${printMode === 'table' ? 'lab-btn-primary' : 'lab-btn-ghost'} text-xs uppercase">MODO TABELA</button>
+              <button type="button" onclick="setPrintMode('cards')" class="lab-btn ${printMode === 'cards' ? 'lab-btn-primary' : 'lab-btn-ghost'} text-xs uppercase">MODO CARDS</button>
               <button type="button" onclick="window.print()" class="lab-btn lab-btn-emerald text-xs uppercase">IMPRIMIR / PDF</button>
             </div>
           </div>
 
-          <div class="space-y-3">
-            <div class="border-b border-slate-300 pb-2">
-              <div class="text-sm font-extrabold uppercase text-slate-900">${esc(st.name)} · ${esc(wk.title)}</div>
-              <div class="text-xs text-slate-500 uppercase">${esc(st.sport)} · ${esc(st.category)}</div>
+          <div class="lab-card-muted rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70 pb-3">
+              <div>
+                <h3 class="lab-heading text-base">${esc(st.name)} · ${esc(wk.title)}</h3>
+                <p class="text-xs text-slate-400 uppercase">${esc(st.sport)} · ${esc(st.category)} · INÍCIO: ${formatDateBR(wk.startDate)}</p>
+              </div>
+              <div class="text-xs font-mono font-bold text-sky-300">
+                sRPE: ${metrics.totalSrpe} UA · MONOTONIA: ${metrics.monotonia} · STRAIN: ${metrics.strain}
+              </div>
             </div>
 
-            ${visibleDays.length === 0 ? `
-              <p class="text-xs text-slate-500 uppercase">NENHUM DIA COM TREINO VISÍVEL PARA IMPRESSÃO NESTA SEMANA.</p>
-            ` : printMode === 'cards' ? `
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                ${visibleDays.map((day) => {
-                  const arch = getArchitectureById(day.architectureId);
-                  return `
-                    <div class="lab-card-muted rounded-xl p-4 space-y-2 border border-slate-300">
-                      <div class="font-extrabold text-xs uppercase text-sky-300">${esc(day.dayLabel)} — ${esc(arch.name)}</div>
-                      <div class="text-xs text-slate-600 uppercase">${esc(day.objective)}</div>
-                      <div class="space-y-1 pt-1">
-                        ${(day.exercises || []).map((ex, i) => `
-                          <div class="text-xs flex justify-between border-b border-slate-200 py-1">
-                            <span class="font-semibold uppercase">${i + 1}. ${esc(ex.name)}</span>
-                            <span class="font-mono">${Number(ex.loadKg) > 0 ? `${ex.loadKg}kg · ` : ''}${ex.sets}x${esc(ex.reps)}</span>
-                          </div>
-                        `).join('')}
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            ` : `
+            ${printMode === 'table' ? `
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr class="border-b border-slate-300 text-slate-500 uppercase text-[10px]">
+                    <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
                       <th class="py-2 px-2">DIA</th>
-                      <th class="py-2 px-2">SESSÃO / ARQUITETURA</th>
-                      <th class="py-2 px-2">EXERCÍCIOS & PRESCRIÇÃO</th>
-                      <th class="py-2 px-2">DURAÇÃO / PSE</th>
+                      <th class="py-2 px-2">ARQUITETURA</th>
+                      <th class="py-2 px-2">PRESCRIÇÃO DE EXERCÍCIOS</th>
+                      <th class="py-2 px-2 text-right">DUR. / PSE / sRPE</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-200">
-                    ${visibleDays.map((day) => {
+                  <tbody class="divide-y divide-slate-800/70">
+                    ${wk.days.map((day) => {
                       const arch = getArchitectureById(day.architectureId);
                       return `
                         <tr>
-                          <td class="py-2 px-2 font-bold uppercase align-top">${esc(day.dayLabel)}</td>
-                          <td class="py-2 px-2 uppercase align-top">${esc(arch.name)}</td>
-                          <td class="py-2 px-2 align-top space-y-1">
-                            ${(day.exercises || []).map((ex, i) => `<div>${i + 1}. <strong>${esc(ex.name)}</strong> — ${Number(ex.loadKg) > 0 ? `${ex.loadKg}kg · ` : ''}${ex.sets}x${esc(ex.reps)} (RIR ${esc(ex.rir)})</div>`).join('') || '-'}
+                          <td class="py-2 px-2 font-bold uppercase">${esc(day.dayLabel)}</td>
+                          <td class="py-2 px-2 uppercase font-semibold">${esc(arch.name)}</td>
+                          <td class="py-2 px-2">
+                            ${day.exercises.length > 0
+                              ? day.exercises.map((ex) => `<div class="uppercase">${esc(ex.name)} — <strong>${ex.loadKg > 0 ? `${ex.loadKg}kg · ` : ''}${ex.sets}x${ex.reps}</strong> (RIR ${esc(ex.rir)} · VL ${esc(ex.vl)})</div>`).join('')
+                              : `<span class="text-slate-400 uppercase">${esc(day.objective)}</span>`}
                           </td>
-                          <td class="py-2 px-2 font-mono align-top">${day.durationMin} min · PSE ${esc(day.rpeTarget)}</td>
+                          <td class="py-2 px-2 text-right font-mono">${day.durationMin}m · PSE ${esc(day.rpeTarget)} · <strong>${computeDaySrpe(day)} UA</strong></td>
                         </tr>
                       `;
                     }).join('')}
                   </tbody>
                 </table>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${wk.days.map((day) => {
+                  const arch = getArchitectureById(day.architectureId);
+                  return `
+                    <div class="lab-card rounded-xl p-3.5 space-y-2">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)}</span>
+                        <span class="text-xs font-mono font-bold">${computeDaySrpe(day)} UA</span>
+                      </div>
+                      <div class="text-xs font-bold uppercase">${esc(arch.name)}</div>
+                      <div class="space-y-1 text-xs">
+                        ${day.exercises.map((ex) => `<div class="uppercase">• ${esc(ex.name)} (${ex.loadKg > 0 ? `${ex.loadKg}kg · ` : ''}${ex.sets}x${ex.reps})</div>`).join('') || `<div class="text-slate-400 uppercase">${esc(day.objective)}</div>`}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
               </div>
             `}
           </div>
@@ -4586,57 +4285,59 @@
       `;
     }
 
+    window.setPrintMode = function (mode) {
+      printMode = mode;
+      renderImpressaoTab();
+    };
+
     function renderFeedbacksTab() {
       const st = getActiveStudent();
       const wk = getActiveWeek(st);
-      const activityDays = wk.days.filter((d) => !isDayExcluded(d) && isDayHasPlannedWorkout(d));
       const main = document.getElementById('mainContent');
 
       main.innerHTML = `
         <section class="lab-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="lab-heading text-lg">08 · FEEDBACKS & RESPOSTAS DO TREINADOR</h2>
-              <p class="lab-subtitle">EXIBINDO APENAS DIAS COM ATIVIDADE PROGRAMADA PARA O ALUNO</p>
+              <h2 class="lab-heading text-lg">08 · FEEDBACKS PÓS-TREINO & COMUNICAÇÃO</h2>
+              <p class="lab-subtitle">ACOMPANHE A PSE REAL DO ATLETA E ENVIE ORIENTAÇÕES DIRETAS</p>
             </div>
-            <select onchange="selectStudentWeek(this.value)" class="lab-select text-xs font-semibold max-w-xs">
+            <select onchange="selectStudentWeek(this.value)" class="lab-select max-w-xs text-xs font-semibold">
               ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === wk.id ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}
             </select>
           </div>
 
           <div class="space-y-3">
-            ${activityDays.length === 0 ? `
-              <p class="text-xs text-slate-400 uppercase">NENHUM DIA COM ATIVIDADE PROGRAMADA NESTA SEMANA.</p>
-            ` : activityDays.map((day) => {
-              const fb = day.feedback || {};
-              const history = Array.isArray(fb.history) ? fb.history : [];
+            ${wk.days.map((day) => {
+              const fb = day.feedback;
+              const targetNum = parseNumericOrRange(day.rpeTarget);
+              const rpeDiff = fb.rpeReal !== '' ? Number((Number(fb.rpeReal) - targetNum).toFixed(1)) : null;
               return `
                 <div class="lab-card-muted rounded-xl p-4 space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)} — ${esc(getArchitectureById(day.architectureId).name)}</span>
-                    <span class="text-[11px] font-mono text-slate-400">${fb.completed ? 'CONCLUÍDO' : 'PENDENTE'}</span>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-xs uppercase text-slate-100">${esc(day.dayLabel)}</span>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${fb.completed ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                        ${fb.completed ? 'CONCLUÍDO' : 'PENDENTE'}
+                      </span>
+                    </div>
+                    <div class="text-xs font-mono text-slate-300">
+                      PSE ALVO: <strong>${esc(day.rpeTarget)}</strong> · PSE REAL: <strong class="text-sky-300">${fb.rpeReal !== '' ? fb.rpeReal : '-'}</strong> · DOR: <strong class="text-amber-300">${fb.soreness !== '' ? fb.soreness : '-'}</strong>
+                      ${rpeDiff !== null && Math.abs(rpeDiff) >= 2 ? `<span class="ml-2 px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">DISCREPÂNCIA ${rpeDiff > 0 ? '+' : ''}${rpeDiff}</span>` : ''}
+                    </div>
                   </div>
-                  ${history.length > 0 ? history.slice().reverse().map((h) => `
-                    <div class="text-xs bg-white/85 border border-slate-200 rounded-lg px-3 py-2">
-                      <strong class="font-mono text-sky-300">${formatDateBR(h.performedDate)}</strong> · PSE: <strong>${h.rpeReal !== '' ? h.rpeReal : '-'}</strong> · DOR: <strong>${h.soreness !== '' ? `${h.soreness}/10` : '-'}</strong>
-                      ${h.note ? `<div class="text-slate-700 mt-0.5">"${esc(h.note)}"</div>` : ''}
-                    </div>
-                  `).join('') : (fb.note || fb.rpeReal !== '' || fb.updatedAt) ? `
-                    <div class="text-xs bg-white/85 border border-slate-200 rounded-lg px-3 py-2">
-                      <strong class="font-mono text-sky-300">${formatDateBR(fb.performedDate || fb.updatedAt)}</strong> · PSE: <strong>${fb.rpeReal !== '' ? fb.rpeReal : '-'}</strong> · DOR: <strong>${fb.soreness !== '' ? `${fb.soreness}/10` : '-'}</strong>
-                      ${fb.note ? `<div class="text-slate-700 mt-0.5">"${esc(fb.note)}"</div>` : ''}
-                    </div>
-                  ` : '<p class="text-xs text-slate-400 uppercase">SEM FEEDBACK ENVIADO PELO ALUNO AINDA.</p>'}
+
+                  ${fb.note ? `<p class="text-xs text-slate-200 bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">"${esc(fb.note)}"</p>` : '<p class="text-xs text-slate-500 uppercase">SEM OBSERVAÇÕES DO ATLETA NESTE DIA.</p>'}
 
                   ${(fb.coachReplies || []).map((rep) => `
-                    <div class="text-xs bg-sky-500/10 border border-sky-500/30 rounded-lg px-3 py-1.5">
+                    <div class="text-xs bg-sky-950/35 border border-sky-500/25 rounded-lg px-3 py-2">
                       <strong class="text-sky-300 uppercase">TREINADOR (${formatDateBR(rep.date)}):</strong> ${esc(rep.text)}
                     </div>
                   `).join('')}
 
-                  <form onsubmit="submitCoachReply(event, '${day.dayKey}')" class="flex gap-2 pt-1">
-                    <input name="replyText" type="text" placeholder="Responder ao feedback do aluno..." class="lab-input text-xs flex-1" required />
-                    <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase">RESPONDER</button>
+                  <form onsubmit="addCoachReplyToDay(event, '${day.dayKey}')" class="flex gap-2 pt-1">
+                    <input name="replyText" type="text" class="lab-input text-xs py-1.5" placeholder="Responder ao aluno neste dia..." required />
+                    <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase shrink-0">RESPONDER</button>
                   </form>
                 </div>
               `;
@@ -4646,52 +4347,28 @@
       `;
     }
 
-    window.submitCoachReply = function (event, dayKey) {
+    window.addCoachReplyToDay = function (event, dayKey) {
       event.preventDefault();
+      const input = event.target.elements.replyText;
+      const text = input?.value.trim();
+      if (!text) return;
       const wk = getActiveWeek();
       const day = wk?.days.find((d) => d.dayKey === dayKey);
-      const text = String(event.target.elements.replyText?.value || '').trim();
-      if (!day || !text) return;
-      day.feedback.coachReplies = day.feedback.coachReplies || [];
-      day.feedback.coachReplies.push({ id: uid('rep'), date: getLocalDateISO(), text });
+      if (!day) return;
+      day.feedback.coachReplies.push({
+        id: uid('rep'),
+        date: getLocalDateISO(),
+        text
+      });
+      input.value = '';
       persistState(true);
       renderFeedbacksTab();
-    };
-
-    window.restoreExcludedDay = function (dayIdx) {
-      const wk = getActiveWeek();
-      if (!wk?.days[dayIdx]) return;
-      wk.days[dayIdx].excludedDay = false;
-      persistState(true);
-      renderSemanalTab();
-    };
-
-    window.restoreAllExcludedDays = function () {
-      const wk = getActiveWeek();
-      if (!wk) return;
-      wk.days.forEach((d) => { d.excludedDay = false; });
-      persistState(true);
-      renderSemanalTab();
-    };
-
-    window.swapWeekDays = function (fromIdx, toIdx) {
-      const wk = getActiveWeek();
-      if (!wk || !wk.days[fromIdx] || !wk.days[toIdx] || fromIdx === toIdx) return;
-      const dayA = wk.days[fromIdx];
-      const dayB = wk.days[toIdx];
-      const metaA = { key: dayA.dayKey, short: dayA.short, label: dayA.dayLabel };
-      const metaB = { key: dayB.dayKey, short: dayB.short, label: dayB.dayLabel };
-      const clonedForA = cloneDayPlanPayload(dayB, metaA);
-      const clonedForB = cloneDayPlanPayload(dayA, metaB);
-      wk.days[fromIdx] = { ...dayA, ...clonedForA };
-      wk.days[toIdx] = { ...dayB, ...clonedForB };
-      persistState(true);
-      renderApp();
     };
 
     function renderApp() {
       renderHeader();
       const isCoachView = coachAuthenticated && state.viewMode === 'coach';
+
       if (!isCoachView) {
         const loggedStudent = studentSessionId
           ? state.students.find((s) => s.id === studentSessionId) || null
