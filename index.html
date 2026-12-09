@@ -3855,7 +3855,9 @@
                 valueSuffix: ' cm',
                 borderWidth: 1,
                 borderRadius: 6,
-                maxBarThickness: 48
+                barPercentage: 0.34,
+                categoryPercentage: 0.5,
+                maxBarThickness: 28
               }
             ]
           },
@@ -3912,23 +3914,26 @@
             avgCm: arithmeticMean(entry.values)
           }));
 
+        const barPalette = realizedDays.map((_, idx) => (idx % 2 === 0 ? '#eb8535' : '#18181b'));
+        const borderPalette = realizedDays.map((_, idx) => (idx % 2 === 0 ? '#c25914' : '#09090b'));
+
         jtsDailyChartInstance = new Chart(dailyCanvas.getContext('2d'), {
-          type: 'line',
+          type: 'bar',
           data: {
             labels: realizedDays.map((item) => item.label),
             datasets: [
               {
                 label: `CMJ BILATERAL REALIZADO (${wkTag})`,
                 data: realizedDays.map((item) => item.avgCm),
-                borderColor: '#eb8535',
-                backgroundColor: 'rgba(235, 133, 53, 0.18)',
-                labelColor: '#c25914',
+                backgroundColor: barPalette,
+                borderColor: borderPalette,
+                labelColor: '#18181b',
                 valueSuffix: ' cm',
-                fill: true,
-                tension: 0.3,
-                pointRadius: 5.5,
-                pointBackgroundColor: '#eb8535',
-                pointBorderColor: '#c25914'
+                borderWidth: 1.5,
+                borderRadius: 6,
+                barPercentage: 0.28,
+                categoryPercentage: 0.45,
+                maxBarThickness: 26
               }
             ]
           },
@@ -3936,8 +3941,36 @@
             responsive: true,
             maintainAspectRatio: false,
             layout: { padding: { top: 18, right: 8, left: 4, bottom: 2 } },
+            plugins: {
+              legend: {
+                display: true,
+                labels: {
+                  generateLabels(chart) {
+                    return [
+                      {
+                        text: `CMJ BILATERAL (${wkTag}) · LARANJA & PRETO`,
+                        fillStyle: '#eb8535',
+                        strokeStyle: '#18181b',
+                        lineWidth: 1.5,
+                        hidden: false,
+                        datasetIndex: 0
+                      }
+                    ];
+                  }
+                }
+              }
+            },
             scales: {
-              x: { title: { display: true, text: 'DIA REALIZADO (DATA & DIA DA SEMANA)' } },
+              x: {
+                offset: true,
+                ticks: {
+                  autoSkip: false,
+                  maxRotation: 25,
+                  minRotation: 0,
+                  font: { size: 10, weight: 'bold' }
+                },
+                title: { display: true, text: 'DIA REALIZADO (DATA & DIA DA SEMANA)' }
+              },
               y: { beginAtZero: true, grace: '20%', title: { display: true, text: 'MÉDIA CMJ BILATERAL (CM)' } }
             }
           }
