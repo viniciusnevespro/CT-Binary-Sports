@@ -1,2040 +1,368 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VINICIUS NEVES PERFORMANCE — GESTÃO DE CARGA E CIÊNCIA DO ESPORTE</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Monument+Extended:wght@400;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Sora', 'system-ui', 'sans-serif'],
-            display: ['Monument Extended', 'Sora', 'sans-serif'],
-            mono: ['Sora', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    :root {
-      color-scheme: light;
-    }
-
-    body {
-      font-family: 'Sora', system-ui, -apple-system, sans-serif;
-      background-color: #f6f4f0;
-      background-image:
-        radial-gradient(circle at 12% 0%, rgba(235, 133, 53, 0.14), transparent 38%),
-        radial-gradient(circle at 88% 8%, rgba(217, 114, 36, 0.09), transparent 35%),
-        linear-gradient(to right, rgba(24, 24, 27, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(24, 24, 27, 0.04) 1px, transparent 1px);
-      background-size: auto, auto, 32px 32px, 32px 32px;
-      color: #18181b;
-      min-height: 100vh;
-    }
-
-    .brand-hero-card {
-      background: linear-gradient(135deg, #ffffff 0%, #fff8f2 55%, #ffedd5 100%);
-      border: 1px solid rgba(235, 133, 53, 0.35);
-      box-shadow: 0 18px 40px -18px rgba(235, 133, 53, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-
-    .brand-title-gradient {
-      background: linear-gradient(90deg, #18181b 0%, #c25914 55%, #eb8535 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .lab-card {
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(24, 24, 27, 0.1);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 12px 28px -18px rgba(24, 24, 27, 0.18);
-    }
-
-    .lab-card-muted {
-      background: #faf7f4;
-      border: 1px solid rgba(235, 133, 53, 0.18);
-    }
-
-    .lab-heading {
-      font-family: 'Monument Extended', 'Sora', sans-serif;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      color: #18181b;
-    }
-
-    .lab-subtitle {
-      font-family: 'Monument Extended', 'Sora', sans-serif;
-      font-weight: 400;
-      font-size: 0.75rem;
-      line-height: 1.45;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: #52525b;
-    }
-
-    .lab-input,
-    .lab-select,
-    .lab-textarea {
-      width: 100%;
-      background: #ffffff;
-      border: 1px solid rgba(24, 24, 27, 0.2);
-      color: #18181b;
-      border-radius: 0.65rem;
-      padding: 0.55rem 0.75rem;
-      font-size: 0.875rem;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .lab-input:focus,
-    .lab-select:focus,
-    .lab-textarea:focus {
-      outline: none;
-      border-color: #eb8535;
-      box-shadow: 0 0 0 3px rgba(235, 133, 53, 0.2);
-    }
-
-    .lab-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      border-radius: 0.65rem;
-      font-weight: 600;
-      font-size: 0.8125rem;
-      padding: 0.52rem 0.85rem;
-      transition: all 0.15s ease;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-
-    .lab-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .lab-btn-primary {
-      background: linear-gradient(135deg, #d97224, #eb8535);
-      color: #ffffff;
-      border-color: rgba(194, 89, 20, 0.35);
-      box-shadow: 0 4px 12px -4px rgba(235, 133, 53, 0.5);
-    }
-
-    .lab-btn-primary:hover:not(:disabled) {
-      filter: brightness(1.05);
-    }
-
-    .lab-btn-emerald {
-      background: linear-gradient(135deg, #18181b, #27272a);
-      color: #ffffff;
-      border-color: rgba(24, 24, 27, 0.4);
-    }
-
-    .lab-btn-emerald:hover:not(:disabled) {
-      background: #eb8535;
-      border-color: #d97224;
-    }
-
-    .lab-btn-ghost {
-      background: #ffffff;
-      color: #27272a;
-      border-color: rgba(24, 24, 27, 0.16);
-    }
-
-    .lab-btn-ghost:hover:not(:disabled) {
-      background: #fff7ed;
-      color: #c25914;
-      border-color: rgba(235, 133, 53, 0.4);
-    }
-
-    .lab-btn-danger {
-      background: #fef2f2;
-      color: #b91c1c;
-      border-color: #fecaca;
-    }
-
-    .lab-btn-danger:hover:not(:disabled) {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .tab-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      padding: 0.55rem 0.85rem;
-      border-radius: 0.7rem;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      border: 1px solid rgba(24, 24, 27, 0.12);
-      background: #ffffff;
-      color: #52525b;
-      transition: all 0.15s ease;
-      cursor: pointer;
-    }
-
-    .tab-pill:hover {
-      color: #c25914;
-      border-color: rgba(235, 133, 53, 0.4);
-      background: #fff7ed;
-    }
-
-    .tab-pill-active {
-      background: linear-gradient(135deg, #eb8535, #d97224);
-      color: #ffffff;
-      border-color: #c25914;
-      box-shadow: 0 6px 18px -8px rgba(235, 133, 53, 0.65);
-    }
-
-    .tab-pill-active:hover {
-      color: #ffffff;
-      background: linear-gradient(135deg, #eb8535, #d97224);
-    }
-
-    .text-slate-100, .text-slate-200 { color: #18181b !important; }
-    .text-slate-300 { color: #3f3f46 !important; }
-    .text-slate-400, .text-slate-500 { color: #71717a !important; }
-    .text-sky-200, .text-sky-200\/90, .text-sky-300 { color: #c25914 !important; }
-    .text-emerald-200, .text-emerald-200\/80, .text-emerald-300 { color: #15803d !important; }
-    .text-amber-200, .text-amber-300 { color: #b45309 !important; }
-    .text-rose-200, .text-rose-300, .text-rose-400 { color: #be123c !important; }
-
-    .bg-slate-950\/60, .bg-slate-950\/75, .bg-slate-950\/80, .bg-slate-900, .bg-slate-900\/90, .bg-slate-900\/85, .bg-slate-900\/70, .bg-slate-800 {
-      background-color: #f4f1ed !important;
-    }
-    .bg-sky-500\/15, .bg-sky-500\/10, .bg-sky-500\/20, .bg-sky-950\/40, .bg-sky-950\/35 {
-      background-color: rgba(235, 133, 53, 0.14) !important;
-    }
-    .border-sky-400\/30, .border-sky-400\/40, .border-sky-500\/25, .border-sky-500\/30 {
-      border-color: rgba(235, 133, 53, 0.38) !important;
-    }
-    .border-slate-800, .border-slate-800\/90, .border-slate-800\/80, .border-slate-800\/70, .border-slate-800\/60, .border-slate-700, .border-slate-700\/80 {
-      border-color: rgba(24, 24, 27, 0.12) !important;
-    }
-    .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]),
-    .divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]) {
-      border-color: rgba(24, 24, 27, 0.1) !important;
-    }
-    .from-sky-500 { --tw-gradient-from: #eb8535 !important; }
-    .to-emerald-400 { --tw-gradient-to: #18181b !important; }
-    .accent-sky-400 { accent-color: #eb8535 !important; }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      display: inline-block;
-    }
-
-    @media print {
-      .no-print {
-        display: none !important;
-      }
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-      }
-      .lab-card,
-      .lab-card-muted,
-      .brand-hero-card {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border-color: #cbd5e1 !important;
-        box-shadow: none !important;
-      }
-    }
-  </style>
-</head>
-<body class="antialiased selection:bg-orange-500/25 selection:text-orange-950">
-  <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-    <div id="storageBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-950/60 px-4 py-3 text-xs sm:text-sm text-amber-200 flex items-center justify-between gap-3">
-      <span id="storageBannerText">AVISO DE ARMAZENAMENTO LOCAL.</span>
-      <button type="button" onclick="dismissStorageBanner()" class="lab-btn lab-btn-ghost text-xs py-1 px-2.5">FECHAR</button>
-    </div>
-
-    <header class="space-y-3 no-print">
-      <div class="brand-hero-card rounded-2xl px-4 sm:px-6 py-5 flex flex-col items-center justify-center text-center gap-2">
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
-          <svg class="w-14 h-14 sm:w-16 sm:h-16 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logomarca Vinicius Neves Performance">
-            <defs>
-              <linearGradient id="vnpGrad" x1="10" y1="50" x2="54" y2="14" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#18181b" />
-                <stop offset="55%" stop-color="#c25914" />
-                <stop offset="100%" stop-color="#eb8535" />
-              </linearGradient>
-            </defs>
-            <circle cx="32" cy="32" r="24" stroke="#c25914" stroke-width="2.5" stroke-opacity="0.34" />
-            <circle cx="32" cy="32" r="19" stroke="#eb8535" stroke-width="1.6" stroke-dasharray="4 3" stroke-opacity="0.45" />
-            <rect x="30" y="6.5" width="4" height="5" rx="1.5" fill="#c25914" fill-opacity="0.8" />
-            <rect x="30" y="52.5" width="4" height="5" rx="1.5" fill="#c25914" fill-opacity="0.8" />
-            <rect x="6.5" y="30" width="5" height="4" rx="1.5" fill="#eb8535" fill-opacity="0.8" />
-            <rect x="52.5" y="30" width="5" height="4" rx="1.5" fill="#eb8535" fill-opacity="0.8" />
-            <path d="M13 38 L20 38 L27 47 L38 20 L51 20" stroke="url(#vnpGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="13" cy="38" r="2.7" fill="#18181b" />
-            <circle cx="27" cy="47" r="3" fill="#c25914" />
-            <circle cx="38" cy="20" r="3.4" fill="#eb8535" />
-            <circle cx="51" cy="20" r="3" fill="#c25914" />
-          </svg>
-          <h1 class="font-display brand-title-gradient text-xl sm:text-3xl font-extrabold uppercase tracking-wide leading-tight">
-            Vinicius Neves Performance
-          </h1>
-        </div>
-        <p class="text-xs sm:text-sm font-semibold uppercase text-sky-200/90 tracking-wider">
-          Gestão de carga e ciência do esporte
-        </p>
-      </div>
-
-      <div class="lab-card rounded-2xl p-3.5 sm:p-4 space-y-3">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div id="studentSelectorBlock" class="flex flex-wrap items-center gap-2.5 flex-1">
-            <span id="athleteStatusBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-              ATIVO
-            </span>
-            <select
-              id="studentSelect"
-              aria-label="Selecionar Atleta"
-              onchange="handleStudentChange(this.value)"
-              class="lab-select max-w-md font-semibold"
-            ></select>
-            <button
-              id="btnNewStudentTop"
-              type="button"
-              onclick="openNewStudentModal()"
-              class="lab-btn lab-btn-primary text-xs"
-            >
-              + NOVO
-            </button>
-          </div>
-
-          <div id="studentSessionBadge" class="hidden flex-wrap items-center gap-2.5">
-            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-400/30">
-              PORTAL DO ALUNO
-            </span>
-            <span id="studentSessionNameLabel" class="text-sm font-bold text-slate-100 uppercase"></span>
-            <button
-              type="button"
-              onclick="logoutStudentSession()"
-              class="lab-btn lab-btn-ghost text-xs"
-            >
-              SAIR DO PORTAL
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              id="btnViewStudent"
-              type="button"
-              onclick="switchToStudentView()"
-              class="lab-btn lab-btn-emerald text-xs uppercase"
-            >
-              TREINOS DO ALUNO
-            </button>
-            <button
-              id="btnViewCoach"
-              type="button"
-              onclick="handleCoachAccessClick()"
-              class="lab-btn lab-btn-ghost text-xs uppercase"
-            >
-              ENTRAR COMO TREINADOR
-            </button>
-            <button
-              id="btnExitCoach"
-              type="button"
-              onclick="logoutCoachMode()"
-              class="hidden lab-btn lab-btn-danger text-xs uppercase"
-            >
-              SAIR DO TREINADOR
-            </button>
-          </div>
-        </div>
-
-        <div id="coachToolbar" class="hidden pt-3 border-t border-slate-800/90 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
-          <div class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 min-w-0">
-            <span id="cloudStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900/90 border border-slate-700/80 text-slate-300 uppercase whitespace-nowrap shrink-0">
-              <span id="cloudStatusDot" class="status-dot bg-slate-400"></span>
-              <span id="cloudStatusText">NUVEM: LOCAL</span>
-            </span>
-            <button type="button" onclick="openCloudModal()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0">
-              CONFIGURAR NUVEM
-            </button>
-            <button type="button" onclick="exportBackupJSON()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0">
-              EXPORTAR JSON
-            </button>
-            <button type="button" onclick="exportBackupCSV()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0">
-              EXPORTAR CSV
-            </button>
-            <button type="button" onclick="exportBackupXML()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0">
-              EXPORTAR XML
-            </button>
-            <label class="lab-btn lab-btn-ghost text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0 cursor-pointer">
-              IMPORTAR JSON
-              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="handleImportBackupFile(event)" />
-            </label>
-          </div>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="lastBackupLabel" class="text-[10px] text-slate-400 uppercase whitespace-nowrap"></span>
-            <button type="button" onclick="handleRestoreDefaultBase()" class="lab-btn lab-btn-danger text-[11px] py-1 px-2.5 uppercase whitespace-nowrap shrink-0">
-              RESTAURAR BASE
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <nav id="coachTabsBar" aria-label="Abas do Painel do Treinador" class="hidden grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-        <button type="button" data-tab="cadastro" onclick="setActiveTab('cadastro')" class="tab-pill uppercase">01 · CADASTRO</button>
-        <button type="button" data-tab="semanal" onclick="setActiveTab('semanal')" class="tab-pill uppercase">02 · CONTROLE SEMANAL</button>
-        <button type="button" data-tab="microciclo" onclick="setActiveTab('microciclo')" class="tab-pill uppercase">03 · MICROCICLO</button>
-        <button type="button" data-tab="avaliacoes" onclick="setActiveTab('avaliacoes')" class="tab-pill uppercase">04 · AVALIAÇÕES</button>
-        <button type="button" data-tab="jumptest" onclick="setActiveTab('jumptest')" class="tab-pill uppercase">05 · JUMP TEST SYSTEM</button>
-        <button type="button" data-tab="graficos" onclick="setActiveTab('graficos')" class="tab-pill uppercase">06 · GRÁFICOS</button>
-        <button type="button" data-tab="impressao" onclick="setActiveTab('impressao')" class="tab-pill uppercase">07 · IMPRESSÃO</button>
-        <button type="button" data-tab="feedbacks" onclick="setActiveTab('feedbacks')" class="tab-pill uppercase">08 · FEEDBACKS</button>
-      </nav>
-    </header>
-
-    <main id="mainContent" class="space-y-5"></main>
-  </div>
-
-  <!-- MODAL LOGIN TREINADOR -->
-  <div id="coachLoginModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="lab-card rounded-2xl max-w-md w-full p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="lab-heading text-lg">ACESSO DO TREINADOR</h2>
-          <p class="lab-subtitle">AUTENTICAÇÃO PARA EDIÇÃO E GESTÃO</p>
-        </div>
-        <button type="button" onclick="closeCoachLoginModal()" class="lab-btn lab-btn-ghost text-xs">FECHAR</button>
-      </div>
-      <form onsubmit="submitCoachLogin(event)" class="space-y-3">
-        <div>
-          <label for="coachPinInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">SENHA DO TREINADOR</label>
-          <input id="coachPinInput" type="password" class="lab-input" placeholder="Digite a senha do treinador" required />
-        </div>
-        <p id="coachLoginError" class="text-xs text-rose-400 hidden"></p>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeCoachLoginModal()" class="lab-btn lab-btn-ghost text-xs uppercase">CANCELAR</button>
-          <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase">ENTRAR</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL NOVO ATLETA -->
-  <div id="newStudentModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="lab-card rounded-2xl max-w-lg w-full p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="lab-heading text-lg">NOVO ATLETA</h2>
-          <p class="lab-subtitle">CADASTRE O NOME EXATO USADO NO LOGIN DO ALUNO</p>
-        </div>
-        <button type="button" onclick="closeNewStudentModal()" class="lab-btn lab-btn-ghost text-xs">FECHAR</button>
-      </div>
-      <form onsubmit="submitNewStudent(event)" class="space-y-3">
-        <div>
-          <label for="quickStudentName" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">NOME COMPLETO (LOGIN DO ALUNO)</label>
-          <input id="quickStudentName" type="text" class="lab-input" placeholder="Ex.: João das Couves" required />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="quickStudentSport" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">MODALIDADE</label>
-            <input id="quickStudentSport" type="text" class="lab-input" value="Futebol / Velocidade" />
-          </div>
-          <div>
-            <label for="quickStudentCategory" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">CATEGORIA</label>
-            <select id="quickStudentCategory" class="lab-select">
-              <option value="Base">BASE</option>
-              <option value="Sub-17">SUB-17</option>
-              <option value="Sub-20">SUB-20</option>
-              <option value="Adulto" selected>ADULTO</option>
-              <option value="Master">MASTER</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeNewStudentModal()" class="lab-btn lab-btn-ghost text-xs uppercase">CANCELAR</button>
-          <button type="submit" class="lab-btn lab-btn-emerald text-xs uppercase">CRIAR ATLETA</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL NUVEM FIREBASE -->
-  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="lab-card rounded-2xl max-w-xl w-full p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="lab-heading text-lg">SINCRONIZAÇÃO EM NUVEM (FIRESTORE)</h2>
-          <p class="lab-subtitle">CONECTE UM WORKSPACE COMPARTILHADO ENTRE DISPOSITIVOS</p>
-        </div>
-        <button type="button" onclick="closeCloudModal()" class="lab-btn lab-btn-ghost text-xs">FECHAR</button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label for="cloudWorkspaceInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">WORKSPACE ID</label>
-          <input id="cloudWorkspaceInput" type="text" class="lab-input" placeholder="Ex.: vinicius-neves-equipe-a" />
-        </div>
-        <div>
-          <label for="cloudConfigInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1">FIREBASE CONFIG (JSON)</label>
-          <textarea id="cloudConfigInput" rows="6" class="lab-textarea font-mono text-xs" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
-        </div>
-        <p id="cloudModalStatus" class="text-xs text-slate-300"></p>
-        <div class="flex flex-wrap justify-between gap-2 pt-1">
-          <button type="button" onclick="disconnectCloudSync()" class="lab-btn lab-btn-danger text-xs uppercase">DESCONECTAR NUVEM</button>
-          <div class="flex gap-2">
-            <button type="button" onclick="closeCloudModal()" class="lab-btn lab-btn-ghost text-xs uppercase">CANCELAR</button>
-            <button type="button" onclick="saveAndConnectCloud()" class="lab-btn lab-btn-primary text-xs uppercase">SALVAR E CONECTAR</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
-
-    const STORAGE_KEY = 'vsl_platform_state_v1';
-    const CLOUD_CFG_KEY = 'vsl_cloud_config_v1';
-    const COACH_AUTH_KEY = 'vsl_coach_auth_v2';
-    const STUDENT_SESSION_KEY = 'vsl_student_session_v1';
-    const BACKUP_META_KEY = 'vsl_last_backup_at_v1';
-    const COACH_PIN_KEY = 'vsl_coach_pin_hash_v1';
-    const DEFAULT_COACH_PIN = '1234';
-
-    const DAYS_OF_WEEK = [
-      { key: 'seg', short: 'SEG', label: 'SEGUNDA-FEIRA' },
-      { key: 'ter', short: 'TER', label: 'TERÇA-FEIRA' },
-      { key: 'qua', short: 'QUA', label: 'QUARTA-FEIRA' },
-      { key: 'qui', short: 'QUI', label: 'QUINTA-FEIRA' },
-      { key: 'sex', short: 'SEX', label: 'SEXTA-FEIRA' },
-      { key: 'sab', short: 'SÁB', label: 'SÁBADO' },
-      { key: 'dom', short: 'DOM', label: 'DOMINGO' }
-    ];
-
-    const ARCHITECTURES = [
-      { id: 1, name: 'POTÊNCIA / RFD / VBT', focus: 'VELOCIDADE & RFD' },
-      { id: 2, name: 'FORÇA MÁXIMA NEUROMUSCULAR', focus: 'TENSÃO & FORÇA' },
-      { id: 3, name: 'VELOCIDADE, AGILIDADE & COD', focus: 'ACELERAÇÃO & MUDANÇA DE DIREÇÃO' },
-      { id: 4, name: 'PLIOMETRIA & CICLO ALONGAMENTO-ENCURTAMENTO', focus: 'SALTOS & REATIVIDADE' },
-      { id: 5, name: 'MANUTENÇÃO / MICRODOSE / PRIMING', focus: 'ATIVAÇÃO & BAIXA FADIGA' },
-      { id: 6, name: 'CONDICIONAMENTO / CAPACIDADE AERÓBIA & LACTATO', focus: 'METABÓLICO & LIMIARES' },
-      { id: 7, name: 'MOBILIDADE, ESTABILIDADE & PREVENÇÃO', focus: 'CONTROLE & RESILIÊNCIA' },
-      { id: 8, name: 'REGENERATIVO / RECUPERAÇÃO ATIVA', focus: 'DESCARGA & PRONTIDÃO' },
-      { id: 9, name: 'BLOCO ESTRUTURAL: FORÇA & HIPERTROFIA', focus: 'ACÚMULO ESTRUTURAL' },
-      { id: 10, name: 'FORÇA E CONTRASTE (PAP / COMPLEX TRAINING)', focus: 'POTENCIAÇÃO PÓS-ATIVAÇÃO' },
-      { id: 11, name: 'FORÇA E CONTRASTE FRANCÊS (FRENCH CONTRAST)', focus: 'FORÇA + PLIOMETRIA + POTÊNCIA + ASSISTIDO' },
-      { id: 12, name: 'BI-SET CONTRASTE DE FORÇA E PLIOMETRIA', focus: 'CARGA ALTA + SALTO EXPLOSIVO' },
-      { id: 13, name: 'BI-SET CONTRASTE VELOCIDADE E PLIOMETRIA', focus: 'ALTA VELOCIDADE + REATIVIDADE CAE' }
-    ];
-
-    const MOVEMENT_PATTERNS = [
-      { key: 'joelho', label: 'DOMINÂNCIA DE JOELHO (AGACHAR / LUNGE / EXT. JOELHO)' },
-      { key: 'quadril', label: 'DOMINÂNCIA DE QUADRIL (HINGE / POSTERIOR / GLÚTEO)' },
-      { key: 'empurrar_h', label: 'EMPURRAR HORIZONTAL' },
-      { key: 'empurrar_v', label: 'EMPURRAR VERTICAL' },
-      { key: 'puxar_h', label: 'PUXAR HORIZONTAL' },
-      { key: 'puxar_v', label: 'PUXAR VERTICAL' },
-      { key: 'lpo_balistico', label: 'LPO / POTÊNCIA BALÍSTICA & CONTRASTE' },
-      { key: 'pliometria', label: 'PLIOMETRIA & SALTOS (CAE)' },
-      { key: 'sprint_cod', label: 'SPRINT, ACELERAÇÃO & COD' },
-      { key: 'core', label: 'CORE, ESTABILIDADE, ADUÇÃO & PREVENÇÃO' }
-    ];
-
-    const JUMP_TEST_SYSTEM_PROTOCOLS = [
-      {
-        key: 'cmj_sj_tue',
-        value: 'CMJ + SJ (TUE / EUR)',
-        name: 'CMJ + SJ (TAXA DE UTILIZAÇÃO EXCÊNTRICA — TUE / EUR)',
-        summary: '3 saltos válidos de CMJ e 3 de SJ (bilateral ou unilateral E/D), com média aritmética de cada salto e cálculo da TUE a partir das médias.',
-        variables: '3 Saltos CMJ & SJ, Médias Aritméticas, TUE/EUR, Contato (ms), Voo (ms), Potência (W), RSI e Direção Diária'
-      },
-      {
-        key: 'cmj',
-        value: 'COUNTERMOVEMENT JUMP (CMJ)',
-        name: 'COUNTERMOVEMENT JUMP (CMJ)',
-        summary: 'Salto vertical com contra-movimento (3 saltos válidos, bilateral ou unilateral E/D) com média aritmética em destaque.',
-        variables: '3 Saltos Válidos, Média CMJ (cm), Contato (ms), Voo (ms) e Potência (W)'
-      },
-      {
-        key: 'sj',
-        value: 'SQUAT JUMP (SJ)',
-        name: 'SQUAT JUMP (SJ)',
-        summary: 'Salto vertical sem contra-movimento (3 saltos válidos, bilateral ou unilateral E/D) com média aritmética em destaque.',
-        variables: '3 Saltos Válidos, Média SJ (cm), Contato/Impulso (ms), Voo (ms) e Potência (W)'
-      },
-      {
-        key: 'dj_rsi',
-        value: 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)',
-        name: 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)',
-        summary: '3 saltos válidos de Drop Jump com média em destaque, tempo de contato (ms), tempo de voo (ms) e potência (W).',
-        variables: '3 Saltos Válidos, Média DJ (cm), Contato (ms), Voo (ms), Potência (W) e RSI'
-      },
-      {
-        key: 'repeated_jumps',
-        value: 'SALTOS REPETIDOS / MÚLTIPLOS',
-        name: 'SALTOS REPETIDOS / MÚLTIPLOS',
-        summary: 'Adicione quantos saltos desejar (altura, potência em W, tempo de voo e contato) com resumo consolidado ao final.',
-        variables: 'Qtd. Saltos, Potência Média dos Saltos, Tempo Médio Contato/Voo e Potência Média por Salto'
-      },
-      {
-        key: 'sprint_10m',
-        value: 'AVALIAÇÃO DE VELOCIDADE DE 10M',
-        name: 'AVALIAÇÃO DE VELOCIDADE DE 10M',
-        summary: 'Adicione tentativas de 10m separando tempo, velocidade média, dados do aplicativo JumpTest e tempo do atleta.',
-        variables: 'Tentativas 10m, Tempo (s), Velocidade (m/s), Médias, Dados App e Tempo do Atleta'
-      }
-    ];
-
-    function normalizeName(str) {
-      return String(str ?? '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function classifyMovementPattern(exerciseName) {
-      const n = normalizeName(exerciseName);
-      if (/clean|snatch|arranco|arremesso|trap bar jump|jump squat|agachamento com salto|arremesso medicine|landmine press explosivo/.test(n)) return 'lpo_balistico';
-      if (/sprint|tiro|cod|agilidade|skip|aceleracao|desaceleracao|shuttle|5-0-5|pro agility/.test(n)) return 'sprint_cod';
-      if (/salto|jump|cmj|sj|squat jump|drop|pliometr|hurdle|box jump|broad jump|bound|pogo/.test(n)) return 'pliometria';
-      if (/nordic reverso|reverse nordic|agach|squat|bulgaro|leg press|afundo|passada|extensora|hack|split squat|step up/.test(n)) return 'joelho';
-      if (/terra|rdl|stiff|hip thrust|elevacao pelvica|nordic|flexora|glute|posterior|good morning|kettlebell swing/.test(n)) return 'quadril';
-      if (/desenvolvimento|overhead press|militar|arnold|elevacao lateral|push press|jerk/.test(n)) return 'empurrar_v';
-      if (/supino|bench|flexao|push up|paralela|crucifixo|crossover|chest press/.test(n)) return 'empurrar_h';
-      if (/barra fixa|puxada|pulldown|pull up|chin up|lat/.test(n)) return 'puxar_v';
-      if (/remada|row|face pull|seal row|serrote|cavalinho/.test(n)) return 'puxar_h';
-      return 'core';
-    }
-
-    const DEFAULT_EXERCISE_LIBRARY = [
-      { category: 'DOMINÂNCIA DE JOELHO', name: 'AGACHAMENTO LIVRE COM BARRA', patternKey: 'joelho', loadKg: 60, sets: 4, reps: '5 a 6', rir: '2', vl: '10%' },
-      { category: 'DOMINÂNCIA DE JOELHO', name: 'FRONT SQUAT (AGACHAMENTO FRONTAL)', patternKey: 'joelho', loadKg: 50, sets: 4, reps: '4 a 6', rir: '2', vl: '10%' },
-      { category: 'DOMINÂNCIA DE JOELHO', name: 'AGACHAMENTO BÚLGARO (REAR FOOT ELEVATED)', patternKey: 'joelho', loadKg: 24, sets: 3, reps: '6 a 8', rir: '2', vl: '15%' },
-      { category: 'DOMINÂNCIA DE JOELHO', name: 'HACK LINEAR / LEG PRESS 45°', patternKey: 'joelho', loadKg: 80, sets: 4, reps: '8 a 10', rir: '2', vl: '15%' },
-      { category: 'DOMINÂNCIA DE JOELHO', name: 'STEP-UP EXPLOSIVO NA CAIXA', patternKey: 'joelho', loadKg: 20, sets: 3, reps: '5 a 6', rir: '3', vl: '8%' },
-      { category: 'DOMINÂNCIA DE JOELHO', name: 'NORDIC REVERSO (REVERSE NORDIC EXCÊNTRICO)', patternKey: 'joelho', loadKg: 0, sets: 3, reps: '6 a 8', rir: '2', vl: '10%' },
-      { category: 'DOMINÂNCIA DE QUADRIL', name: 'LEVANTAMENTO TERRA CONVENCIONAL', patternKey: 'quadril', loadKg: 80, sets: 4, reps: '3 a 5', rir: '2', vl: '8%' },
-      { category: 'DOMINÂNCIA DE QUADRIL', name: 'LEVANTAMENTO TERRA ROMENO (RDL)', patternKey: 'quadril', loadKg: 55, sets: 4, reps: '6 a 8', rir: '2', vl: '12%' },
-      { category: 'DOMINÂNCIA DE QUADRIL', name: 'TRAP BAR DEADLIFT', patternKey: 'quadril', loadKg: 75, sets: 4, reps: '4 a 5', rir: '2', vl: '8%' },
-      { category: 'DOMINÂNCIA DE QUADRIL', name: 'HIP THRUST COM BARRA', patternKey: 'quadril', loadKg: 80, sets: 4, reps: '6 a 10', rir: '2', vl: '15%' },
-      { category: 'DOMINÂNCIA DE QUADRIL', name: 'RDL UNIPODAL COM HALTER', patternKey: 'quadril', loadKg: 18, sets: 3, reps: '6 a 8', rir: '2', vl: '12%' },
-      { category: 'DOMINÂNCIA DE QUADRIL', name: 'KETTLEBELL SWING BALÍSTICO', patternKey: 'quadril', loadKg: 24, sets: 4, reps: '10 a 12', rir: '3', vl: '8%' },
-      { category: 'EMPURRAR HORIZONTAL / VERTICAL', name: 'SUPINO RETO COM BARRA', patternKey: 'empurrar_h', loadKg: 50, sets: 4, reps: '5 a 8', rir: '2', vl: '12%' },
-      { category: 'EMPURRAR HORIZONTAL / VERTICAL', name: 'SUPINO INCLINADO COM HALTERES', patternKey: 'empurrar_h', loadKg: 22, sets: 3, reps: '8 a 10', rir: '2', vl: '15%' },
-      { category: 'EMPURRAR HORIZONTAL / VERTICAL', name: 'FLEXÃO DE BRAÇOS PLIOMÉTRICA / CLAP PUSH-UP', patternKey: 'empurrar_h', loadKg: 0, sets: 4, reps: '5 a 6', rir: '3', vl: '5%' },
-      { category: 'EMPURRAR HORIZONTAL / VERTICAL', name: 'DESENVOLVIMENTO MILITAR (OVERHEAD PRESS)', patternKey: 'empurrar_v', loadKg: 35, sets: 4, reps: '6 a 8', rir: '2', vl: '12%' },
-      { category: 'EMPURRAR HORIZONTAL / VERTICAL', name: 'PUSH PRESS COM BARRA', patternKey: 'empurrar_v', loadKg: 40, sets: 4, reps: '4 a 6', rir: '3', vl: '8%' },
-      { category: 'PUXAR HORIZONTAL / VERTICAL', name: 'REMADA CURVADA COM BARRA', patternKey: 'puxar_h', loadKg: 45, sets: 4, reps: '6 a 8', rir: '2', vl: '12%' },
-      { category: 'PUXAR HORIZONTAL / VERTICAL', name: 'REMADA APOIADA NO BANCO (SEAL ROW)', patternKey: 'puxar_h', loadKg: 24, sets: 3, reps: '8 a 10', rir: '2', vl: '15%' },
-      { category: 'PUXAR HORIZONTAL / VERTICAL', name: 'BARRA FIXA PRONADA (PULL-UP)', patternKey: 'puxar_v', loadKg: 0, sets: 4, reps: '5 a 8', rir: '2', vl: '12%' },
-      { category: 'PUXAR HORIZONTAL / VERTICAL', name: 'PUXADA ALTA NEUTRA / PULLEY', patternKey: 'puxar_v', loadKg: 45, sets: 3, reps: '8 a 12', rir: '2', vl: '15%' },
-      { category: 'LPO / POTÊNCIA & CONTRASTE', name: 'POWER CLEAN / HANG POWER CLEAN', patternKey: 'lpo_balistico', loadKg: 45, sets: 4, reps: '3 a 4', rir: '3', vl: '5%' },
-      { category: 'LPO / POTÊNCIA & CONTRASTE', name: 'TRAP BAR JUMP (SALTO COM BARRA HEXAGONAL)', patternKey: 'lpo_balistico', loadKg: 30, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' },
-      { category: 'LPO / POTÊNCIA & CONTRASTE', name: 'JUMP SQUAT COM CARGA LEVE (20–30% 1RM)', patternKey: 'lpo_balistico', loadKg: 25, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' },
-      { category: 'LPO / POTÊNCIA & CONTRASTE', name: 'ARREMESSO DE MEDICINE BALL (CHEST / ROTACIONAL)', patternKey: 'lpo_balistico', loadKg: 6, sets: 4, reps: '5 a 6', rir: '3', vl: '5%' },
-      { category: 'PLIOMETRIA & SALTOS', name: 'COUNTERMOVEMENT JUMP (CMJ)', patternKey: 'pliometria', loadKg: 0, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' },
-      { category: 'PLIOMETRIA & SALTOS', name: 'SQUAT JUMP (SJ)', patternKey: 'pliometria', loadKg: 0, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' },
-      { category: 'PLIOMETRIA & SALTOS', name: 'DROP JUMP / REATIVO (CAIXA 30–45CM)', patternKey: 'pliometria', loadKg: 0, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' },
-      { category: 'PLIOMETRIA & SALTOS', name: 'SALTO SOBRE BARREIRAS (HURDLE JUMPS)', patternKey: 'pliometria', loadKg: 0, sets: 4, reps: '4 a 6', rir: '3', vl: '5%' },
-      { category: 'PLIOMETRIA & SALTOS', name: 'SALTO HORIZONTAL (BROAD JUMP / TRIPLE BOUND)', patternKey: 'pliometria', loadKg: 0, sets: 3, reps: '3 a 5', rir: '3', vl: '5%' },
-      { category: 'PLIOMETRIA & SALTOS', name: 'SALTO UNIPODAL HORIZONTAL / LATERAL', patternKey: 'pliometria', loadKg: 0, sets: 3, reps: '4 a 5', rir: '3', vl: '8%' },
-      { category: 'PLIOMETRIA & SALTOS', name: 'POGO JUMPS / SALTITOS REATIVOS DE TORNOZELO', patternKey: 'pliometria', loadKg: 0, sets: 3, reps: '8 a 10', rir: '3', vl: '5%' },
-      { category: 'SPRINT & COD', name: 'SPRINT LINEAR 10M–20M (SAÍDA EXPLOSIVA)', patternKey: 'sprint_cod', loadKg: 0, sets: 5, reps: '1 a 2', rir: '3', vl: '-' },
-      { category: 'SPRINT & COD', name: 'SPRINT RESISTIDO (SLED / ELÁSTICO)', patternKey: 'sprint_cod', loadKg: 20, sets: 4, reps: '15m a 20m', rir: '3', vl: '-' },
-      { category: 'SPRINT & COD', name: 'COD 5-0-5 / MUDANÇA DE DIREÇÃO 180°', patternKey: 'sprint_cod', loadKg: 0, sets: 4, reps: '2 a 3', rir: '3', vl: '-' },
-      { category: 'PREVENÇÃO & CORE', name: 'NORDIC HAMSTRING CURL', patternKey: 'quadril', loadKg: 0, sets: 3, reps: '5 a 6', rir: '2', vl: '-' },
-      { category: 'PREVENÇÃO & CORE', name: 'COPENHAGEN ADDUCTION / PRANCHA COPENHAGUE', patternKey: 'core', loadKg: 0, sets: 3, reps: '6 a 10', rir: '2', vl: '-' },
-      { category: 'PREVENÇÃO & CORE', name: 'PALLOF PRESS / ANTI-ROTAÇÃO', patternKey: 'core', loadKg: 15, sets: 3, reps: '8 a 12', rir: '2', vl: '-' },
-      { category: 'PREVENÇÃO & CORE', name: 'DEAD BUG / PRANCHA RKC ANTI-EXTENSÃO', patternKey: 'core', loadKg: 0, sets: 3, reps: '8 a 10', rir: '2', vl: '-' }
-    ];
-
-    const CARDIO_MODALITIES = [
-      { id: 'cardio_jogo', label: 'CARDIO JOGO', zone: 'DEMANDA INTERMITENTE / JOGO REDUZIDO' },
-      { id: 'cardio_hiit', label: 'CARDIO HIIT', zone: '90–95% FCmáx / vVO2máx' },
-      { id: 'cardio_recuperativo', label: 'CARDIO RECUPERATIVO', zone: 'ZONA 1–2 (60–70% FCmáx)' },
-      { id: 'cardio_volume', label: 'CARDIO PARA VOLUME', zone: 'ZONA 2–3 (70–82% FCmáx)' }
-    ];
-
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[c]));
-    }
-
-    function getLocalDateISO() {
-      const d = new Date();
-      const offsetMs = d.getTimezoneOffset() * 60000;
-      return new Date(d.getTime() - offsetMs).toISOString().slice(0, 10);
-    }
-
-    function getWeekdayKeyFromISO(dateStr) {
-      if (!dateStr) return 'seg';
-      const parts = String(dateStr).slice(0, 10).split('-').map(Number);
-      if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return 'seg';
-      const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
-      const map = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
-      return map[dt.getUTCDay()] || 'seg';
-    }
-
-    function formatDateBR(dateStr) {
-      if (!dateStr) return '-';
-      const parts = String(dateStr).slice(0, 10).split('-');
-      if (parts.length !== 3) return String(dateStr);
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
-    function uid(prefix = 'id') {
-      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-        return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
-      }
-      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
-    }
-
-    async function sha256Hex(text) {
-      const data = new TextEncoder().encode(String(text));
-      const hashBuf = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(hashBuf))
-        .map((b) => b.toString(16).padStart(2, '0'))
-        .join('');
-    }
-
-    function generateSalt() {
-      const arr = new Uint8Array(12);
-      crypto.getRandomValues(arr);
-      return Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    function parseNumericOrRange(val) {
-      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
-      const str = String(val ?? '').trim();
-      if (!str) return 0;
-      const matches = str.match(/[\d]+(?:[.,][\d]+)?/g);
-      if (!matches || matches.length === 0) return 0;
-      const nums = matches.map((m) => Number(m.replace(',', '.'))).filter((n) => Number.isFinite(n));
-      if (nums.length === 0) return 0;
-      if (nums.length === 1) return nums[0];
-      return (nums[0] + nums[1]) / 2;
-    }
-
-    function arithmeticMean(values) {
-      const nums = (values || [])
-        .map((v) => Number(String(v ?? '').replace(',', '.')))
-        .filter((n) => Number.isFinite(n) && n > 0);
-      if (nums.length === 0) return 0;
-      const sum = nums.reduce((acc, n) => acc + n, 0);
-      return Number((sum / nums.length).toFixed(2));
-    }
-
-    function getArchitectureById(id) {
-      return ARCHITECTURES.find((a) => a.id === Number(id)) || ARCHITECTURES[0];
-    }
-
-    function getActiveStudent() {
-      return state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
-    }
-
-    function getActiveWeek(student = null) {
-      const st = student || getActiveStudent();
-      if (!st || !Array.isArray(st.weeks) || st.weeks.length === 0) {
-        return createWeek(1, 'SEMANA 01 · BASE', getLocalDateISO());
-      }
-      return st.weeks.find((w) => w.id === st.activeWeekId) || st.weeks[st.weeks.length - 1];
-    }
-
-    function getCombinedExerciseLibrary() {
-      return [...DEFAULT_EXERCISE_LIBRARY, ...(state.customExerciseLibrary || [])];
-    }
-
-    function createDayPlan(dayObj, index = 0) {
-      const defaultArch = index === 0 ? 1 : index === 1 ? 3 : index === 2 ? 9 : index === 3 ? 4 : index === 4 ? 5 : 8;
-      return {
-        dayKey: dayObj.key,
-        dayLabel: dayObj.label,
-        architectureId: defaultArch,
-        objective: index < 5 ? 'ESTÍMULO NEUROMUSCULAR & CONTROLE DE CARGA' : 'RECUPERAÇÃO / ADAPTAÇÃO',
-        durationMin: index < 5 ? 65 : 35,
-        rpeTarget: index < 5 ? '7' : '4',
-        jumpsCount: index === 0 || index === 3 ? 24 : 0,
-        notes: '',
-        exercises: [],
-        cardio: {
-          enabled: false,
-          modality: 'cardio_hiit',
-          durationMin: 20,
-          intensity: 'MODERADA-ALTA',
-          notes: ''
-        },
-        feedback: {
-          completed: false,
-          rpeReal: '',
-          soreness: '',
-          note: '',
-          updatedAt: '',
-          coachReplies: []
-        }
-      };
-    }
-
-    function createWeek(weekNumber, title = '', startDate = '') {
-      const baseStart = startDate || getLocalDateISO();
-      return {
-        id: uid('wk'),
-        number: weekNumber,
-        startDate: baseStart,
-        title: title || `SEMANA ${String(weekNumber).padStart(2, '0')} · CONTROLE DE CARGA`,
-        days: DAYS_OF_WEEK.map((d, idx) => createDayPlan(d, idx))
-      };
-    }
-
-    function createDefaultStudent(name, sport, category, position, weightKg, heightCm, notes, weekTitle) {
-      const w1 = createWeek(1, weekTitle || 'SEMANA 01 · BASE & ADAPTAÇÃO', getLocalDateISO());
-      w1.days[0].exercises = [
-        { id: uid('ex'), name: 'AGACHAMENTO LIVRE COM BARRA', patternKey: 'joelho', loadKg: 60, sets: 4, reps: '5 a 6', rir: '2', vl: '10%' },
-        { id: uid('ex'), name: 'COUNTERMOVEMENT JUMP (CMJ)', patternKey: 'pliometria', loadKg: 0, sets: 4, reps: '4 a 5', rir: '3', vl: '5%' }
-      ];
-      return {
-        id: uid('st'),
-        name,
-        status: 'ATIVO',
-        sport,
-        category,
-        position,
-        weightKg,
-        heightCm,
-        notes,
-        studentAuth: null,
-        activeWeekId: w1.id,
-        weeks: [w1],
-        evaluations: [
-          {
-            id: uid('ev'),
-            date: getLocalDateISO(),
-            testName: 'CMJ BILATERAL',
-            leftVal: 38.4,
-            rightVal: 39.1,
-            bilateralCmj: 39.5,
-            notes: 'AVALIAÇÃO INICIAL DE REFERÊNCIA'
-          }
-        ],
-        flexibilityEvaluations: [],
-        skinfoldEvaluations: [],
-        eccEvaluations: [],
-        bioimpedanceEvaluations: [],
-        kinologyForceEvaluations: [],
-        dailyJumpCollections: []
-      };
-    }
-
-    function createInitialState() {
-      const s1 = createDefaultStudent(
-        'RHÂNIA CAMILE DE SOUSA SILVA',
-        'FUTEBOL / VELOCIDADE',
-        'ADULTO',
-        'PONTA / ALA',
-        58.5,
-        166,
-        'MONITORAR FADIGA DE ISQUIOTIBIAIS EM SEMANAS DE ALTA VELOCIDADE.',
-        'SEMANA 01 · BASE & POTÊNCIA'
-      );
-      const s2 = createDefaultStudent(
-        'LUCAS HENRIQUE ALMEIDA',
-        'FUTEBOL',
-        'SUB-20',
-        'VOLANTE',
-        74.2,
-        179,
-        'FOCO EM CAPACIDADE INTERMITENTE E FORÇA EXCÊNTRICA.',
-        'SEMANA 01 · ACÚMULO NEUROMUSCULAR'
-      );
-      return {
-        schemaVersion: 2,
-        updatedAt: 0,
-        activeStudentId: s1.id,
-        activeTab: 'semanal',
-        viewMode: 'student',
-        customExerciseLibrary: [],
-        students: [s1, s2]
-      };
-    }
-
-    function normalizeState(raw) {
-      const fallback = createInitialState();
-      if (!raw || typeof raw !== 'object') return fallback;
-
-      const studentsRaw = Array.isArray(raw.students) && raw.students.length > 0
-        ? raw.students
-        : fallback.students;
-
-      const students = studentsRaw.map((st, idx) => {
-        const weeksRaw = Array.isArray(st.weeks) && st.weeks.length > 0
-          ? st.weeks
-          : [createWeek(1, 'SEMANA 01 · BASE', getLocalDateISO())];
-
-        const weeks = weeksRaw.map((wk, wIdx) => {
-          const daysMap = new Map();
-          if (Array.isArray(wk.days)) {
-            wk.days.forEach((d) => {
-              if (d && d.dayKey) daysMap.set(d.dayKey, d);
-            });
-          }
-          const days = DAYS_OF_WEEK.map((dObj, dIdx) => {
-            const baseDay = createDayPlan(dObj, dIdx);
-            const src = daysMap.get(dObj.key) || {};
-            const exList = Array.isArray(src.exercises)
-              ? src.exercises.map((ex) => {
-                  const exName = String(ex.name || 'EXERCÍCIO');
-                  const validPattern = MOVEMENT_PATTERNS.some((p) => p.key === ex.patternKey)
-                    ? ex.patternKey
-                    : classifyMovementPattern(exName);
-                  return {
-                    id: ex.id || uid('ex'),
-                    name: exName,
-                    patternKey: validPattern,
-                    loadKg: Math.max(0, Number(ex.loadKg) || 0),
-                    sets: Number(ex.sets) || 1,
-                    reps: String(ex.reps ?? '8'),
-                    rir: String(ex.rir ?? '2'),
-                    vl: String(ex.vl ?? '-')
-                  };
-                })
-              : [];
-
-            const fbSrc = src.feedback || {};
-            const replies = Array.isArray(fbSrc.coachReplies)
-              ? fbSrc.coachReplies.map((r) => ({
-                  id: r.id || uid('rep'),
-                  date: String(r.date || getLocalDateISO()),
-                  text: String(r.text || '')
-                }))
-              : [];
-
-            const rawRpe = src.rpeTarget !== undefined && src.rpeTarget !== null && String(src.rpeTarget).trim() !== ''
-              ? String(src.rpeTarget).trim()
-              : String(baseDay.rpeTarget);
-
-            return {
-              ...baseDay,
-              architectureId: Number(src.architectureId) || baseDay.architectureId,
-              objective: String(src.objective ?? baseDay.objective),
-              durationMin: Math.max(0, Number(src.durationMin) || 0),
-              rpeTarget: rawRpe,
-              jumpsCount: Math.max(0, Number(src.jumpsCount) || 0),
-              notes: String(src.notes ?? ''),
-              exercises: exList,
-              cardio: {
-                enabled: Boolean(src.cardio?.enabled),
-                modality: String(src.cardio?.modality || 'cardio_hiit'),
-                durationMin: Math.max(0, Number(src.cardio?.durationMin) || 20),
-                intensity: String(src.cardio?.intensity || 'MODERADA-ALTA'),
-                notes: String(src.cardio?.notes || '')
-              },
-              feedback: {
-                completed: Boolean(fbSrc.completed),
-                rpeReal: fbSrc.rpeReal === '' || fbSrc.rpeReal === undefined ? '' : Number(fbSrc.rpeReal),
-                soreness: fbSrc.soreness === '' || fbSrc.soreness === undefined ? '' : Number(fbSrc.soreness),
-                note: String(fbSrc.note ?? ''),
-                updatedAt: String(fbSrc.updatedAt ?? ''),
-                coachReplies: replies
-              }
-            };
-          });
-
-          return {
-            id: wk.id || uid('wk'),
-            number: Number(wk.number) || (wIdx + 1),
-            startDate: String(wk.startDate || getLocalDateISO()),
-            title: String(wk.title || `SEMANA ${String(wIdx + 1).padStart(2, '0')}`),
-            days
-          };
-        });
-
-        const activeWeekId = weeks.some((w) => w.id === st.activeWeekId)
-          ? st.activeWeekId
-          : weeks[weeks.length - 1].id;
-
-        const evaluations = Array.isArray(st.evaluations)
-          ? st.evaluations.map((ev) => ({
-              id: ev.id || uid('ev'),
-              date: String(ev.date || getLocalDateISO()),
-              testName: String(ev.testName || 'TESTE NEUROMUSCULAR'),
-              leftVal: Number(ev.leftVal) || 0,
-              rightVal: Number(ev.rightVal) || 0,
-              bilateralCmj: ev.bilateralCmj === '' || ev.bilateralCmj === undefined || ev.bilateralCmj === null ? null : Number(ev.bilateralCmj),
-              notes: String(ev.notes || '')
-            }))
+function extractDayCmjValues(collections, weekId, dayKey) {
+      const values = [];
+      (collections || []).forEach((item) => {
+        if (!item) return;
+        const isCmjProtocol =
+          item.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' ||
+          item.protocol === 'CMJ + SJ (TUE / EUR)';
+        if (!isCmjProtocol) return;
+        if (weekId && item.weekId !== weekId) return;
+        if (dayKey && item.dayKey !== dayKey) return;
+
+        const tr = item.trials || {};
+        const bilateralTrials = Array.isArray(tr.cmjTrials)
+          ? tr.cmjTrials.map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0)
+          : [];
+        const leftTrials = Array.isArray(tr.cmjLeftTrials)
+          ? tr.cmjLeftTrials.map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0)
+          : [];
+        const rightTrials = Array.isArray(tr.cmjRightTrials)
+          ? tr.cmjRightTrials.map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0)
           : [];
 
-        const flexibilityEvaluations = Array.isArray(st.flexibilityEvaluations)
-          ? st.flexibilityEvaluations.map((fl) => ({
-              id: fl.id || uid('flx'),
-              date: String(fl.date || getLocalDateISO()),
-              scaleMax: Number(fl.scaleMax) === 5 ? 5 : 3,
-              regions: {
-                posterioresCoxa: Number(fl.regions?.posterioresCoxa) || 0,
-                flexoresColuna: Number(fl.regions?.flexoresColuna) || 0,
-                hiperextensaoColuna: Number(fl.regions?.hiperextensaoColuna) || 0,
-                gluteos: Number(fl.regions?.gluteos) || 0,
-                adutores: Number(fl.regions?.adutores) || 0,
-                ombros: Number(fl.regions?.ombros) || 0,
-                quadriceps: Number(fl.regions?.quadriceps) || 0
-              },
-              notes: String(fl.notes || '')
-            }))
-          : [];
-
-        const skinfoldEvaluations = Array.isArray(st.skinfoldEvaluations)
-          ? st.skinfoldEvaluations.map((sk) => ({
-              id: sk.id || uid('skf'),
-              date: String(sk.date || getLocalDateISO()),
-              sex: sk.sex === 'M' ? 'M' : 'F',
-              age: Math.max(10, Math.min(100, Number(sk.age) || 25)),
-              protocol: sk.protocol === '3folds' ? '3folds' : '7folds',
-              folds: {
-                chest: Number(sk.folds?.chest) || 0,
-                midaxillary: Number(sk.folds?.midaxillary) || 0,
-                triceps: Number(sk.folds?.triceps) || 0,
-                subscapular: Number(sk.folds?.subscapular) || 0,
-                abdomen: Number(sk.folds?.abdomen) || 0,
-                suprailiac: Number(sk.folds?.suprailiac) || 0,
-                thigh: Number(sk.folds?.thigh) || 0
-              },
-              notes: String(sk.notes || '')
-            }))
-          : [];
-
-        const eccEvaluations = Array.isArray(st.eccEvaluations)
-          ? st.eccEvaluations.map((ec) => ({
-              id: ec.id || uid('ecc'),
-              date: String(ec.date || getLocalDateISO()),
-              unit: ec.unit === 'ms' ? 'ms' : 'cm',
-              cmjVal: Number(ec.cmjVal) || 0,
-              sjVal: Number(ec.sjVal) || 0,
-              notes: String(ec.notes || '')
-            }))
-          : [];
-
-        const bioimpedanceEvaluations = Array.isArray(st.bioimpedanceEvaluations)
-          ? st.bioimpedanceEvaluations.map((bio) => ({
-              id: bio.id || uid('bio'),
-              date: String(bio.date || getLocalDateISO()),
-              device: String(bio.device || 'RELAXMEDIC NIVORA (RM-BD2504A)'),
-              weightKg: Number(bio.weightKg) || 0,
-              bodyFatPct: Number(bio.bodyFatPct) || 0,
-              visceralFat: Number(bio.visceralFat) || 0,
-              subcutaneousFatPct: Number(bio.subcutaneousFatPct) || 0,
-              bodyWaterPct: Number(bio.bodyWaterPct) || 0,
-              muscleMassKg: Number(bio.muscleMassKg) || 0,
-              boneMassKg: Number(bio.boneMassKg) || 0,
-              proteinPct: Number(bio.proteinPct) || 0,
-              bmrKcal: Number(bio.bmrKcal) || 0,
-              bmi: Number(bio.bmi) || 0,
-              metabolicAge: Number(bio.metabolicAge) || 0,
-              segmental: {
-                leftArmMuscle: Number(bio.segmental?.leftArmMuscle) || 0,
-                rightArmMuscle: Number(bio.segmental?.rightArmMuscle) || 0,
-                trunkMuscle: Number(bio.segmental?.trunkMuscle) || 0,
-                leftLegMuscle: Number(bio.segmental?.leftLegMuscle) || 0,
-                rightLegMuscle: Number(bio.segmental?.rightLegMuscle) || 0,
-                leftArmFat: Number(bio.segmental?.leftArmFat) || 0,
-                rightArmFat: Number(bio.segmental?.rightArmFat) || 0,
-                trunkFat: Number(bio.segmental?.trunkFat) || 0,
-                leftLegFat: Number(bio.segmental?.leftLegFat) || 0,
-                rightLegFat: Number(bio.segmental?.rightLegFat) || 0
-              },
-              notes: String(bio.notes || '')
-            }))
-          : [];
-
-        const kinologyForceEvaluations = Array.isArray(st.kinologyForceEvaluations)
-          ? st.kinologyForceEvaluations.map((kf) => ({
-              id: kf.id || uid('kfc'),
-              date: String(kf.date || getLocalDateISO()),
-              limbGroup: kf.limbGroup === 'upper' ? 'upper' : 'lower',
-              protocol: String(kf.protocol || 'EXTENSÃO DE JOELHO (QUADRÍCEPS)'),
-              leftKgf: Number(kf.leftKgf) || 0,
-              rightKgf: Number(kf.rightKgf) || 0,
-              notes: String(kf.notes || '')
-            }))
-          : [];
-
-        const dailyJumpCollections = Array.isArray(st.dailyJumpCollections)
-          ? st.dailyJumpCollections.map((j) => {
-              const safeDate = String(j.date || getLocalDateISO());
-              const validDay = DAYS_OF_WEEK.some((d) => d.key === j.dayKey)
-                ? String(j.dayKey)
-                : getWeekdayKeyFromISO(safeDate);
-              return {
-                id: j.id || uid('jts'),
-                date: safeDate,
-                weekId: String(j.weekId || activeWeekId),
-                dayKey: validDay,
-                protocol: String(j.protocol || 'CMJ + SJ (TUE / EUR)'),
-                laterality: j.laterality === 'unilateral' ? 'unilateral' : 'bilateral',
-                cmjCm: Number(j.cmjCm) || 0,
-                sjCm: Number(j.sjCm) || 0,
-                djHeightCm: Number(j.djHeightCm) || 0,
-                contactTimeMs: Number(j.contactTimeMs) || 0,
-                flightTimeMs: Number(j.flightTimeMs) || 0,
-                powerWatts: Number(j.powerWatts) || 0,
-                baselineCmjCm: Number(j.baselineCmjCm) || 0,
-                trials: j.trials && typeof j.trials === 'object' ? j.trials : {},
-                repeatedJumps: Array.isArray(j.repeatedJumps) ? j.repeatedJumps : [],
-                sprintTrials: Array.isArray(j.sprintTrials) ? j.sprintTrials : [],
-                appMetrics: j.appMetrics && typeof j.appMetrics === 'object' ? j.appMetrics : {},
-                summaryText: String(j.summaryText || ''),
-                notes: String(j.notes || '')
-              };
-            })
-          : [];
-
-        return {
-          id: st.id || uid('st'),
-          name: String(st.name || `ATLETA ${idx + 1}`).toUpperCase(),
-          status: st.status === 'INATIVO' ? 'INATIVO' : 'ATIVO',
-          sport: String(st.sport || 'FUTEBOL'),
-          category: String(st.category || 'ADULTO').toUpperCase(),
-          position: String(st.position || 'GERAL').toUpperCase(),
-          weightKg: Number(st.weightKg) || 0,
-          heightCm: Number(st.heightCm) || 0,
-          notes: String(st.notes || ''),
-          studentAuth: st.studentAuth && st.studentAuth.hash && st.studentAuth.salt
-            ? {
-                hash: String(st.studentAuth.hash),
-                salt: String(st.studentAuth.salt),
-                updatedAt: String(st.studentAuth.updatedAt || '')
-              }
-            : null,
-          activeWeekId,
-          weeks,
-          evaluations,
-          flexibilityEvaluations,
-          skinfoldEvaluations,
-          eccEvaluations,
-          bioimpedanceEvaluations,
-          kinologyForceEvaluations,
-          dailyJumpCollections
-        };
-      });
-
-      const activeStudentId = students.some((s) => s.id === raw.activeStudentId)
-        ? raw.activeStudentId
-        : students[0].id;
-
-      const validTabs = ['cadastro', 'semanal', 'microciclo', 'avaliacoes', 'jumptest', 'graficos', 'impressao', 'feedbacks'];
-      const activeTab = validTabs.includes(raw.activeTab) ? raw.activeTab : 'semanal';
-      const viewMode = raw.viewMode === 'coach' ? 'coach' : 'student';
-      const customExerciseLibrary = Array.isArray(raw.customExerciseLibrary)
-        ? raw.customExerciseLibrary.map((item) => ({
-            category: String(item.category || 'PERSONALIZADO').toUpperCase(),
-            name: String(item.name || '').toUpperCase(),
-            patternKey: MOVEMENT_PATTERNS.some((p) => p.key === item.patternKey)
-              ? item.patternKey
-              : classifyMovementPattern(item.name || ''),
-            loadKg: Math.max(0, Number(item.loadKg) || 0),
-            sets: Math.max(1, Number(item.sets) || 3),
-            reps: String(item.reps || '8'),
-            rir: String(item.rir || '2'),
-            vl: String(item.vl || '-')
-          })).filter((i) => i.name.trim() !== '')
-        : [];
-
-      return {
-        schemaVersion: 2,
-        updatedAt: Number(raw.updatedAt) || 0,
-        activeStudentId,
-        activeTab,
-        viewMode,
-        customExerciseLibrary,
-        students
-      };
-    }
-
-    function showStorageBanner(msg) {
-      const banner = document.getElementById('storageBanner');
-      const text = document.getElementById('storageBannerText');
-      if (banner && text) {
-        text.textContent = msg;
-        banner.classList.remove('hidden');
-      }
-    }
-
-    window.dismissStorageBanner = function () {
-      const banner = document.getElementById('storageBanner');
-      if (banner) banner.classList.add('hidden');
-    };
-
-    function loadStateFromLocal() {
-      try {
-        const rawStr = localStorage.getItem(STORAGE_KEY);
-        if (!rawStr) {
-          const initial = createInitialState();
-          initial.updatedAt = Date.now();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-          return initial;
-        }
-        return normalizeState(JSON.parse(rawStr));
-      } catch (err) {
-        console.warn('Falha ao ler localStorage:', err);
-        showStorageBanner('AVISO: ARMAZENAMENTO LOCAL INDISPONÍVEL OU RESTRITO. USANDO SESSÃO EM MEMÓRIA.');
-        return createInitialState();
-      }
-    }
-
-    let state = loadStateFromLocal();
-    let coachAuthenticated = sessionStorage.getItem(COACH_AUTH_KEY) === '1';
-    let studentSessionId = sessionStorage.getItem(STUDENT_SESSION_KEY) || '';
-    let pendingStudentLookup = null;
-    let studentLoginErrorMsg = '';
-    let selectedExerciseChartName = '';
-    let exerciseSearchQuery = '';
-    let exerciseChartInstance = null;
-    let jtsWeeklyChartInstance = null;
-    let jtsDailyChartInstance = null;
-    let jtsSideComparisonChartInstance = null;
-    let jtsSelectedChartWeekId = null;
-    let printMode = 'table';
-    let jtsDraft = null;
-    let saveDebounceTimer = null;
-
-    let cloudRuntime = {
-      connected: false,
-      db: null,
-      workspaceId: '',
-      unsubscribe: null,
-      applyingRemote: false
-    };
-
-    function updateCloudIndicator(mode, text) {
-      const dot = document.getElementById('cloudStatusDot');
-      const label = document.getElementById('cloudStatusText');
-      if (!dot || !label) return;
-      label.textContent = text;
-      dot.className = 'status-dot ' + (
-        mode === 'online' ? 'bg-emerald-500' :
-        mode === 'syncing' ? 'bg-amber-400' :
-        mode === 'error' ? 'bg-rose-500' : 'bg-slate-400'
-      );
-    }
-
-    function persistState(pushCloud = true) {
-      state.updatedAt = Date.now();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.warn('Erro ao salvar no localStorage:', err);
-      }
-      if (pushCloud && cloudRuntime.connected && !cloudRuntime.applyingRemote) {
-        clearTimeout(saveDebounceTimer);
-        saveDebounceTimer = setTimeout(() => pushStateToCloud(), 450);
-      }
-    }
-
-    async function pushStateToCloud() {
-      if (!cloudRuntime.connected || !cloudRuntime.db || !cloudRuntime.workspaceId) return;
-      try {
-        updateCloudIndicator('syncing', 'NUVEM: SINCRONIZANDO...');
-        const docRef = doc(cloudRuntime.db, 'vsl_workspaces', cloudRuntime.workspaceId);
-        await setDoc(docRef, { payload: JSON.stringify(state), updatedAt: state.updatedAt }, { merge: true });
-        updateCloudIndicator('online', `NUVEM: ${cloudRuntime.workspaceId.toUpperCase()}`);
-      } catch (err) {
-        console.error('Erro ao enviar para nuvem:', err);
-        updateCloudIndicator('error', 'NUVEM: ERRO SYNC');
-      }
-    }
-
-    async function connectCloudWorkspace(workspaceId, firebaseCfg) {
-      try {
-        const cleanWs = String(workspaceId || '').trim();
-        if (!cleanWs || !firebaseCfg || !firebaseCfg.projectId) {
-          updateCloudIndicator('local', 'NUVEM: LOCAL');
-          return false;
-        }
-        if (cloudRuntime.unsubscribe) {
-          cloudRuntime.unsubscribe();
-          cloudRuntime.unsubscribe = null;
-        }
-        const appName = `vsl_${cleanWs}`;
-        const existing = getApps().find((a) => a.name === appName);
-        const app = existing || initializeApp(firebaseCfg, appName);
-        const db = getFirestore(app);
-        const docRef = doc(db, 'vsl_workspaces', cleanWs);
-        const snap = await getDoc(docRef);
-        if (snap.exists() && snap.data().payload) {
-          const remoteState = normalizeState(JSON.parse(snap.data().payload));
-          if (remoteState.updatedAt > state.updatedAt) {
-            cloudRuntime.applyingRemote = true;
-            state = remoteState;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            cloudRuntime.applyingRemote = false;
-            renderApp();
-          }
-        }
-        cloudRuntime.connected = true;
-        cloudRuntime.db = db;
-        cloudRuntime.workspaceId = cleanWs;
-        cloudRuntime.unsubscribe = onSnapshot(docRef, (docSnap) => {
-          if (!docSnap.exists() || !docSnap.data().payload) return;
-          const incoming = normalizeState(JSON.parse(docSnap.data().payload));
-          if (incoming.updatedAt > state.updatedAt) {
-            cloudRuntime.applyingRemote = true;
-            state = incoming;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            cloudRuntime.applyingRemote = false;
-            renderApp();
-          }
-        });
-        updateCloudIndicator('online', `NUVEM: ${cleanWs.toUpperCase()}`);
-        return true;
-      } catch (err) {
-        console.error('Falha na conexão com Firestore:', err);
-        updateCloudIndicator('error', 'NUVEM: FALHA');
-        return false;
-      }
-    }
-
-    function initCloudIfSaved() {
-      try {
-        const saved = localStorage.getItem(CLOUD_CFG_KEY);
-        if (!saved) {
-          updateCloudIndicator('local', 'NUVEM: LOCAL');
+        const allTrials = [...bilateralTrials, ...leftTrials, ...rightTrials];
+        if (allTrials.length > 0) {
+          values.push(...allTrials);
           return;
         }
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.workspaceId && parsed.firebaseConfig) {
-          connectCloudWorkspace(parsed.workspaceId, parsed.firebaseConfig);
+
+        const directCmj = Number(item.cmjCm);
+        if (Number.isFinite(directCmj) && directCmj > 0) {
+          values.push(directCmj);
         }
-      } catch (_) {
-        updateCloudIndicator('local', 'NUVEM: LOCAL');
-      }
-    }
-
-    window.openCloudModal = function () {
-      const modal = document.getElementById('cloudModal');
-      const wsInput = document.getElementById('cloudWorkspaceInput');
-      const cfgInput = document.getElementById('cloudConfigInput');
-      const statusEl = document.getElementById('cloudModalStatus');
-      try {
-        const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
-        if (wsInput) wsInput.value = saved.workspaceId || '';
-        if (cfgInput) cfgInput.value = saved.firebaseConfig ? JSON.stringify(saved.firebaseConfig, null, 2) : '';
-      } catch (_) {}
-      if (statusEl) statusEl.textContent = '';
-      if (modal) modal.classList.remove('hidden');
-    };
-
-    window.closeCloudModal = function () {
-      const modal = document.getElementById('cloudModal');
-      if (modal) modal.classList.add('hidden');
-    };
-
-    window.saveAndConnectCloud = async function () {
-      const wsInput = document.getElementById('cloudWorkspaceInput');
-      const cfgInput = document.getElementById('cloudConfigInput');
-      const statusEl = document.getElementById('cloudModalStatus');
-      const ws = wsInput?.value.trim() || '';
-      if (!ws) {
-        if (statusEl) statusEl.textContent = 'INFORME UM WORKSPACE ID.';
-        return;
-      }
-      let cfgObj = null;
-      try {
-        cfgObj = JSON.parse(cfgInput?.value || '');
-      } catch (_) {
-        if (statusEl) statusEl.textContent = 'JSON DE CONFIGURAÇÃO DO FIREBASE INVÁLIDO.';
-        return;
-      }
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ workspaceId: ws, firebaseConfig: cfgObj }));
-      if (statusEl) statusEl.textContent = 'CONECTANDO AO FIRESTORE...';
-      const ok = await connectCloudWorkspace(ws, cfgObj);
-      if (ok) {
-        await pushStateToCloud();
-        closeCloudModal();
-      } else if (statusEl) {
-        statusEl.textContent = 'NÃO FOI POSSÍVEL CONECTAR. VERIFIQUE AS CREDENCIAIS.';
-      }
-    };
-
-    window.disconnectCloudSync = function () {
-      if (cloudRuntime.unsubscribe) {
-        cloudRuntime.unsubscribe();
-        cloudRuntime.unsubscribe = null;
-      }
-      cloudRuntime.connected = false;
-      cloudRuntime.db = null;
-      cloudRuntime.workspaceId = '';
-      localStorage.removeItem(CLOUD_CFG_KEY);
-      updateCloudIndicator('local', 'NUVEM: LOCAL');
-      closeCloudModal();
-    };
-
-    function triggerDownload(filename, content, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      localStorage.setItem(BACKUP_META_KEY, new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
-      renderHeader();
-    }
-
-    window.exportBackupJSON = function () {
-      const stamp = getLocalDateISO();
-      triggerDownload(`vinicius_neves_backup_${stamp}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
-    };
-
-    window.exportBackupCSV = function () {
-      const sep = ';';
-      const rows = [
-        ['ATLETA', 'STATUS', 'MODALIDADE', 'CATEGORIA', 'SEMANA', 'DATA_INICIO', 'DIA', 'ARQUITETURA', 'DURACAO_MIN', 'PSE_ALVO', 'SALTOS_PLANEJADOS', 'EXERCICIO', 'PADRAO_MOVIMENTO', 'CARGA_KG', 'SERIES', 'REPS', 'RIR', 'VL', 'CARDIO_ATIVO', 'CARDIO_MODALIDADE', 'CARDIO_MIN', 'PSE_REAL', 'DOR', 'FEEDBACK_ALUNO'].join(sep)
-      ];
-      state.students.forEach((st) => {
-        st.weeks.forEach((wk) => {
-          wk.days.forEach((day) => {
-            const arch = getArchitectureById(day.architectureId);
-            const baseCols = [
-              st.name, st.status, st.sport, st.category, wk.title, wk.startDate, day.dayLabel,
-              arch.name, day.durationMin, day.rpeTarget, day.jumpsCount
-            ];
-            const tailCols = [
-              day.cardio?.enabled ? 'SIM' : 'NAO',
-              day.cardio?.enabled ? day.cardio.modality : '',
-              day.cardio?.enabled ? day.cardio.durationMin : '',
-              day.feedback?.rpeReal ?? '',
-              day.feedback?.soreness ?? '',
-              day.feedback?.note ?? ''
-            ];
-            if (!day.exercises || day.exercises.length === 0) {
-              rows.push([...baseCols, '', '', '', '', '', '', '', ...tailCols].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(sep));
-            } else {
-              day.exercises.forEach((ex) => {
-                const pat = MOVEMENT_PATTERNS.find((p) => p.key === ex.patternKey)?.label || ex.patternKey;
-                rows.push([...baseCols, ex.name, pat, ex.loadKg, ex.sets, ex.reps, ex.rir, ex.vl, ...tailCols].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(sep));
-              });
-            }
-          });
-        });
       });
-      const bom = '\uFEFF';
-      triggerDownload(`vinicius_neves_dados_${getLocalDateISO()}.csv`, bom + rows.join('\n'), 'text/csv;charset=utf-8');
-    };
-
-    function xmlEsc(v) {
-      return String(v ?? '').replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+      return values;
     }
 
-    function objectToXml(obj, tagName = 'item') {
-      if (obj === null || obj === undefined) return `<${tagName}></${tagName}>`;
-      if (typeof obj !== 'object') return `<${tagName}>${xmlEsc(obj)}</${tagName}>`;
-      if (Array.isArray(obj)) {
-        return obj.map((el) => objectToXml(el, tagName)).join('');
+    function computeJumpCollectionMetrics(item) {
+      const proto = item.protocol || 'CMJ + SJ (TUE / EUR)';
+      const lat = item.laterality || 'bilateral';
+      const tr = item.trials || {};
+
+      const cmjTrialsSrc = Array.isArray(tr.cmjTrials) && tr.cmjTrials.some((v) => v !== '')
+        ? tr.cmjTrials
+        : item.cmjTrials;
+      const sjTrialsSrc = Array.isArray(tr.sjTrials) && tr.sjTrials.some((v) => v !== '')
+        ? tr.sjTrials
+        : item.sjTrials;
+      const djTrialsSrc = Array.isArray(tr.djTrials) && tr.djTrials.some((v) => v !== '')
+        ? tr.djTrials
+        : item.djTrials;
+      const cmjLeftSrc = Array.isArray(tr.cmjLeftTrials) && tr.cmjLeftTrials.some((v) => v !== '')
+        ? tr.cmjLeftTrials
+        : item.cmjLeftTrials;
+      const cmjRightSrc = Array.isArray(tr.cmjRightTrials) && tr.cmjRightTrials.some((v) => v !== '')
+        ? tr.cmjRightTrials
+        : item.cmjRightTrials;
+      const sjLeftSrc = Array.isArray(tr.sjLeftTrials) && tr.sjLeftTrials.some((v) => v !== '')
+        ? tr.sjLeftTrials
+        : item.sjLeftTrials;
+      const sjRightSrc = Array.isArray(tr.sjRightTrials) && tr.sjRightTrials.some((v) => v !== '')
+        ? tr.sjRightTrials
+        : item.sjRightTrials;
+
+      if (proto === 'SALTOS REPETIDOS / MÚLTIPLOS') {
+        const list = Array.isArray(item.repeatedJumps) ? item.repeatedJumps : [];
+        const heights = list.map((r) => Number(r.heightCm)).filter((n) => Number.isFinite(n) && n > 0);
+        const powers = list.map((r) => Number(r.powerWatts)).filter((n) => Number.isFinite(n) && n > 0);
+        const flights = list.map((r) => Number(r.flightMs)).filter((n) => Number.isFinite(n) && n > 0);
+        const contacts = list.map((r) => Number(r.contactMs)).filter((n) => Number.isFinite(n) && n > 0);
+        const count = Math.max(
+          heights.length,
+          powers.length,
+          flights.length,
+          contacts.length,
+          list.filter((r) => r.heightCm !== '' || r.powerWatts !== '' || r.flightMs !== '' || r.contactMs !== '').length
+        );
+        const totalPower = Number(powers.reduce((a, b) => a + b, 0).toFixed(1));
+        const meanPowerPerJump = powers.length > 0 ? Number((totalPower / powers.length).toFixed(1)) : 0;
+        const avgContactMs = arithmeticMean(contacts);
+        const avgFlightMs = arithmeticMean(flights);
+        const avgHeightCm = arithmeticMean(heights);
+        return {
+          jumpCount: count,
+          avgHeightCm,
+          avgCmjCm: avgHeightCm,
+          avgSjCm: 0,
+          tueRatio: 0,
+          rsiEst: 0,
+          totalPowerWatts: totalPower,
+          avgPowerWatts: meanPowerPerJump,
+          avgContactMs,
+          avgFlightMs,
+          directionLabel: count > 0 ? `${count} SALTOS REGISTRADOS` : 'AGUARDANDO SALTOS'
+        };
       }
-      const children = Object.entries(obj)
-        .map(([k, v]) => {
-          const safeKey = k.replace(/[^a-zA-Z0-9_-]/g, '_');
-          if (Array.isArray(v)) {
-            return `<${safeKey}>${v.map((el) => objectToXml(el, 'entry')).join('')}</${safeKey}>`;
-          }
-          return objectToXml(v, safeKey);
-        })
-        .join('');
-      return `<${tagName}>${children}</${tagName}>`;
-    }
 
-    window.exportBackupXML = function () {
-      const xmlBody = `<?xml version="1.0" encoding="UTF-8"?>\n${objectToXml(state, 'ViniciusNevesPerformance')}`;
-      triggerDownload(`vinicius_neves_backup_${getLocalDateISO()}.xml`, xmlBody, 'application/xml;charset=utf-8');
-    };
+      if (proto === 'AVALIAÇÃO DE VELOCIDADE DE 10M') {
+        const trials = Array.isArray(item.sprintTrials) ? item.sprintTrials : [];
+        const times = trials.map((t) => Number(t.timeSec)).filter((n) => Number.isFinite(n) && n > 0);
+        const speeds = trials.map((t) => {
+          const directSpeed = Number(t.speedMs);
+          if (Number.isFinite(directSpeed) && directSpeed > 0) return directSpeed;
+          const sec = Number(t.timeSec);
+          if (Number.isFinite(sec) && sec > 0) return Number((10 / sec).toFixed(2));
+          return 0;
+        }).filter((n) => n > 0);
+        const avgTimeSec = arithmeticMean(times);
+        const avgSpeedMs = arithmeticMean(speeds);
+        const finalTime = Number(item.athleteFinalTime || tr.athleteFinalTime) > 0
+          ? Number(item.athleteFinalTime || tr.athleteFinalTime)
+          : (times.length > 0 ? Math.min(...times) : avgTimeSec);
+        return {
+          jumpCount: trials.length,
+          avgHeightCm: 0,
+          avgCmjCm: 0,
+          avgSjCm: 0,
+          tueRatio: 0,
+          rsiEst: 0,
+          avgPowerWatts: 0,
+          avgContactMs: 0,
+          avgFlightMs: 0,
+          avgTimeSec,
+          avgSpeedMs,
+          finalTimeSec: Number(Number(finalTime || 0).toFixed(2)),
+          directionLabel: avgSpeedMs > 0
+            ? `VEL. MÉDIA ${avgSpeedMs} M/S · TEMPO ATLETA ${Number(finalTime || 0).toFixed(2)} S`
+            : 'AGUARDANDO TENTATIVAS 10M'
+        };
+      }
 
-    window.handleImportBackupFile = function (event) {
-      const file = event.target?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(String(e.target?.result || '{}'));
-          state = normalizeState(parsed);
-          persistState(true);
-          renderApp();
-          alert('BACKUP IMPORTADO COM SUCESSO!');
-        } catch (err) {
-          alert('ERRO AO IMPORTAR ARQUIVO JSON: ' + err.message);
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    };
+      let cmjMean = 0;
+      let sjMean = 0;
+      let cmjLeftMean = 0;
+      let cmjRightMean = 0;
+      let sjLeftMean = 0;
+      let sjRightMean = 0;
+      let djMean = 0;
 
-    window.handleRestoreDefaultBase = function () {
-      if (!confirm('DESEJA RESTAURAR A BASE PADRÃO? ISSO SUBSTITUIRÁ OS DADOS LOCAIS ATUAIS.')) return;
-      state = createInitialState();
-      persistState(true);
-      renderApp();
-    };
+      if (lat === 'unilateral') {
+        cmjLeftMean = arithmeticMean(cmjLeftSrc);
+        cmjRightMean = arithmeticMean(cmjRightSrc);
+        sjLeftMean = arithmeticMean(sjLeftSrc);
+        sjRightMean = arithmeticMean(sjRightSrc);
+        const allCmjSides = [
+          ...(Array.isArray(cmjLeftSrc) ? cmjLeftSrc : []),
+          ...(Array.isArray(cmjRightSrc) ? cmjRightSrc : [])
+        ];
+        const allSjSides = [
+          ...(Array.isArray(sjLeftSrc) ? sjLeftSrc : []),
+          ...(Array.isArray(sjRightSrc) ? sjRightSrc : [])
+        ];
+        cmjMean = allCmjSides.some((v) => Number(v) > 0)
+          ? arithmeticMean(allCmjSides)
+          : arithmeticMean([cmjLeftMean, cmjRightMean]);
+        sjMean = allSjSides.some((v) => Number(v) > 0)
+          ? arithmeticMean(allSjSides)
+          : arithmeticMean([sjLeftMean, sjRightMean]);
+      } else {
+        cmjMean = arithmeticMean(cmjTrialsSrc);
+        sjMean = arithmeticMean(sjTrialsSrc);
+      }
+      djMean = arithmeticMean(djTrialsSrc);
 
-    function computeDaySrpe(day) {
-      const dur = Math.max(0, Number(day?.durationMin) || 0);
-      const rpe = parseNumericOrRange(day?.rpeTarget);
-      const baseLoad = Math.round(dur * rpe);
-      const cardioLoad = day?.cardio?.enabled ? Math.round((Number(day.cardio.durationMin) || 0) * 6) : 0;
-      return baseLoad + cardioLoad;
-    }
+      const contactMs = Number(item.contactTimeMs) || 0;
+      const flightMs = Number(item.flightTimeMs) || 0;
+      const powerW = Number(item.powerWatts) || 0;
 
-    function computeWeekMetrics(week) {
-      const dailyLoads = (week?.days || []).map((d) => computeDaySrpe(d));
-      const totalSrpe = dailyLoads.reduce((a, b) => a + b, 0);
-      const meanLoad = dailyLoads.length ? totalSrpe / dailyLoads.length : 0;
-      const variance = dailyLoads.length
-        ? dailyLoads.reduce((acc, v) => acc + Math.pow(v - meanLoad, 2), 0) / dailyLoads.length
-        : 0;
-      const sd = Math.sqrt(variance);
-      const monotonia = sd > 0 ? Number((meanLoad / sd).toFixed(2)) : 0;
-      const strain = Math.round(totalSrpe * monotonia);
+      const effectiveDj = (djMean > 0)
+        ? djMean
+        : (proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)' ? (Number(item.djHeightCm) || 0) : 0);
 
-      let totalSets = 0;
-      let totalTonnage = 0;
-      let totalJumps = 0;
-      let totalCardioMin = 0;
+      const primaryHeight = proto === 'SQUAT JUMP (SJ)'
+        ? (sjMean || Number(item.sjCm) || 0)
+        : proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)'
+        ? effectiveDj
+        : (cmjMean || Number(item.cmjCm) || 0);
 
-      (week?.days || []).forEach((d) => {
-        totalJumps += Math.max(0, Number(d.jumpsCount) || 0);
-        if (d.cardio?.enabled) totalCardioMin += Math.max(0, Number(d.cardio.durationMin) || 0);
-        (d.exercises || []).forEach((ex) => {
-          const sets = Math.max(0, Number(ex.sets) || 0);
-          const repsNum = parseNumericOrRange(ex.reps);
-          const load = Math.max(0, Number(ex.loadKg) || 0);
-          totalSets += sets;
-          totalTonnage += Math.round(sets * repsNum * load);
-        });
-      });
+      const effectiveCmj = cmjMean || (proto === 'COUNTERMOVEMENT JUMP (CMJ)' || proto === 'CMJ + SJ (TUE / EUR)' ? (Number(item.cmjCm) || 0) : 0);
+      const effectiveSj = sjMean || (proto === 'SQUAT JUMP (SJ)' || proto === 'CMJ + SJ (TUE / EUR)' ? (Number(item.sjCm) || 0) : 0);
+
+      const tueRatio = (effectiveCmj > 0 && effectiveSj > 0)
+        ? Number((effectiveCmj / effectiveSj).toFixed(2))
+        : (Number(item.tueRatio) || 0);
+
+      const rsiEst = (primaryHeight > 0 && contactMs > 0)
+        ? Number((primaryHeight / (contactMs / 1000) / 100).toFixed(2))
+        : (Number(item.rsiEst) || 0);
+
+      let directionLabel = 'COLETA PRÉ-TREINO REGISTRADA';
+      if (proto === 'CMJ + SJ (TUE / EUR)' && tueRatio > 0) {
+        directionLabel = evaluateEccRatio(effectiveCmj, effectiveSj, 'cm').label;
+      } else if (Number(item.baselineCmjCm) > 0 && primaryHeight > 0) {
+        const diffPct = ((primaryHeight - Number(item.baselineCmjCm)) / Number(item.baselineCmjCm)) * 100;
+        directionLabel = diffPct < -5
+          ? `FADIGA / QUEDA ${diffPct.toFixed(1)}% · AJUSTAR CARGA / PRIORIZAR FORÇA`
+          : `PRONTIDÃO OK (${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%) · ESTÍMULO PLIOMÉTRICO / POTÊNCIA`;
+      }
 
       return {
-        dailyLoads,
-        totalSrpe,
-        meanLoad: Math.round(meanLoad),
-        monotonia,
-        strain,
-        totalSets,
-        totalTonnage,
-        totalJumps,
-        totalCardioMin
+        jumpCount: 3,
+        avgHeightCm: primaryHeight,
+        avgCmjCm: effectiveCmj,
+        avgSjCm: effectiveSj,
+        cmjLeftMean,
+        cmjRightMean,
+        sjLeftMean,
+        sjRightMean,
+        djMean,
+        tueRatio,
+        rsiEst,
+        avgPowerWatts: powerW,
+        avgContactMs: contactMs,
+        avgFlightMs: flightMs,
+        directionLabel
       };
     }
 
-    function renderHeader() {
-      const isCoachView = coachAuthenticated && state.viewMode === 'coach';
-      const st = getActiveStudent();
-
-      const selectorBlock = document.getElementById('studentSelectorBlock');
-      const sessionBadge = document.getElementById('studentSessionBadge');
-      const sessionNameLabel = document.getElementById('studentSessionNameLabel');
-      const statusBadge = document.getElementById('athleteStatusBadge');
-      const studentSelect = document.getElementById('studentSelect');
-      const btnNewTop = document.getElementById('btnNewStudentTop');
-      const btnViewStudent = document.getElementById('btnViewStudent');
-      const btnViewCoach = document.getElementById('btnViewCoach');
-      const btnExitCoach = document.getElementById('btnExitCoach');
-      const coachToolbar = document.getElementById('coachToolbar');
-      const coachTabsBar = document.getElementById('coachTabsBar');
-      const lastBackupLabel = document.getElementById('lastBackupLabel');
-
-      if (lastBackupLabel) {
-        const lastBk = localStorage.getItem(BACKUP_META_KEY);
-        lastBackupLabel.textContent = lastBk ? `BACKUP: ${lastBk}` : '';
+    function renderJumpTestCharts(st, weekSummaries, chartWeekId) {
+      const weeklyCanvas = document.getElementById('jtsWeeklyComparisonChart');
+      if (weeklyCanvas && typeof Chart !== 'undefined') {
+        if (jtsWeeklyChartInstance) jtsWeeklyChartInstance.destroy();
+        jtsWeeklyChartInstance = new Chart(weeklyCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: weekSummaries.map((w) => w.shortLabel),
+            datasets: [
+              {
+                label: 'MÉDIA SEMANAL CMJ (CM)',
+                data: weekSummaries.map((w) => w.avgCmjCm),
+                backgroundColor: '#eb8535',
+                borderColor: '#c25914',
+                borderWidth: 1,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { title: { display: true, text: 'SEMANAS DE TREINAMENTO' } },
+              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA CMJ (CM)' } }
+            }
+          }
+        });
       }
 
-      if (isCoachView) {
-        selectorBlock?.classList.remove('hidden');
-        selectorBlock?.classList.add('flex');
-        sessionBadge?.classList.add('hidden');
-        sessionBadge?.classList.remove('flex');
-        btnNewTop?.classList.remove('hidden');
-        coachToolbar?.classList.remove('hidden');
-        coachTabsBar?.classList.remove('hidden');
-        coachTabsBar?.classList.add('grid');
-        btnExitCoach?.classList.remove('hidden');
-        if (btnViewCoach) {
-          btnViewCoach.textContent = 'PAINEL TREINADOR ATIVO';
-          btnViewCoach.className = 'lab-btn lab-btn-primary text-xs uppercase';
-        }
-        if (btnViewStudent) {
-          btnViewStudent.className = 'lab-btn lab-btn-ghost text-xs uppercase';
-        }
-      } else {
-        coachToolbar?.classList.add('hidden');
-        coachTabsBar?.classList.add('hidden');
-        coachTabsBar?.classList.remove('grid');
-        btnExitCoach?.classList.add('hidden');
-        btnNewTop?.classList.add('hidden');
-        if (btnViewCoach) {
-          btnViewCoach.textContent = 'ENTRAR COMO TREINADOR';
-          btnViewCoach.className = 'lab-btn lab-btn-ghost text-xs uppercase';
-        }
-        if (btnViewStudent) {
-          btnViewStudent.className = 'lab-btn lab-btn-emerald text-xs uppercase';
-        }
+      const dailyCanvas = document.getElementById('jtsDailyJumpChart');
+      if (dailyCanvas && typeof Chart !== 'undefined') {
+        if (jtsDailyChartInstance) jtsDailyChartInstance.destroy();
+        const wkObj = st.weeks.find((w) => w.id === chartWeekId) || getActiveWeek(st);
+        const wkIdx = st.weeks.findIndex((w) => w.id === wkObj.id);
+        const wkTag = `S${String(wkObj.number || (wkIdx >= 0 ? wkIdx + 1 : 1)).padStart(2, '0')}`;
 
-        const loggedStudent = studentSessionId
-          ? state.students.find((s) => s.id === studentSessionId) || null
-          : null;
+        const dayEntries = (wkObj?.days || [])
+          .map((d) => {
+            const dayCmjValues = extractDayCmjValues(st.dailyJumpCollections, wkObj.id, d.dayKey);
+            const totalDayMean = dayCmjValues.length > 0 ? arithmeticMean(dayCmjValues) : null;
+            return {
+              label: `${d.short} · ${wkTag}`,
+              meanCmj: totalDayMean
+            };
+          })
+          .filter((entry) => entry.meanCmj !== null);
 
-        if (loggedStudent) {
-          selectorBlock?.classList.add('hidden');
-          selectorBlock?.classList.remove('flex');
-          sessionBadge?.classList.remove('hidden');
-          sessionBadge?.classList.add('flex');
-          if (sessionNameLabel) sessionNameLabel.textContent = loggedStudent.name;
-        } else {
-          selectorBlock?.classList.add('hidden');
-          selectorBlock?.classList.remove('flex');
-          sessionBadge?.classList.add('hidden');
-          sessionBadge?.classList.remove('flex');
-        }
+        jtsDailyChartInstance = new Chart(dailyCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: dayEntries.map((e) => e.label),
+            datasets: [
+              {
+                label: `MÉDIA TOTAL CMJ DO DIA (${wkTag})`,
+                data: dayEntries.map((e) => e.meanCmj),
+                backgroundColor: '#eb8535',
+                borderColor: '#c25914',
+                borderWidth: 1,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: true }
+            },
+            scales: {
+              x: { title: { display: true, text: 'DIAS COM REGISTRO DE CMJ' } },
+              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA TOTAL CMJ (CM)' } }
+            }
+          }
+        });
       }
 
-      if (studentSelect && st) {
-        studentSelect.innerHTML = state.students
-          .map((s) => `<option value="${esc(s.id)}" ${s.id === st.id ? 'selected' : ''}>${esc(s.name)} (${esc(s.category)})</option>`)
-          .join('');
-      }
+      const sideCanvas = document.getElementById('jtsSideComparisonChart');
+      if (sideCanvas && typeof Chart !== 'undefined') {
+        if (jtsSideComparisonChartInstance) jtsSideComparisonChartInstance.destroy();
 
-      if (statusBadge && st) {
-        statusBadge.textContent = st.status;
-        statusBadge.className = st.status === 'ATIVO'
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-400/30';
-      }
+        const sideEntries = [];
+        (st.dailyJumpCollections || []).forEach((j) => {
+          const tr = j.trials || {};
+          const rightVals = [
+            ...(Array.isArray(tr.cmjRightTrials) ? tr.cmjRightTrials : []),
+            ...(Array.isArray(tr.sjRightTrials) ? tr.sjRightTrials : [])
+          ].map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0);
+          const leftVals = [
+            ...(Array.isArray(tr.cmjLeftTrials) ? tr.cmjLeftTrials : []),
+            ...(Array.isArray(tr.sjLeftTrials) ? tr.sjLeftTrials : [])
+          ].map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0);
 
-      document.querySelectorAll('#coachTabsBar [data-tab]').forEach((btn) => {
-        const tab = btn.getAttribute('data-tab');
-        btn.className = tab === state.activeTab ? 'tab-pill tab-pill-active uppercase' : 'tab-pill uppercase';
-      });
+          const rMean = rightVals.length > 0 ? arithmeticMean(rightVals) : 0;
+          const lMean = leftVals.length > 0 ? arithmeticMean(leftVals) : 0;
+          if (rMean > 0 || lMean > 0) {
+            const dayShort = DAYS_OF_WEEK.find((d) => d.key === j.dayKey)?.short || '';
+            sideEntries.push({
+              label: `${formatDateBR(j.date)} ${dayShort}`.trim(),
+              rightVal: rMean,
+              leftVal: lMean
+            });
+          }
+        });
+
+        (st.evaluations || []).forEach((ev) => {
+          const rVal = Number(ev.rightVal) || 0;
+          const lVal = Number(ev.leftVal) || 0;
+          if (rVal > 0 || lVal > 0) {
+            sideEntries.push({
+              label: `${formatDateBR(ev.date)} · ${ev.testName}`,
+              rightVal: rVal,
+              leftVal: lVal
+            });
+          }
+        });
+
+        jtsSideComparisonChartInstance = new Chart(sideCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: sideEntries.map((e) => e.label),
+            datasets: [
+              {
+                label: 'DIREITO (DIR.)',
+                data: sideEntries.map((e) => e.rightVal),
+                backgroundColor: '#059669',
+                borderColor: '#047857',
+                borderWidth: 1,
+                borderRadius: 6
+              },
+              {
+                label: 'ESQUERDO (ESQ.)',
+                data: sideEntries.map((e) => e.leftVal),
+                backgroundColor: '#2563eb',
+                borderColor: '#1d4ed8',
+                borderWidth: 1,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { title: { display: true, text: 'REGISTROS DE COMPARAÇÃO (DIR. VS. ESQ.)' } },
+              y: { beginAtZero: true, title: { display: true, text: 'VALOR REGISTRADO' } }
+            }
+          }
+        });
+      }
     }
-
-    window.setActiveTab = function (tabName) {
-      state.activeTab = tabName;
-      persistState(false);
-      renderApp();
-    };
-
-    window.handleStudentChange = function (studentId) {
-      state.activeStudentId = studentId;
-      jtsDraft = null;
-      jtsSelectedChartWeekId = null;
-      persistState(false);
-      renderApp();
-    };
-
-    window.switchToStudentView = function () {
-      state.viewMode = 'student';
-      persistState(false);
-      renderApp();
-    };
-
-    window.handleCoachAccessClick = function () {
-      if (coachAuthenticated) {
-        state.viewMode = 'coach';
-        persistState(false);
-        renderApp();
-        return;
-      }
-      const modal = document.getElementById('coachLoginModal');
-      const errEl = document.getElementById('coachLoginError');
-      const input = document.getElementById('coachPinInput');
-      if (errEl) errEl.classList.add('hidden');
-      if (input) input.value = '';
-      if (modal) modal.classList.remove('hidden');
-      setTimeout(() => input?.focus(), 60);
-    };
-
-    window.closeCoachLoginModal = function () {
-      document.getElementById('coachLoginModal')?.classList.add('hidden');
-    };
-
-    window.submitCoachLogin = function (event) {
-      event.preventDefault();
-      const input = document.getElementById('coachPinInput');
-      const errEl = document.getElementById('coachLoginError');
-      const pin = String(input?.value || '').trim();
-      const savedCoachHash = localStorage.getItem(COACH_PIN_KEY);
-      const valid = savedCoachHash ? (pin === savedCoachHash || pin === DEFAULT_COACH_PIN) : (pin === DEFAULT_COACH_PIN);
-      if (valid) {
-        coachAuthenticated = true;
-        sessionStorage.setItem(COACH_AUTH_KEY, '1');
-        state.viewMode = 'coach';
-        closeCoachLoginModal();
-        persistState(false);
-        renderApp();
-      } else if (errEl) {
-        errEl.textContent = 'SENHA DO TREINADOR INCORRETA.';
-        errEl.classList.remove('hidden');
-      }
-    };
-
-    window.logoutCoachMode = function () {
-      coachAuthenticated = false;
-      sessionStorage.removeItem(COACH_AUTH_KEY);
-      state.viewMode = 'student';
-      persistState(false);
-      renderApp();
-    };
-
-    window.openNewStudentModal = function () {
-      document.getElementById('newStudentModal')?.classList.remove('hidden');
-    };
-
-    window.closeNewStudentModal = function () {
-      document.getElementById('newStudentModal')?.classList.add('hidden');
-    };
-
-    window.submitNewStudent = function (event) {
-      event.preventDefault();
-      const name = document.getElementById('quickStudentName')?.value.trim();
-      const sport = document.getElementById('quickStudentSport')?.value.trim() || 'FUTEBOL';
-      const category = document.getElementById('quickStudentCategory')?.value || 'ADULTO';
-      if (!name) return;
-      const newSt = createDefaultStudent(name.toUpperCase(), sport.toUpperCase(), category.toUpperCase(), 'GERAL', 65, 170, '', 'SEMANA 01 · BASE');
-      state.students.push(newSt);
-      state.activeStudentId = newSt.id;
-      persistState(true);
-      closeNewStudentModal();
-      renderApp();
-    };
-
-    function renderStudentLoginView() {
-      const main = document.getElementById('mainContent');
-      main.innerHTML = `
-        <section class="max-w-md mx-auto lab-card rounded-2xl p-6 space-y-4">
-          <div class="text-center space-y-1">
-            <h2 class="lab-heading text-lg">PORTAL DO ALUNO</h2>
-            <p class="lab-subtitle">INFORME SEU NOME CADASTRADO PARA ACESSAR SUA PLANILHA</p>
-          </div>
-
-          ${!pendingStudentLookup ? `
-            <form onsubmit="handleStudentLookupSubmit(event)" class="space-y-3">
-              <div>
-                <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">NOME COMPLETO DO ATLETA</label>
-                <input id="studentLookupNameInput" type="text" class="lab-input" placeholder="Ex.: João das Couves" required />
-              </div>
-              ${studentLoginErrorMsg ? `<p class="text-xs text-rose-400 font-semibold">${esc(studentLoginErrorMsg)}</p>` : ''}
-              <button type="submit" class="lab-btn lab-btn-primary w-full text-xs uppercase py-2.5">CONTINUAR</button>
-            </form>
-          ` : `
-            <div class="space-y-3">
-              <div class="lab-card-muted rounded-xl p-3 flex items-center justify-between gap-2">
-                <div>
-                  <div class="text-[10px] text-slate-400 uppercase">ATLETA IDENTIFICADO</div>
-                  <div class="text-xs font-bold text-slate-100 uppercase">${esc(pendingStudentLookup.name)}</div>
-                </div>
-                <button type="button" onclick="resetStudentLookup()" class="lab-btn lab-btn-ghost text-[11px] py-1 px-2">TROCAR</button>
-              </div>
-
-              ${pendingStudentLookup.studentAuth ? `
-                <form onsubmit="handleStudentPasswordLogin(event)" class="space-y-3">
-                  <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">SUA SENHA</label>
-                    <input id="studentPasswordInput" type="password" class="lab-input" placeholder="Digite sua senha" required />
-                  </div>
-                  ${studentLoginErrorMsg ? `<p class="text-xs text-rose-400 font-semibold">${esc(studentLoginErrorMsg)}</p>` : ''}
-                  <button type="submit" class="lab-btn lab-btn-primary w-full text-xs uppercase py-2.5">ENTRAR NO PORTAL</button>
-                </form>
-              ` : `
-                <form onsubmit="handleStudentCreatePassword(event)" class="space-y-3">
-                  <p class="text-xs text-amber-300 font-semibold">PRIMEIRO ACESSO: CRIE UMA SENHA DE ACESSO (MÍNIMO 4 CARACTERES).</p>
-                  <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">CRIAR SENHA</label>
-                    <input id="studentNewPass1" type="password" minlength="4" class="lab-input" required />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">CONFIRMAR SENHA</label>
-                    <input id="studentNewPass2" type="password" minlength="4" class="lab-input" required />
-                  </div>
-                  ${studentLoginErrorMsg ? `<p class="text-xs text-rose-400 font-semibold">${esc(studentLoginErrorMsg)}</p>` : ''}
-                  <button type="submit" class="lab-btn lab-btn-emerald w-full text-xs uppercase py-2.5">SALVAR SENHA E ENTRAR</button>
-                </form>
-              `}
-            </div>
-          `}
-        </section>
-      `;
-    }
-
-    window.resetStudentLookup = function () {
-      pendingStudentLookup = null;
-      studentLoginErrorMsg = '';
-      renderStudentLoginView();
-    };
-
-    window.handleStudentLookupSubmit = function (event) {
-      event.preventDefault();
-      const raw = document.getElementById('studentLookupNameInput')?.value || '';
-      const norm = normalizeName(raw);
-      const found = state.students.find((s) => normalizeName(s.name) === norm);
-      if (!found) {
-        studentLoginErrorMsg = 'ATLETA NÃO ENCONTRADO. VERIFIQUE O NOME CADASTRADO COM SEU TREINADOR.';
-        renderStudentLoginView();
-        return;
-      }
-      pendingStudentLookup = found;
-      studentLoginErrorMsg = '';
-      renderStudentLoginView();
-    };
-
-    window.handleStudentCreatePassword = async function (event) {
-      event.preventDefault();
-      if (!pendingStudentLookup) return;
-      const p1 = document.getElementById('studentNewPass1')?.value || '';
-      const p2 = document.getElementById('studentNewPass2')?.value || '';
-      if (p1.length < 4 || p1 !== p2) {
-        studentLoginErrorMsg = 'AS SENHAS NÃO CONFEREM OU TÊM MENOS DE 4 CARACTERES.';
-        renderStudentLoginView();
-        return;
-      }
-      const salt = generateSalt();
-      const hash = await sha256Hex(`${salt}:${p1}`);
-      pendingStudentLookup.studentAuth = { hash, salt, updatedAt: getLocalDateISO() };
-      studentSessionId = pendingStudentLookup.id;
-      sessionStorage.setItem(STUDENT_SESSION_KEY, studentSessionId);
-      pendingStudentLookup = null;
-      studentLoginErrorMsg = '';
-      persistState(true);
-      renderApp();
-    };
-
-    window.handleStudentPasswordLogin = async function (event) {
-      event.preventDefault();
-      if (!pendingStudentLookup || !pendingStudentLookup.studentAuth) return;
-      const pass = document.getElementById('studentPasswordInput')?.value || '';
-      const calcHash = await sha256Hex(`${pendingStudentLookup.studentAuth.salt}:${pass}`);
-      if (calcHash !== pendingStudentLookup.studentAuth.hash) {
-        studentLoginErrorMsg = 'SENHA INCORRETA. TENTE NOVAMENTE.';
-        renderStudentLoginView();
-        return;
-      }
-      studentSessionId = pendingStudentLookup.id;
-      sessionStorage.setItem(STUDENT_SESSION_KEY, studentSessionId);
-      pendingStudentLookup = null;
-      studentLoginErrorMsg = '';
-      renderApp();
-    };
-
-    window.logoutStudentSession = function () {
-      studentSessionId = '';
-      pendingStudentLookup = null;
-      studentLoginErrorMsg = '';
-      sessionStorage.removeItem(STUDENT_SESSION_KEY);
-      renderApp();
-    };
-
-    function renderStudentPortal(st) {
-      const wk = getActiveWeek(st);
-      const main = document.getElementById('mainContent');
-      main.innerHTML = `
-        <section class="lab-card rounded-2xl p-5 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 class="lab-heading text-lg">PLANILHA DE TREINOS · ${esc(st.name)}</h2>
-              <p class="lab-subtitle">${esc(st.sport)} · ${esc(st.category)} · ${esc(wk.title)}</p>
-            </div>
-            <select onchange="selectStudentWeek(this.value)" class="lab-select max-w-xs text-xs font-semibold">
-              ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === wk.id ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}
-            </select>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${wk.days.map((day) => {
-              const arch = getArchitectureById(day.architectureId);
-              const fb = day.feedback;
-              return `
-                <div class="lab-card-muted rounded-2xl p-4 space-y-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <div>
-                      <div class="text-xs font-extrabold uppercase text-sky-300">${esc(day.dayLabel)}</div>
-                      <div class="text-sm font-bold text-slate-100 uppercase">${esc(arch.name)}</div>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${fb.completed ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
-                      ${fb.completed ? 'CONCLUÍDO' : `${day.durationMin} MIN · PSE ${esc(day.rpeTarget)}`}
-                    </span>
-                  </div>
-
-                  <p class="text-xs text-slate-300 uppercase">${esc(day.objective)}</p>
-
-                  ${day.exercises.length > 0 ? `
-                    <div class="space-y-1.5 border-t border-slate-800/70 pt-2">
-                      ${day.exercises.map((ex, i) => `
-                        <div class="text-xs bg-white/80 rounded-lg px-2.5 py-2 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                          <span class="font-bold text-slate-900 uppercase">${i + 1}. ${esc(ex.name)}</span>
-                          <span class="font-mono text-[11px] text-sky-300 font-semibold">
-                            ${Number(ex.loadKg) > 0 ? `${esc(ex.loadKg)} KG · ` : ''}${esc(ex.sets)}x${esc(ex.reps)} · RIR ${esc(ex.rir)}
-                          </span>
-                        </div>
-                      `).join('')}
-                    </div>
-                  ` : '<p class="text-xs text-slate-400 uppercase">SESSÃO SEM EXERCÍCIOS DE FORÇA LISTADOS.</p>'}
-
-                  ${day.cardio?.enabled ? `
-                    <div class="rounded-lg bg-sky-500/10 border border-sky-500/30 px-3 py-2 text-xs">
-                      <strong class="uppercase text-sky-300">CARDIO (${esc(day.cardio.modality.replace('cardio_', '').toUpperCase())}):</strong>
-                      <span>${esc(day.cardio.durationMin)} MIN · INTENSIDADE ${esc(day.cardio.intensity)}</span>
-                    </div>
-                  ` : ''}
-
-                  ${day.notes ? `<p class="text-xs text-slate-400 italic">OBS. TREINADOR: ${esc(day.notes)}</p>` : ''}
-
-                  <form onsubmit="submitStudentDayFeedback(event, '${day.dayKey}')" class="border-t border-slate-800/70 pt-3 space-y-2">
-                    <div class="flex items-center justify-between">
-                      <span class="text-[10px] font-bold uppercase text-slate-400">FEEDBACK PÓS-TREINO</span>
-                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
-                        <input name="completed" type="checkbox" ${fb.completed ? 'checked' : ''} class="accent-sky-400" />
-                        TREINO CONCLUÍDO
-                      </label>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[10px] uppercase text-slate-400">PSE REAL (0–10)</label>
-                        <input name="rpeReal" type="number" step="0.5" min="0" max="10" value="${esc(fb.rpeReal)}" class="lab-input text-xs py-1" placeholder="Ex.: 7.5" />
-                      </div>
-                      <div>
-                        <label class="block text-[10px] uppercase text-slate-400">DOR MUSCULAR (0–10)</label>
-                        <input name="soreness" type="number" step="1" min="0" max="10" value="${esc(fb.soreness)}" class="lab-input text-xs py-1" placeholder="Ex.: 3" />
-                      </div>
-                    </div>
-                    <input name="note" type="text" value="${esc(fb.note)}" class="lab-input text-xs py-1" placeholder="Como você se sentiu na sessão?" />
-                    ${(fb.coachReplies || []).map((rep) => `
-                      <div class="text-[11px] bg-sky-950/35 border border-sky-500/25 rounded-lg px-2.5 py-1.5">
-                        <strong class="text-sky-300 uppercase">RESPOSTA DO TREINADOR (${formatDateBR(rep.date)}):</strong> ${esc(rep.text)}
-                      </div>
-                    `).join('')}
-                    <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase w-full py-1.5">ENVIAR FEEDBACK</button>
-                  </form>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </section>
-      `;
-    }
-
-    window.selectStudentWeek = function (weekId) {
-      const st = getActiveStudent();
-      if (!st) return;
-      st.activeWeekId = weekId;
-      persistState(false);
-      renderApp();
-    };
-
-    window.submitStudentDayFeedback = function (event, dayKey) {
-      event.preventDefault();
-      const st = getActiveStudent();
-      const wk = getActiveWeek(st);
-      const day = wk?.days.find((d) => d.dayKey === dayKey);
-      if (!day) return;
-      const form = event.target;
-      day.feedback.completed = Boolean(form.elements.completed?.checked);
-      day.feedback.rpeReal = form.elements.rpeReal?.value !== '' ? Number(form.elements.rpeReal.value) : '';
-      day.feedback.soreness = form.elements.soreness?.value !== '' ? Number(form.elements.soreness.value) : '';
-      day.feedback.note = String(form.elements.note?.value || '');
-      day.feedback.updatedAt = getLocalDateISO();
-      persistState(true);
-      renderApp();
-    };
-
-    function renderCadastroTab() {
-      const st = getActiveStudent();
-      const main = document.getElementById('mainContent');
-      main.innerHTML = `
-        <section class="lab-card rounded-2xl p-5 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="lab-heading text-lg">01 · CADASTRO & PERFIL DO ATLETA</h2>
-              <p class="lab-subtitle">DADOS ANTROPOMÉTRICOS, MODALIDADE E CREDENCIAIS DE ACESSO DO ALUNO</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="changeCoachPinByCoach()" class="lab-btn lab-btn-ghost text-xs uppercase">ALTERAR SENHA DO TREINADOR</button>
-              <button type="button" onclick="resetStudentPasswordByCoach()" class="lab-btn lab-btn-ghost text-xs uppercase">REDEFINIR SENHA DO ALUNO</button>
-              <button type="button" onclick="deleteActiveStudent()" class="lab-btn lab-btn-danger text-xs uppercase">EXCLUIR ATLETA</button>
-            </div>
-          </div>
-
-          <form onsubmit="saveStudentProfile(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="md:col-span-2">
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">NOME COMPLETO (LOGIN DO ALUNO)</label>
-              <input name="name" type="text" value="${esc(st.name)}" class="lab-input font-semibold" required />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">STATUS</label>
-              <select name="status" class="lab-select font-semibold">
-                <option value="ATIVO" ${st.status === 'ATIVO' ? 'selected' : ''}>ATIVO</option>
-                <option value="INATIVO" ${st.status === 'INATIVO' ? 'selected' : ''}>INATIVO</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">MODALIDADE</label>
-              <input name="sport" type="text" value="${esc(st.sport)}" class="lab-input" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">CATEGORIA</label>
-              <input name="category" type="text" value="${esc(st.category)}" class="lab-input" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">POSIÇÃO / FUNÇÃO</label>
-              <input name="position" type="text" value="${esc(st.position)}" class="lab-input" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">MASSA CORPORAL (KG)</label>
-              <input name="weightKg" type="number" step="0.1" value="${esc(st.weightKg)}" class="lab-input" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">ESTATURA (CM)</label>
-              <input name="heightCm" type="number" step="0.5" value="${esc(st.heightCm)}" class="lab-input" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">SENHA DO PORTAL</label>
-              <div class="lab-input bg-slate-900 text-xs font-semibold text-slate-300">
-                ${st.studentAuth ? 'SENHA CONFIGURADA PELO ALUNO' : 'AGUARDANDO 1º ACESSO'}
-              </div>
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">OBSERVAÇÕES CLÍNICAS & HISTÓRICO DE LESÕES</label>
-              <textarea name="notes" rows="3" class="lab-textarea">${esc(st.notes)}</textarea>
-            </div>
-            <div class="md:col-span-3 flex justify-end">
-              <button type="submit" class="lab-btn lab-btn-primary text-xs uppercase">SALVAR CADASTRO</button>
-            </div>
-          </form>
-        </section>
-      `;
-    }
-
-    window.saveStudentProfile = function (event) {
-      event.preventDefault();
-      const st = getActiveStudent();
-      const f = event.target.elements;
-      st.name = String(f.name.value || st.name).toUpperCase();
-      st.status = f.status.value === 'INATIVO' ? 'INATIVO' : 'ATIVO';
-      st.sport = String(f.sport.value || '').toUpperCase();
-      st.category = String(f.category.value || '').toUpperCase();
-      st.position = String(f.position.value || '').toUpperCase();
-      st.weightKg = Number(f.weightKg.value) ||
