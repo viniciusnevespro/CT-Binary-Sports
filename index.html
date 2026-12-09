@@ -3455,7 +3455,7 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="lab-card rounded-xl p-3.5 space-y-2">
-                <div class="text-xs font-bold uppercase text-slate-800">MÉDIAS SEMANAIS DO CMJ ENTRE AS SEMANAS (CM)</div>
+                <div class="text-xs font-bold uppercase text-slate-800">MÉDIA TOTAL DOS SALTOS CMJ DO DIA (CM)</div>
                 <div class="h-64">
                   <canvas id="jtsWeeklyComparisonChart"></canvas>
                 </div>
@@ -3757,24 +3757,42 @@
       const weeklyCanvas = document.getElementById('jtsWeeklyComparisonChart');
       if (weeklyCanvas && typeof Chart !== 'undefined') {
         if (jtsWeeklyChartInstance) jtsWeeklyChartInstance.destroy();
+        const wkObjForAvg = st.weeks.find((w) => w.id === chartWeekId) || getActiveWeek(st);
+        const cmjDailyRecords = (st.dailyJumpCollections || []).filter((j) => {
+          const isCmjProtocol = j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)';
+          return isCmjProtocol && j.weekId === wkObjForAvg.id;
+        });
+        const cmjDayMap = new Map();
+        cmjDailyRecords.forEach((rec) => {
+          const m = computeJumpCollectionMetrics(rec);
+          const avgCmj = m.avgCmjCm || Number(rec.cmjCm) || 0;
+          if (avgCmj > 0) {
+            const dayShort = DAYS_OF_WEEK.find((d) => d.key === rec.dayKey)?.short || String(rec.dayKey || '').toUpperCase();
+            const key = `${rec.date || ''}|${dayShort}`;
+            if (!cmjDayMap.has(key)) {
+              cmjDayMap.set(key, {
+                label: `${formatDateBR(rec.date)} · ${dayShort}`,
+                values: []
+              });
+            }
+            cmjDayMap.get(key).values.push(avgCmj);
+          }
+        });
+        const cmjDaySeries = Array.from(cmjDayMap.values()).map((entry) => ({
+          label: entry.label,
+          dailyTotalAvgCmj: arithmeticMean(entry.values)
+        }));
+
         jtsWeeklyChartInstance = new Chart(weeklyCanvas.getContext('2d'), {
           type: 'bar',
           data: {
-            labels: weekSummaries.map((w) => w.shortLabel),
+            labels: cmjDaySeries.map((item) => item.label),
             datasets: [
               {
-                label: 'MÉDIA SALTOS (CM)',
-                data: weekSummaries.map((w) => w.avgJumpCm),
+                label: 'MÉDIA TOTAL CMJ DO DIA (CM)',
+                data: cmjDaySeries.map((item) => item.dailyTotalAvgCmj),
                 backgroundColor: '#eb8535',
                 borderColor: '#c25914',
-                borderWidth: 1,
-                borderRadius: 6
-              },
-              {
-                label: 'MÉDIA CMJ (CM)',
-                data: weekSummaries.map((w) => w.avgCmjCm),
-                backgroundColor: '#3f3f46',
-                borderColor: '#18181b',
                 borderWidth: 1,
                 borderRadius: 6
               }
@@ -3783,9 +3801,12 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            plugins: {
+              legend: { display: true }
+            },
             scales: {
-              x: { title: { display: true, text: 'SEMANAS DE TREINAMENTO' } },
-              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA (CM)' } }
+              x: { title: { display: true, text: 'DIA DA SEMANA' } },
+              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA TOTAL CMJ DO DIA (CM)' } }
             }
           }
         });
@@ -3806,7 +3827,9 @@
           );
           const vals = dayCols.map((c) => {
             const m = computeJumpCollectionMetrics(c);
-            return c.protocol === 'CMJ + SJ (TUE / EUR)' ? arithmeticMean([m.avgCmjCm, m.avgSjCm]) : m.avgHeightCm;
+            return (c.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || c.protocol === 'CMJ + SJ (TUE / EUR)')
+              ? (m.avgCmjCm || m.avgHeightCm)
+              : m.avgHeightCm;
           }).filter((n) => n > 0);
           return vals.length > 0 ? arithmeticMean(vals) : null;
         });
