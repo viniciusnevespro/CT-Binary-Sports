@@ -773,7 +773,7 @@
         objective: index < 5 ? 'ESTÍMULO NEUROMUSCULAR & CONTROLE DE CARGA' : 'RECUPERAÇÃO / ADAPTAÇÃO',
         durationMin: index < 5 ? 65 : 35,
         rpeTarget: index < 5 ? '7' : '4',
-        jumpsCount: index === 0 || index === 3 ? 24 : 0,
+        jumpsCount: 0,
         notes: '',
         exercises: [],
         cardio: {
@@ -1463,7 +1463,7 @@
             const arch = getArchitectureById(day.architectureId);
             const baseCols = [
               st.name, st.status, st.sport, st.category, wk.title, wk.startDate, day.dayLabel,
-              arch.name, day.durationMin, day.rpeTarget, day.jumpsCount
+              arch.name, day.durationMin, day.rpeTarget, getDayEffectiveJumps(day)
             ];
             const tailCols = [
               day.cardio?.enabled ? 'SIM' : 'NAO',
@@ -1549,6 +1549,24 @@
       return baseLoad + cardioLoad;
     }
 
+    function computeDayAutoJumps(day) {
+      let autoJumps = 0;
+      (day?.exercises || []).forEach((ex) => {
+        if (ex.patternKey === 'pliometria') {
+          const sets = Math.max(0, Number(ex.sets) || 0);
+          const repsNum = parseNumericOrRange(ex.reps);
+          autoJumps += Math.round(sets * repsNum);
+        }
+      });
+      return autoJumps;
+    }
+
+    function getDayEffectiveJumps(day) {
+      const manual = Math.max(0, Number(day?.jumpsCount) || 0);
+      const auto = computeDayAutoJumps(day);
+      return manual + auto;
+    }
+
     function computeWeekMetrics(week) {
       const dailyLoads = (week?.days || []).map((d) => computeDaySrpe(d));
       const totalSrpe = dailyLoads.reduce((a, b) => a + b, 0);
@@ -1566,7 +1584,7 @@
       let totalCardioMin = 0;
 
       (week?.days || []).forEach((d) => {
-        totalJumps += Math.max(0, Number(d.jumpsCount) || 0);
+        totalJumps += getDayEffectiveJumps(d);
         if (d.cardio?.enabled) totalCardioMin += Math.max(0, Number(d.cardio.durationMin) || 0);
         (d.exercises || []).forEach((ex) => {
           const sets = Math.max(0, Number(ex.sets) || 0);
@@ -2200,7 +2218,10 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800/70">
-                ${wk.days.map((day, dIdx) => `
+                ${wk.days.map((day, dIdx) => {
+                  const autoJumps = computeDayAutoJumps(day);
+                  const effectiveJumps = getDayEffectiveJumps(day);
+                  return `
                   <tr>
                     <td class="py-2 px-2 font-bold uppercase text-slate-100">${esc(day.dayLabel)}</td>
                     <td class="py-2 px-2">
@@ -2218,11 +2239,15 @@
                       <input type="text" value="${esc(day.rpeTarget)}" onchange="updateDayField(${dIdx}, 'rpeTarget', this.value)" placeholder="Ex.: 7 a 8" class="lab-input text-xs font-mono" />
                     </td>
                     <td class="py-2 px-2">
-                      <input type="number" min="0" value="${day.jumpsCount}" onchange="updateDayField(${dIdx}, 'jumpsCount', Number(this.value))" class="lab-input text-xs font-mono" />
+                      <div class="flex flex-col gap-1">
+                        <input type="number" min="0" value="${effectiveJumps}" onchange="updateDayJumpsField(${dIdx}, Number(this.value))" title="${autoJumps > 0 ? `Automático do Microciclo: ${autoJumps} saltos` : 'Total de saltos do dia'}" class="lab-input text-xs font-mono ${autoJumps > 0 ? 'font-bold text-sky-300' : ''}" />
+                        ${autoJumps > 0 ? `<span class="text-[9px] font-mono uppercase text-sky-300 leading-none">AUTO: ${autoJumps}</span>` : ''}
+                      </div>
                     </td>
                     <td class="py-2 px-2 text-right font-mono font-bold text-sky-300">${computeDaySrpe(day)} UA</td>
                   </tr>
-                `).join('')}
+                `;
+                }).join('')}
               </tbody>
             </table>
           </div>
@@ -2242,6 +2267,17 @@
       const wk = getActiveWeek();
       if (!wk || !wk.days[dayIndex]) return;
       wk.days[dayIndex][field] = value;
+      persistState(true);
+      renderSemanalTab();
+    };
+
+    window.updateDayJumpsField = function (dayIndex, totalValue) {
+      const wk = getActiveWeek();
+      if (!wk || !wk.days[dayIndex]) return;
+      const day = wk.days[dayIndex];
+      const autoJumps = computeDayAutoJumps(day);
+      const cleanTotal = Math.max(0, Number(totalValue) || 0);
+      day.jumpsCount = Math.max(0, cleanTotal - autoJumps);
       persistState(true);
       renderSemanalTab();
     };
