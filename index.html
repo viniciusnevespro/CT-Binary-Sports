@@ -1216,7 +1216,7 @@
           const meta = chart.getDatasetMeta(dsIndex);
           if (!meta || meta.hidden) return;
 
-          const color = dataset.labelColor || (
+          const baseLabelColor = dataset.labelColor || (
             Array.isArray(dataset.borderColor) ? dataset.borderColor[0] : (dataset.borderColor || '#18181b')
           );
           const fontSize = dataset.labelFontSize || 10;
@@ -1224,7 +1224,6 @@
           const prefix = dataset.valuePrefix || '';
 
           ctx.font = `700 ${fontSize}px Sora, system-ui, sans-serif`;
-          ctx.fillStyle = color;
 
           meta.data.forEach((el, idx) => {
             if (!el || el.skip) return;
@@ -1241,6 +1240,7 @@
               valText = `${prefix}${numVal}${suffix}`;
             }
 
+            ctx.fillStyle = Array.isArray(baseLabelColor) ? (baseLabelColor[idx] || baseLabelColor[0] || '#18181b') : baseLabelColor;
             const drawY = Math.max(chartArea.top + 10, props.y - 4);
             ctx.fillText(valText, props.x, drawY);
           });
@@ -3916,6 +3916,7 @@
 
         const barPalette = realizedDays.map((_, idx) => (idx % 2 === 0 ? '#eb8535' : '#18181b'));
         const borderPalette = realizedDays.map((_, idx) => (idx % 2 === 0 ? '#c25914' : '#09090b'));
+        const labelPalette = realizedDays.map((_, idx) => (idx % 2 === 0 ? '#c25914' : '#18181b'));
 
         jtsDailyChartInstance = new Chart(dailyCanvas.getContext('2d'), {
           type: 'bar',
@@ -3923,17 +3924,18 @@
             labels: realizedDays.map((item) => item.label),
             datasets: [
               {
+                type: 'bar',
                 label: `CMJ BILATERAL REALIZADO (${wkTag})`,
                 data: realizedDays.map((item) => item.avgCm),
                 backgroundColor: barPalette,
                 borderColor: borderPalette,
-                labelColor: '#18181b',
+                labelColor: labelPalette,
                 valueSuffix: ' cm',
                 borderWidth: 1.5,
                 borderRadius: 6,
-                barPercentage: 0.28,
-                categoryPercentage: 0.45,
-                maxBarThickness: 26
+                barPercentage: 0.36,
+                categoryPercentage: 0.52,
+                maxBarThickness: 32
               }
             ]
           },
@@ -4023,22 +4025,24 @@
             labels: sideEntries.map((e) => e.label),
             datasets: [
               {
+                type: 'bar',
                 label: 'DIREITO (DIR.)',
                 data: sideEntries.map((e) => e.rightVal),
-                backgroundColor: '#059669',
-                borderColor: '#047857',
-                labelColor: '#047857',
-                borderWidth: 1,
+                backgroundColor: '#eb8535',
+                borderColor: '#c25914',
+                labelColor: '#c25914',
+                borderWidth: 1.5,
                 borderRadius: 6,
                 maxBarThickness: 42
               },
               {
+                type: 'bar',
                 label: 'ESQUERDO (ESQ.)',
                 data: sideEntries.map((e) => e.leftVal),
-                backgroundColor: '#2563eb',
-                borderColor: '#1d4ed8',
-                labelColor: '#1d4ed8',
-                borderWidth: 1,
+                backgroundColor: '#18181b',
+                borderColor: '#09090b',
+                labelColor: '#18181b',
+                borderWidth: 1.5,
                 borderRadius: 6,
                 maxBarThickness: 42
               }
@@ -4290,9 +4294,9 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-center gap-4 text-[9.5px] font-bold uppercase pt-1">
-              <span class="inline-flex items-center gap-1.5 text-[#be123c]"><span class="w-2.5 h-2.5 rounded-full bg-[#e11d48]"></span>REPETIÇÕES (REPS)</span>
-              <span class="inline-flex items-center gap-1.5 text-[#1d4ed8]"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>CARGA / PESO (KG)</span>
-              <span class="inline-flex items-center gap-1.5 text-[#047857]"><span class="w-2.5 h-2.5 rounded-full bg-[#059669]"></span>NÚMERO DE SÉRIES</span>
+              <span class="inline-flex items-center gap-1.5 text-[#c25914]"><span class="w-2.5 h-2.5 rounded-full bg-[#eb8535]"></span>CARGA / PESO (KG)</span>
+              <span class="inline-flex items-center gap-1.5 text-[#18181b]"><span class="w-2.5 h-2.5 rounded-full bg-[#18181b]"></span>NÚMERO DE SÉRIES</span>
+              <span class="inline-flex items-center gap-1.5 text-[#c25914]"><span class="w-2.5 h-2.5 rounded-full bg-[#c25914] ring-2 ring-[#18181b]"></span>REPETIÇÕES (REPS)</span>
             </div>
 
             ${series.length > 0 ? `
@@ -4321,11 +4325,11 @@
                 label: 'CARGA / PESO (KG)',
                 data: series.map((pt) => pt.loadKg),
                 yAxisID: 'yLoad',
-                backgroundColor: '#2563eb',
-                borderColor: '#1d4ed8',
-                labelColor: '#1d4ed8',
+                backgroundColor: '#eb8535',
+                borderColor: '#c25914',
+                labelColor: '#c25914',
                 valueSuffix: ' kg',
-                borderWidth: 1,
+                borderWidth: 1.5,
                 borderRadius: 6,
                 barPercentage: 0.45
               },
@@ -4334,11 +4338,11 @@
                 label: 'NÚMERO DE SÉRIES',
                 data: series.map((pt) => pt.sets),
                 yAxisID: 'yCount',
-                backgroundColor: '#059669',
-                borderColor: '#047857',
-                labelColor: '#047857',
+                backgroundColor: '#18181b',
+                borderColor: '#09090b',
+                labelColor: '#18181b',
                 valueSuffix: 's',
-                borderWidth: 1,
+                borderWidth: 1.5,
                 borderRadius: 6,
                 barPercentage: 0.45
               },
@@ -4351,9 +4355,10 @@
                   rawLabel: `${pt.repsText || pt.repsNum}r`
                 })),
                 yAxisID: 'yCount',
-                backgroundColor: '#e11d48',
-                borderColor: '#be123c',
-                labelColor: '#be123c',
+                backgroundColor: '#eb8535',
+                borderColor: '#18181b',
+                labelColor: '#c25914',
+                borderWidth: 1.5,
                 pointRadius: 5.5
               }
             ]
@@ -4395,16 +4400,16 @@
                 position: 'left',
                 beginAtZero: true,
                 grace: '22%',
-                title: { display: true, text: 'PESO / CARGA (KG)', color: '#1d4ed8', font: { size: 10, weight: 'bold' } },
-                ticks: { color: '#1d4ed8', font: { size: 10, weight: 'bold' } }
+                title: { display: true, text: 'PESO / CARGA (KG)', color: '#c25914', font: { size: 10, weight: 'bold' } },
+                ticks: { color: '#c25914', font: { size: 10, weight: 'bold' } }
               },
               yCount: {
                 type: 'linear',
                 position: 'right',
                 beginAtZero: true,
                 grace: '22%',
-                title: { display: true, text: 'REPS & SÉRIES', color: '#047857', font: { size: 10, weight: 'bold' } },
-                ticks: { color: '#047857', font: { size: 10, weight: 'bold' } },
+                title: { display: true, text: 'REPS & SÉRIES', color: '#18181b', font: { size: 10, weight: 'bold' } },
+                ticks: { color: '#18181b', font: { size: 10, weight: 'bold' } },
                 grid: { drawOnChartArea: false }
               }
             }
