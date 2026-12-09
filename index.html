@@ -3122,68 +3122,9 @@
       return jtsDraft;
     }
 
-    function extractDayCmjValues(collections, weekId, dayKey) {
-      const values = [];
-      (collections || []).forEach((item) => {
-        if (!item) return;
-        const isCmjProtocol =
-          item.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' ||
-          item.protocol === 'CMJ + SJ (TUE / EUR)';
-        if (!isCmjProtocol) return;
-        if (weekId && item.weekId !== weekId) return;
-        if (dayKey && item.dayKey !== dayKey) return;
-
-        const tr = item.trials || {};
-        const bilateralTrials = Array.isArray(tr.cmjTrials)
-          ? tr.cmjTrials.map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0)
-          : [];
-        const leftTrials = Array.isArray(tr.cmjLeftTrials)
-          ? tr.cmjLeftTrials.map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0)
-          : [];
-        const rightTrials = Array.isArray(tr.cmjRightTrials)
-          ? tr.cmjRightTrials.map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0)
-          : [];
-
-        const allTrials = [...bilateralTrials, ...leftTrials, ...rightTrials];
-        if (allTrials.length > 0) {
-          values.push(...allTrials);
-          return;
-        }
-
-        const directCmj = Number(item.cmjCm);
-        if (Number.isFinite(directCmj) && directCmj > 0) {
-          values.push(directCmj);
-        }
-      });
-      return values;
-    }
-
     function computeJumpCollectionMetrics(item) {
       const proto = item.protocol || 'CMJ + SJ (TUE / EUR)';
       const lat = item.laterality || 'bilateral';
-      const tr = item.trials || {};
-
-      const cmjTrialsSrc = Array.isArray(tr.cmjTrials) && tr.cmjTrials.some((v) => v !== '')
-        ? tr.cmjTrials
-        : item.cmjTrials;
-      const sjTrialsSrc = Array.isArray(tr.sjTrials) && tr.sjTrials.some((v) => v !== '')
-        ? tr.sjTrials
-        : item.sjTrials;
-      const djTrialsSrc = Array.isArray(tr.djTrials) && tr.djTrials.some((v) => v !== '')
-        ? tr.djTrials
-        : item.djTrials;
-      const cmjLeftSrc = Array.isArray(tr.cmjLeftTrials) && tr.cmjLeftTrials.some((v) => v !== '')
-        ? tr.cmjLeftTrials
-        : item.cmjLeftTrials;
-      const cmjRightSrc = Array.isArray(tr.cmjRightTrials) && tr.cmjRightTrials.some((v) => v !== '')
-        ? tr.cmjRightTrials
-        : item.cmjRightTrials;
-      const sjLeftSrc = Array.isArray(tr.sjLeftTrials) && tr.sjLeftTrials.some((v) => v !== '')
-        ? tr.sjLeftTrials
-        : item.sjLeftTrials;
-      const sjRightSrc = Array.isArray(tr.sjRightTrials) && tr.sjRightTrials.some((v) => v !== '')
-        ? tr.sjRightTrials
-        : item.sjRightTrials;
 
       if (proto === 'SALTOS REPETIDOS / MÚLTIPLOS') {
         const list = Array.isArray(item.repeatedJumps) ? item.repeatedJumps : [];
@@ -3257,15 +3198,13 @@
         cmjRightMean = arithmeticMean(item.cmjRightTrials);
         sjLeftMean = arithmeticMean(item.sjLeftTrials);
         sjRightMean = arithmeticMean(item.sjRightTrials);
-        const allCmjSides = [...(Array.isArray(cmjLeftSrc) ? cmjLeftSrc : []), ...(Array.isArray(cmjRightSrc) ? cmjRightSrc : [])];
-        cmjMean = allCmjSides.some((v) => Number(v) > 0) ? arithmeticMean(allCmjSides) : arithmeticMean([cmjLeftMean, cmjRightMean]);
-        const allSjSides = [...(Array.isArray(sjLeftSrc) ? sjLeftSrc : []), ...(Array.isArray(sjRightSrc) ? sjRightSrc : [])];
-        sjMean = allSjSides.some((v) => Number(v) > 0) ? arithmeticMean(allSjSides) : arithmeticMean([sjLeftMean, sjRightMean]);
+        cmjMean = arithmeticMean([cmjLeftMean, cmjRightMean]);
+        sjMean = arithmeticMean([sjLeftMean, sjRightMean]);
       } else {
-        cmjMean = arithmeticMean(cmjTrialsSrc);
-        sjMean = arithmeticMean(sjTrialsSrc);
+        cmjMean = arithmeticMean(item.cmjTrials);
+        sjMean = arithmeticMean(item.sjTrials);
       }
-      djMean = arithmeticMean(djTrialsSrc);
+      djMean = arithmeticMean(item.djTrials);
 
       const contactMs = Number(item.contactTimeMs) || 0;
       const flightMs = Number(item.flightTimeMs) || 0;
@@ -3339,7 +3278,6 @@
 
       const weekSummaries = weekOptions.map((wk, idx) => {
         const items = (st.dailyJumpCollections || []).filter((j) => j.weekId === wk.id);
-        const allWeekCmjVals = extractDayCmjValues(st.dailyJumpCollections, wk.id, null);
         const jumpHeights = items
           .filter((j) => j.protocol !== 'AVALIAÇÃO DE VELOCIDADE DE 10M')
           .map((j) => {
@@ -3349,6 +3287,10 @@
             }
             return m.avgHeightCm;
           })
+          .filter((n) => n > 0);
+        const cmjList = items
+          .filter((j) => j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
+          .map((j) => computeJumpCollectionMetrics(j).avgCmjCm)
           .filter((n) => n > 0);
         const sjList = items
           .filter((j) => j.protocol === 'SQUAT JUMP (SJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
@@ -3361,7 +3303,7 @@
           title: wk.title,
           count: items.length,
           avgJumpCm: arithmeticMean(jumpHeights),
-          avgCmjCm: arithmeticMean(allWeekCmjVals),
+          avgCmjCm: arithmeticMean(cmjList),
           avgSjCm: arithmeticMean(sjList),
           avgTue: arithmeticMean(tueList)
         };
@@ -3821,10 +3763,18 @@
             labels: weekSummaries.map((w) => w.shortLabel),
             datasets: [
               {
-                label: 'MÉDIA SEMANAL CMJ (CM)',
-                data: weekSummaries.map((w) => w.avgCmjCm),
+                label: 'MÉDIA SALTOS (CM)',
+                data: weekSummaries.map((w) => w.avgJumpCm),
                 backgroundColor: '#eb8535',
                 borderColor: '#c25914',
+                borderWidth: 1,
+                borderRadius: 6
+              },
+              {
+                label: 'MÉDIA CMJ (CM)',
+                data: weekSummaries.map((w) => w.avgCmjCm),
+                backgroundColor: '#3f3f46',
+                borderColor: '#18181b',
                 borderWidth: 1,
                 borderRadius: 6
               }
@@ -3835,7 +3785,7 @@
             maintainAspectRatio: false,
             scales: {
               x: { title: { display: true, text: 'SEMANAS DE TREINAMENTO' } },
-              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA CMJ (CM)' } }
+              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA (CM)' } }
             }
           }
         });
@@ -3848,41 +3798,44 @@
         const wkIdx = st.weeks.findIndex((w) => w.id === wkObj.id);
         const wkTag = `S${String(wkObj.number || (wkIdx >= 0 ? wkIdx + 1 : 1)).padStart(2, '0')}`;
 
-        const dayEntries = (wkObj?.days || [])
-          .map((d) => {
-            const dayCmjValues = extractDayCmjValues(st.dailyJumpCollections, wkObj.id, d.dayKey);
-            const totalDayMean = dayCmjValues.length > 0 ? arithmeticMean(dayCmjValues) : null;
-            return {
-              label: `${d.short} · ${wkTag}`,
-              meanCmj: totalDayMean
-            };
-          })
-          .filter((entry) => entry.meanCmj !== null);
+        const allDays = DAYS_OF_WEEK;
+        const dayLabels = allDays.map((d) => `${d.short} · ${wkTag}`);
+        const dayJumpMeans = allDays.map((d) => {
+          const dayCols = (st.dailyJumpCollections || []).filter(
+            (j) => j.weekId === wkObj.id && j.dayKey === d.dayKey && j.protocol !== 'AVALIAÇÃO DE VELOCIDADE DE 10M'
+          );
+          const vals = dayCols.map((c) => {
+            const m = computeJumpCollectionMetrics(c);
+            return c.protocol === 'CMJ + SJ (TUE / EUR)' ? arithmeticMean([m.avgCmjCm, m.avgSjCm]) : m.avgHeightCm;
+          }).filter((n) => n > 0);
+          return vals.length > 0 ? arithmeticMean(vals) : null;
+        });
 
         jtsDailyChartInstance = new Chart(dailyCanvas.getContext('2d'), {
-          type: 'bar',
+          type: 'line',
           data: {
-            labels: dayEntries.map((e) => e.label),
+            labels: dayLabels,
             datasets: [
               {
-                label: `MÉDIA TOTAL CMJ DO DIA (${wkTag})`,
-                data: dayEntries.map((e) => e.meanCmj),
-                backgroundColor: '#eb8535',
-                borderColor: '#c25914',
-                borderWidth: 1,
-                borderRadius: 6
+                label: `MÉDIA DIÁRIA (${wkTag})`,
+                data: dayJumpMeans,
+                borderColor: '#eb8535',
+                backgroundColor: 'rgba(235, 133, 53, 0.16)',
+                fill: true,
+                tension: 0.35,
+                spanGaps: true,
+                pointRadius: 5,
+                pointBackgroundColor: '#eb8535',
+                pointBorderColor: '#c25914'
               }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: {
-              legend: { display: true }
-            },
             scales: {
-              x: { title: { display: true, text: 'DIAS COM REGISTRO DE CMJ' } },
-              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA TOTAL CMJ (CM)' } }
+              x: { title: { display: true, text: 'DIAS DE TREINO & SEMANA' } },
+              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA (CM)' } }
             }
           }
         });
@@ -4039,16 +3992,11 @@
       const sjMean = arithmeticMean(isUni ? [arithmeticMean(draft.sjLeftTrials), arithmeticMean(draft.sjRightTrials)] : draft.sjTrials);
       const djMean = arithmeticMean(draft.djTrials);
 
-      const resolvedWeekId = st.weeks.some((w) => w.id === draft.weekId)
-        ? draft.weekId
-        : getActiveWeek(st).id;
-      const resolvedDayKey = draft.dayKey || getWeekdayKeyFromISO(draft.date || getLocalDateISO());
-
       const record = {
         id: uid('jts'),
         date: draft.date || getLocalDateISO(),
-        weekId: resolvedWeekId,
-        dayKey: resolvedDayKey,
+        weekId: draft.weekId || getActiveWeek(st).id,
+        dayKey: draft.dayKey || 'seg',
         protocol: draft.protocol,
         laterality: draft.laterality,
         cmjCm: cmjMean,
