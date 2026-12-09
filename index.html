@@ -3278,18 +3278,20 @@
 
       const weekSummaries = weekOptions.map((wk, idx) => {
         const items = (st.dailyJumpCollections || []).filter((j) => j.weekId === wk.id);
-        const jumpHeights = items
-          .filter((j) => j.protocol !== 'AVALIAÇÃO DE VELOCIDADE DE 10M')
-          .map((j) => {
-            const m = computeJumpCollectionMetrics(j);
-            if (j.protocol === 'CMJ + SJ (TUE / EUR)') {
-              return arithmeticMean([m.avgCmjCm, m.avgSjCm]);
-            }
-            return m.avgHeightCm;
-          })
-          .filter((n) => n > 0);
-        const cmjList = items
-          .filter((j) => j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
+        const bilateralCmjRecords = items.filter(
+          (j) => (j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
+            && (j.laterality || 'bilateral') === 'bilateral'
+        );
+        const cmjBilateralJumpCount = bilateralCmjRecords.reduce((acc, rec) => {
+          const tr = rec.trials || {};
+          const validTrials = Array.isArray(tr.cmjTrials)
+            ? tr.cmjTrials.filter((v) => v !== '' && v !== null && v !== undefined && Number(v) > 0).length
+            : 0;
+          if (validTrials > 0) return acc + validTrials;
+          const m = computeJumpCollectionMetrics(rec);
+          return acc + ((m.avgCmjCm || Number(rec.cmjCm) || 0) > 0 ? 3 : 0);
+        }, 0);
+        const cmjList = bilateralCmjRecords
           .map((j) => computeJumpCollectionMetrics(j).avgCmjCm)
           .filter((n) => n > 0);
         const sjList = items
@@ -3302,7 +3304,7 @@
           shortLabel: `S${String(wk.number || idx + 1).padStart(2, '0')}`,
           title: wk.title,
           count: items.length,
-          avgJumpCm: arithmeticMean(jumpHeights),
+          cmjBilateralJumpCount,
           avgCmjCm: arithmeticMean(cmjList),
           avgSjCm: arithmeticMean(sjList),
           avgTue: arithmeticMean(tueList)
@@ -3436,8 +3438,8 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div class="lab-card rounded-xl p-3">
-                <div class="text-[10px] font-semibold uppercase text-slate-400">MÉDIA SEMANAL SALTOS</div>
-                <div class="text-lg font-extrabold font-mono text-sky-300 mt-0.5">${currentWeekSummary.avgJumpCm || '-'} ${currentWeekSummary.avgJumpCm ? 'cm' : ''}</div>
+                <div class="text-[10px] font-semibold uppercase text-slate-400">QTD. SALTOS CMJ BILATERAL (SEMANA)</div>
+                <div class="text-lg font-extrabold font-mono text-sky-300 mt-0.5">${currentWeekSummary.cmjBilateralJumpCount || 0} ${currentWeekSummary.cmjBilateralJumpCount === 1 ? 'salto' : 'saltos'}</div>
               </div>
               <div class="lab-card rounded-xl p-3">
                 <div class="text-[10px] font-semibold uppercase text-slate-400">MÉDIA CMJ (SEMANA)</div>
@@ -3461,7 +3463,7 @@
                 </div>
               </div>
               <div class="lab-card rounded-xl p-3.5 space-y-2">
-                <div class="text-xs font-bold uppercase text-slate-800">CMJ REGISTRADO NOS DIAS DE TREINO & SEMANAS (EIXO Y: MÉDIA CM)</div>
+                <div class="text-xs font-bold uppercase text-slate-800">SALTO BILATERAL CMJ POR DIA REALIZADO (EIXO Y: MÉDIA CM)</div>
                 <div class="h-64">
                   <canvas id="jtsDailyJumpChart"></canvas>
                 </div>
@@ -3759,7 +3761,7 @@
         if (jtsWeeklyChartInstance) jtsWeeklyChartInstance.destroy();
         const wkObjForAvg = st.weeks.find((w) => w.id === chartWeekId) || getActiveWeek(st);
         const cmjDailyRecords = (st.dailyJumpCollections || []).filter((j) => {
-          const isCmjProtocol = j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)';
+          const isCmjProtocol = (j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)') && (j.laterality || 'bilateral') === 'bilateral';
           return isCmjProtocol && j.weekId === wkObjForAvg.id;
         });
         const cmjDayMap = new Map();
@@ -3819,34 +3821,49 @@
         const wkIdx = st.weeks.findIndex((w) => w.id === wkObj.id);
         const wkTag = `S${String(wkObj.number || (wkIdx >= 0 ? wkIdx + 1 : 1)).padStart(2, '0')}`;
 
-        const allDays = DAYS_OF_WEEK;
-        const dayLabels = allDays.map((d) => `${d.short} · ${wkTag}`);
-        const dayJumpMeans = allDays.map((d) => {
-          const dayCols = (st.dailyJumpCollections || []).filter(
-            (j) => j.weekId === wkObj.id && j.dayKey === d.dayKey && j.protocol !== 'AVALIAÇÃO DE VELOCIDADE DE 10M'
-          );
-          const vals = dayCols.map((c) => {
-            const m = computeJumpCollectionMetrics(c);
-            return (c.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || c.protocol === 'CMJ + SJ (TUE / EUR)')
-              ? (m.avgCmjCm || m.avgHeightCm)
-              : m.avgHeightCm;
-          }).filter((n) => n > 0);
-          return vals.length > 0 ? arithmeticMean(vals) : null;
+        const bilateralCmjWeekRecords = (st.dailyJumpCollections || []).filter((j) => {
+          const isCmjProtocol = j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)';
+          return isCmjProtocol && (j.laterality || 'bilateral') === 'bilateral' && j.weekId === wkObj.id;
         });
+
+        const realizedDayMap = new Map();
+        bilateralCmjWeekRecords.forEach((rec) => {
+          const m = computeJumpCollectionMetrics(rec);
+          const avgCmj = m.avgCmjCm || Number(rec.cmjCm) || 0;
+          if (avgCmj > 0) {
+            const dKey = rec.dayKey || getWeekdayKeyFromISO(rec.date);
+            const dayShort = DAYS_OF_WEEK.find((d) => d.key === dKey)?.short || String(dKey || '').toUpperCase();
+            const mapKey = `${rec.date || ''}|${dayShort}`;
+            if (!realizedDayMap.has(mapKey)) {
+              realizedDayMap.set(mapKey, {
+                sortKey: `${rec.date || '9999-99-99'}|${dayShort}`,
+                label: `${formatDateBR(rec.date)} · ${dayShort} (${wkTag})`,
+                values: []
+              });
+            }
+            realizedDayMap.get(mapKey).values.push(avgCmj);
+          }
+        });
+
+        const realizedDays = Array.from(realizedDayMap.values())
+          .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+          .map((entry) => ({
+            label: entry.label,
+            avgCm: arithmeticMean(entry.values)
+          }));
 
         jtsDailyChartInstance = new Chart(dailyCanvas.getContext('2d'), {
           type: 'line',
           data: {
-            labels: dayLabels,
+            labels: realizedDays.map((item) => item.label),
             datasets: [
               {
-                label: `MÉDIA DIÁRIA (${wkTag})`,
-                data: dayJumpMeans,
+                label: `CMJ BILATERAL REALIZADO (${wkTag})`,
+                data: realizedDays.map((item) => item.avgCm),
                 borderColor: '#eb8535',
-                backgroundColor: 'rgba(235, 133, 53, 0.16)',
+                backgroundColor: 'rgba(235, 133, 53, 0.18)',
                 fill: true,
-                tension: 0.35,
-                spanGaps: true,
+                tension: 0.3,
                 pointRadius: 5,
                 pointBackgroundColor: '#eb8535',
                 pointBorderColor: '#c25914'
@@ -3857,8 +3874,8 @@
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-              x: { title: { display: true, text: 'DIAS DE TREINO & SEMANA' } },
-              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA (CM)' } }
+              x: { title: { display: true, text: 'DIA REALIZADO (DATA & DIA DA SEMANA)' } },
+              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA CMJ BILATERAL (CM)' } }
             }
           }
         });
