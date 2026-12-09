@@ -3210,14 +3210,18 @@
       const flightMs = Number(item.flightTimeMs) || 0;
       const powerW = Number(item.powerWatts) || 0;
 
+      const effectiveDj = (djMean > 0)
+        ? djMean
+        : (proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)' ? (Number(item.djHeightCm) || 0) : 0);
+
       const primaryHeight = proto === 'SQUAT JUMP (SJ)'
         ? (sjMean || Number(item.sjCm) || 0)
         : proto === 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)'
-        ? (djMean || Number(item.djHeightCm) || 0)
+        ? effectiveDj
         : (cmjMean || Number(item.cmjCm) || 0);
 
-      const effectiveCmj = cmjMean || Number(item.cmjCm) || 0;
-      const effectiveSj = sjMean || Number(item.sjCm) || 0;
+      const effectiveCmj = cmjMean || (proto === 'COUNTERMOVEMENT JUMP (CMJ)' || proto === 'CMJ + SJ (TUE / EUR)' ? (Number(item.cmjCm) || 0) : 0);
+      const effectiveSj = sjMean || (proto === 'SQUAT JUMP (SJ)' || proto === 'CMJ + SJ (TUE / EUR)' ? (Number(item.sjCm) || 0) : 0);
 
       const tueRatio = (effectiveCmj > 0 && effectiveSj > 0)
         ? Number((effectiveCmj / effectiveSj).toFixed(2))
@@ -3274,12 +3278,24 @@
 
       const weekSummaries = weekOptions.map((wk, idx) => {
         const items = (st.dailyJumpCollections || []).filter((j) => j.weekId === wk.id);
+        const jumpHeights = items
+          .filter((j) => j.protocol !== 'AVALIAÇÃO DE VELOCIDADE DE 10M')
+          .map((j) => {
+            const m = computeJumpCollectionMetrics(j);
+            if (j.protocol === 'CMJ + SJ (TUE / EUR)') {
+              return arithmeticMean([m.avgCmjCm, m.avgSjCm]);
+            }
+            return m.avgHeightCm;
+          })
+          .filter((n) => n > 0);
         const cmjList = items
           .filter((j) => j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
           .map((j) => computeJumpCollectionMetrics(j).avgCmjCm)
           .filter((n) => n > 0);
-        const jumpHeights = cmjList;
-        const sjList = items.map((j) => computeJumpCollectionMetrics(j).avgSjCm).filter((n) => n > 0);
+        const sjList = items
+          .filter((j) => j.protocol === 'SQUAT JUMP (SJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
+          .map((j) => computeJumpCollectionMetrics(j).avgSjCm)
+          .filter((n) => n > 0);
         const tueList = items.map((j) => computeJumpCollectionMetrics(j).tueRatio).filter((n) => n > 0);
         return {
           weekId: wk.id,
@@ -3747,10 +3763,18 @@
             labels: weekSummaries.map((w) => w.shortLabel),
             datasets: [
               {
-                label: 'MÉDIA SEMANAL CMJ (CM)',
-                data: weekSummaries.map((w) => w.avgCmjCm),
+                label: 'MÉDIA SALTOS (CM)',
+                data: weekSummaries.map((w) => w.avgJumpCm),
                 backgroundColor: '#eb8535',
                 borderColor: '#c25914',
+                borderWidth: 1,
+                borderRadius: 6
+              },
+              {
+                label: 'MÉDIA CMJ (CM)',
+                data: weekSummaries.map((w) => w.avgCmjCm),
+                backgroundColor: '#3f3f46',
+                borderColor: '#18181b',
                 borderWidth: 1,
                 borderRadius: 6
               }
@@ -3761,7 +3785,7 @@
             maintainAspectRatio: false,
             scales: {
               x: { title: { display: true, text: 'SEMANAS DE TREINAMENTO' } },
-              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA CMJ (CM)' } }
+              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA (CM)' } }
             }
           }
         });
@@ -3774,19 +3798,16 @@
         const wkIdx = st.weeks.findIndex((w) => w.id === wkObj.id);
         const wkTag = `S${String(wkObj.number || (wkIdx >= 0 ? wkIdx + 1 : 1)).padStart(2, '0')}`;
 
-        const trainedDays = (wkObj?.days || []).filter((d) => {
-          const hasDayCmj = (st.dailyJumpCollections || []).some(
-            (j) => j.weekId === wkObj.id && j.dayKey === d.dayKey && (j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
-          );
-          return hasDayCmj || (d.exercises && d.exercises.length > 0) || Number(d.jumpsCount) > 0 || Number(d.durationMin) > 0;
-        });
-
-        const dayLabels = trainedDays.map((d) => `${d.short} · ${wkTag}`);
-        const dayCmjMeans = trainedDays.map((d) => {
+        const allDays = DAYS_OF_WEEK;
+        const dayLabels = allDays.map((d) => `${d.short} · ${wkTag}`);
+        const dayJumpMeans = allDays.map((d) => {
           const dayCols = (st.dailyJumpCollections || []).filter(
-            (j) => j.weekId === wkObj.id && j.dayKey === d.dayKey && (j.protocol === 'COUNTERMOVEMENT JUMP (CMJ)' || j.protocol === 'CMJ + SJ (TUE / EUR)')
+            (j) => j.weekId === wkObj.id && j.dayKey === d.dayKey && j.protocol !== 'AVALIAÇÃO DE VELOCIDADE DE 10M'
           );
-          const vals = dayCols.map((c) => computeJumpCollectionMetrics(c).avgCmjCm).filter((n) => n > 0);
+          const vals = dayCols.map((c) => {
+            const m = computeJumpCollectionMetrics(c);
+            return c.protocol === 'CMJ + SJ (TUE / EUR)' ? arithmeticMean([m.avgCmjCm, m.avgSjCm]) : m.avgHeightCm;
+          }).filter((n) => n > 0);
           return vals.length > 0 ? arithmeticMean(vals) : null;
         });
 
@@ -3796,13 +3817,16 @@
             labels: dayLabels,
             datasets: [
               {
-                label: `MÉDIA CMJ (${wkTag})`,
-                data: dayCmjMeans,
-                borderColor: '#c25914',
-                backgroundColor: '#eb8535',
-                tension: 0.25,
+                label: `MÉDIA DIÁRIA (${wkTag})`,
+                data: dayJumpMeans,
+                borderColor: '#eb8535',
+                backgroundColor: 'rgba(235, 133, 53, 0.16)',
+                fill: true,
+                tension: 0.35,
                 spanGaps: true,
-                pointRadius: 5
+                pointRadius: 5,
+                pointBackgroundColor: '#eb8535',
+                pointBorderColor: '#c25914'
               }
             ]
           },
@@ -3811,7 +3835,7 @@
             maintainAspectRatio: false,
             scales: {
               x: { title: { display: true, text: 'DIAS DE TREINO & SEMANA' } },
-              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA CMJ (CM)' } }
+              y: { beginAtZero: true, title: { display: true, text: 'MÉDIA (CM)' } }
             }
           }
         });
