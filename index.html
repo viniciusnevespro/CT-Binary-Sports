@@ -591,6 +591,7 @@
     const JUMP_TEST_SYSTEM_PROTOCOLS = [
       { key: 'cmj_sj_tue', value: 'CMJ + SJ (TUE / EUR)', name: 'CMJ + SJ (TAXA DE UTILIZAÇÃO EXCÊNTRICA — TUE / EUR)' },
       { key: 'cmj', value: 'COUNTERMOVEMENT JUMP (CMJ)', name: 'COUNTERMOVEMENT JUMP (CMJ)' },
+      { key: 'cmj_unipodal', value: 'CMJ UNIPODAL (SALTOS UNIPODAIS)', name: 'CMJ UNIPODAL (SALTOS UNIPODAIS)' },
       { key: 'sj', value: 'SQUAT JUMP (SJ)', name: 'SQUAT JUMP (SJ)' },
       { key: 'dj_rsi', value: 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)', name: 'DROP JUMP (DJ) & ÍNDICE DE FORÇA REATIVA (RSI)' },
       { key: 'repeated_jumps', value: 'SALTOS REPETIDOS / MÚLTIPLOS', name: 'SALTOS REPETIDOS / MÚLTIPLOS' },
@@ -1234,7 +1235,9 @@
     let jtsWeeklyChartInstance = null;
     let jtsDailyChartInstance = null;
     let jtsSideComparisonChartInstance = null;
+    let jtsUnilateralDiffChartInstance = null;
     let jtsSelectedChartWeekId = null;
+    let jtsSelectedDailyFilterWeekId = null;
     let feedbackOnlyScheduledDays = true;
     let printMode = 'table';
     let jtsDraft = null;
@@ -3389,6 +3392,10 @@
       renderAvaliacoesTab();
     };
 
+    function isUnipodalProtocol(protocolValue) {
+      return String(protocolValue || '').toUpperCase().includes('UNIPODAL');
+    }
+
     function getDefaultJtsDraft(st) {
       const activeWk = getActiveWeek(st);
       const today = getLocalDateISO();
@@ -3405,9 +3412,41 @@
         sjBilat3: '',
         cmjLeft1: '',
         cmjLeft2: '',
+        cmjLeft3: '',
         cmjRight1: '',
         cmjRight2: '',
+        cmjRight3: '',
         notes: ''
+      };
+    }
+
+    function computeUnilateralSummaryFromTrials(leftTrialsRaw, rightTrialsRaw) {
+      const leftClean = (leftTrialsRaw || []).map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0);
+      const rightClean = (rightTrialsRaw || []).map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0);
+      const leftMean = arithmeticMean(leftClean);
+      const rightMean = arithmeticMean(rightClean);
+      const hasBoth = leftClean.length > 0 && rightClean.length > 0 && leftMean > 0 && rightMean > 0;
+      const absDiff = hasBoth ? Number(Math.abs(rightMean - leftMean).toFixed(2)) : 0;
+      const signedDiff = hasBoth ? Number((rightMean - leftMean).toFixed(2)) : 0;
+      const maxVal = hasBoth ? Math.max(leftMean, rightMean) : 0;
+      const asymPct = hasBoth && maxVal > 0 ? Number(((absDiff / maxVal) * 100).toFixed(1)) : 0;
+      const dominantSide = !hasBoth
+        ? '-'
+        : rightMean > leftMean
+          ? 'DIREITO MAIOR'
+          : leftMean > rightMean
+            ? 'ESQUERDO MAIOR'
+            : 'SIMÉTRICO';
+      return {
+        leftCount: leftClean.length,
+        rightCount: rightClean.length,
+        leftMean,
+        rightMean,
+        hasBoth,
+        absDiff,
+        signedDiff,
+        asymPct,
+        dominantSide
       };
     }
 
@@ -3416,9 +3455,15 @@
       if (!jtsDraft) jtsDraft = getDefaultJtsDraft(st);
       const main = document.getElementById('mainContent');
 
+      const isUnipodal = isUnipodalProtocol(jtsDraft.protocol);
       const cmjBilatAvg = arithmeticMean([jtsDraft.cmjBilat1, jtsDraft.cmjBilat2, jtsDraft.cmjBilat3]);
       const sjBilatAvg = arithmeticMean([jtsDraft.sjBilat1, jtsDraft.sjBilat2, jtsDraft.sjBilat3]);
       const tuePreview = (cmjBilatAvg > 0 && sjBilatAvg > 0) ? (cmjBilatAvg / sjBilatAvg).toFixed(2) : '-';
+
+      const uniDraft = computeUnilateralSummaryFromTrials(
+        [jtsDraft.cmjLeft1, jtsDraft.cmjLeft2, jtsDraft.cmjLeft3],
+        [jtsDraft.cmjRight1, jtsDraft.cmjRight2, jtsDraft.cmjRight3]
+      );
 
       const weekSummaries = st.weeks.map((wk, idx) => {
         const cols = (st.dailyJumpCollections || []).filter((c) => c.weekId === wk.id);
@@ -3434,16 +3479,22 @@
         };
       });
 
-      const chartWeekId = st.weeks.some((w) => w.id === jtsSelectedChartWeekId)
+      const weeklyChartWeekId = st.weeks.some((w) => w.id === jtsSelectedChartWeekId)
         ? jtsSelectedChartWeekId
         : getActiveWeek(st).id;
+
+      const dailyFilterWeekId = st.weeks.some((w) => w.id === jtsSelectedDailyFilterWeekId)
+        ? jtsSelectedDailyFilterWeekId
+        : (jtsDraft?.weekId || getActiveWeek(st).id);
+
+      const selectedDailyWeek = st.weeks.find((w) => w.id === dailyFilterWeekId) || getActiveWeek(st);
 
       main.innerHTML = `
         <section class="lab-card rounded-2xl p-5 space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <h2 class="lab-heading text-lg">05 · JUMP TEST SYSTEM — COLETAS DIÁRIAS & PRONTIDÃO NEUROMUSCULAR</h2>
-              <p class="lab-subtitle">MONITORAMENTO PRÉ-TREINO DE SALTOS (CMJ, SJ, TUE/EUR) E EVOLUÇÃO SEMANAL</p>
+              <p class="lab-subtitle">CMJ UNILATERAL (3 TENTATIVAS POR MEMBRO), CMJ BILATERAL E COMPARAÇÃO POR SEMANA / DIA</p>
             </div>
             <a href="https://jumptest.com.br/" target="_blank" rel="noopener noreferrer" class="lab-btn lab-btn-ghost text-xs uppercase">
               ABRIR JUMPTEST SYSTEM
@@ -3476,52 +3527,75 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="lab-card rounded-xl p-3 space-y-2">
-                <div class="flex justify-between items-center">
-                  <span class="text-xs font-bold uppercase text-sky-300">CMJ BILATERAL (3 TENTATIVAS · CM)</span>
-                  <span class="text-xs font-mono font-bold text-slate-100">MÉDIA: ${cmjBilatAvg || '-'} cm</span>
+            ${isUnipodal ? `
+              <div id="jtsUnipodalSection" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="lab-card rounded-xl p-3 space-y-2">
+                    <div class="flex justify-between items-center">
+                      <span class="text-xs font-bold uppercase text-slate-800">SALTO UNIPODAL ESQUERDO (3 TENTATIVAS · CM)</span>
+                      <span id="jtsLeftMeanBadge" class="text-xs font-mono font-extrabold text-slate-900">MÉDIA ESQ.: ${uniDraft.leftMean || '-'} cm</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                      <input type="number" step="0.1" placeholder="Esq. 1" value="${esc(jtsDraft.cmjLeft1)}" oninput="updateJtsDraft('cmjLeft1', this.value, true)" class="lab-input text-xs font-mono" />
+                      <input type="number" step="0.1" placeholder="Esq. 2" value="${esc(jtsDraft.cmjLeft2)}" oninput="updateJtsDraft('cmjLeft2', this.value, true)" class="lab-input text-xs font-mono" />
+                      <input type="number" step="0.1" placeholder="Esq. 3" value="${esc(jtsDraft.cmjLeft3)}" oninput="updateJtsDraft('cmjLeft3', this.value, true)" class="lab-input text-xs font-mono" />
+                    </div>
+                  </div>
+                  <div class="lab-card rounded-xl p-3 space-y-2">
+                    <div class="flex justify-between items-center">
+                      <span class="text-xs font-bold uppercase text-sky-300">SALTO UNIPODAL DIREITO (3 TENTATIVAS · CM)</span>
+                      <span id="jtsRightMeanBadge" class="text-xs font-mono font-extrabold text-sky-300">MÉDIA DIR.: ${uniDraft.rightMean || '-'} cm</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                      <input type="number" step="0.1" placeholder="Dir. 1" value="${esc(jtsDraft.cmjRight1)}" oninput="updateJtsDraft('cmjRight1', this.value, true)" class="lab-input text-xs font-mono" />
+                      <input type="number" step="0.1" placeholder="Dir. 2" value="${esc(jtsDraft.cmjRight2)}" oninput="updateJtsDraft('cmjRight2', this.value, true)" class="lab-input text-xs font-mono" />
+                      <input type="number" step="0.1" placeholder="Dir. 3" value="${esc(jtsDraft.cmjRight3)}" oninput="updateJtsDraft('cmjRight3', this.value, true)" class="lab-input text-xs font-mono" />
+                    </div>
+                  </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
-                  <input type="number" step="0.1" placeholder="Salto 1" value="${esc(jtsDraft.cmjBilat1)}" oninput="updateJtsDraft('cmjBilat1', this.value, true)" class="lab-input text-xs font-mono" />
-                  <input type="number" step="0.1" placeholder="Salto 2" value="${esc(jtsDraft.cmjBilat2)}" oninput="updateJtsDraft('cmjBilat2', this.value, true)" class="lab-input text-xs font-mono" />
-                  <input type="number" step="0.1" placeholder="Salto 3" value="${esc(jtsDraft.cmjBilat3)}" oninput="updateJtsDraft('cmjBilat3', this.value, true)" class="lab-input text-xs font-mono" />
-                </div>
-              </div>
 
-              <div class="lab-card rounded-xl p-3 space-y-2">
-                <div class="flex justify-between items-center">
-                  <span class="text-xs font-bold uppercase text-emerald-300">SJ BILATERAL (3 TENTATIVAS · CM)</span>
-                  <span class="text-xs font-mono font-bold text-slate-100">MÉDIA: ${sjBilatAvg || '-'} cm</span>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                  <input type="number" step="0.1" placeholder="Salto 1" value="${esc(jtsDraft.sjBilat1)}" oninput="updateJtsDraft('sjBilat1', this.value, true)" class="lab-input text-xs font-mono" />
-                  <input type="number" step="0.1" placeholder="Salto 2" value="${esc(jtsDraft.sjBilat2)}" oninput="updateJtsDraft('sjBilat2', this.value, true)" class="lab-input text-xs font-mono" />
-                  <input type="number" step="0.1" placeholder="Salto 3" value="${esc(jtsDraft.sjBilat3)}" oninput="updateJtsDraft('sjBilat3', this.value, true)" class="lab-input text-xs font-mono" />
+                <div id="jtsUnilateralSummaryCard" class="lab-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs border border-orange-300/60">
+                  <span class="font-bold uppercase text-slate-800">
+                    UNIPODAL (3 TENTATIVAS/MEMBRO):
+                    ${uniDraft.hasBoth
+                      ? `MÉDIA ESQ. <strong>${uniDraft.leftMean} cm</strong> · MÉDIA DIR. <strong>${uniDraft.rightMean} cm</strong> · DIFERENÇA: <strong>${uniDraft.absDiff} cm (${uniDraft.asymPct}% — ${uniDraft.dominantSide})</strong>`
+                      : 'PREENCHA AS TENTATIVAS DOS MEMBROS ESQUERDO E DIREITO PARA CALCULAR AS MÉDIAS E A DIFERENÇA.'}
+                  </span>
                 </div>
               </div>
-            </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="lab-card rounded-xl p-3 space-y-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold uppercase text-sky-300">CMJ BILATERAL (3 TENTATIVAS · CM)</span>
+                    <span id="jtsBilatAvgBadge" class="text-xs font-mono font-bold text-slate-100">MÉDIA: ${cmjBilatAvg || '-'} cm</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <input type="number" step="0.1" placeholder="Salto 1" value="${esc(jtsDraft.cmjBilat1)}" oninput="updateJtsDraft('cmjBilat1', this.value, true)" class="lab-input text-xs font-mono" />
+                    <input type="number" step="0.1" placeholder="Salto 2" value="${esc(jtsDraft.cmjBilat2)}" oninput="updateJtsDraft('cmjBilat2', this.value, true)" class="lab-input text-xs font-mono" />
+                    <input type="number" step="0.1" placeholder="Salto 3" value="${esc(jtsDraft.cmjBilat3)}" oninput="updateJtsDraft('cmjBilat3', this.value, true)" class="lab-input text-xs font-mono" />
+                  </div>
+                </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="lab-card rounded-xl p-3 space-y-2">
-                <span class="text-xs font-bold uppercase text-slate-700">CMJ UNILATERAL ESQUERDO (CM · OPCIONAL)</span>
-                <div class="grid grid-cols-2 gap-2">
-                  <input type="number" step="0.1" placeholder="Esq. 1" value="${esc(jtsDraft.cmjLeft1)}" oninput="updateJtsDraft('cmjLeft1', this.value, true)" class="lab-input text-xs font-mono" />
-                  <input type="number" step="0.1" placeholder="Esq. 2" value="${esc(jtsDraft.cmjLeft2)}" oninput="updateJtsDraft('cmjLeft2', this.value, true)" class="lab-input text-xs font-mono" />
+                <div class="lab-card rounded-xl p-3 space-y-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold uppercase text-emerald-300">SJ BILATERAL (3 TENTATIVAS · CM)</span>
+                    <span id="jtsSjAvgBadge" class="text-xs font-mono font-bold text-slate-100">MÉDIA: ${sjBilatAvg || '-'} cm</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <input type="number" step="0.1" placeholder="Salto 1" value="${esc(jtsDraft.sjBilat1)}" oninput="updateJtsDraft('sjBilat1', this.value, true)" class="lab-input text-xs font-mono" />
+                    <input type="number" step="0.1" placeholder="Salto 2" value="${esc(jtsDraft.sjBilat2)}" oninput="updateJtsDraft('sjBilat2', this.value, true)" class="lab-input text-xs font-mono" />
+                    <input type="number" step="0.1" placeholder="Salto 3" value="${esc(jtsDraft.sjBilat3)}" oninput="updateJtsDraft('sjBilat3', this.value, true)" class="lab-input text-xs font-mono" />
+                  </div>
                 </div>
               </div>
-              <div class="lab-card rounded-xl p-3 space-y-2">
-                <span class="text-xs font-bold uppercase text-slate-700">CMJ UNILATERAL DIREITO (CM · OPCIONAL)</span>
-                <div class="grid grid-cols-2 gap-2">
-                  <input type="number" step="0.1" placeholder="Dir. 1" value="${esc(jtsDraft.cmjRight1)}" oninput="updateJtsDraft('cmjRight1', this.value, true)" class="lab-input text-xs font-mono" />
-                  <input type="number" step="0.1" placeholder="Dir. 2" value="${esc(jtsDraft.cmjRight2)}" oninput="updateJtsDraft('cmjRight2', this.value, true)" class="lab-input text-xs font-mono" />
-                </div>
-              </div>
-            </div>
+            `}
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white/85 border border-slate-200 rounded-xl px-3.5 py-2.5">
               <div id="jtsLivePreviewLabel" class="text-xs font-bold uppercase text-sky-300">
-                MÉDIA CMJ: ${cmjBilatAvg || '-'} CM · MÉDIA SJ: ${sjBilatAvg || '-'} CM · TUE (CMJ/SJ): ${tuePreview}
+                ${isUnipodal
+                  ? `MÉDIA ESQ.: ${uniDraft.leftMean || '-'} CM · MÉDIA DIR.: ${uniDraft.rightMean || '-'} CM · DIFERENÇA: ${uniDraft.hasBoth ? `${uniDraft.absDiff} CM (${uniDraft.asymPct}%)` : '-'}`
+                  : `MÉDIA CMJ: ${cmjBilatAvg || '-'} CM · MÉDIA SJ: ${sjBilatAvg || '-'} CM · TUE (CMJ/SJ): ${tuePreview}`}
               </div>
               <div class="flex flex-1 sm:max-w-md gap-2">
                 <input type="text" placeholder="Observações pré-treino" value="${esc(jtsDraft.notes)}" oninput="updateJtsDraft('notes', this.value, true)" class="lab-input text-xs flex-1" />
@@ -3537,9 +3611,10 @@
                   <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
                     <th class="py-1.5 px-2">DATA / DIA</th>
                     <th class="py-1.5 px-2">PROTOCOLO</th>
-                    <th class="py-1.5 px-2">MÉDIA CMJ</th>
-                    <th class="py-1.5 px-2">MÉDIA SJ</th>
-                    <th class="py-1.5 px-2">TUE</th>
+                    <th class="py-1.5 px-2">MÉDIA CMJ BIL.</th>
+                    <th class="py-1.5 px-2">MÉDIA SJ BIL.</th>
+                    <th class="py-1.5 px-2">CMJ UNIL. (ESQ. / DIR.)</th>
+                    <th class="py-1.5 px-2">DIFERENÇA UNIL.</th>
                     <th class="py-1.5 px-2">OBS.</th>
                     <th class="py-1.5 px-2 text-right">AÇÃO</th>
                   </tr>
@@ -3547,14 +3622,16 @@
                 <tbody class="divide-y divide-slate-800/70">
                   ${st.dailyJumpCollections.map((col) => {
                     const dayShort = DAYS_OF_WEEK.find((d) => d.key === col.dayKey)?.short || '';
-                    const tueVal = (col.cmjCm > 0 && col.sjCm > 0) ? (col.cmjCm / col.sjCm).toFixed(2) : '-';
+                    const tr = col.trials || {};
+                    const uniCol = computeUnilateralSummaryFromTrials(tr.cmjLeftTrials, tr.cmjRightTrials);
                     return `
                       <tr>
                         <td class="py-1.5 px-2 font-mono">${formatDateBR(col.date)} (${dayShort})</td>
                         <td class="py-1.5 px-2 font-bold uppercase text-slate-100">${esc(col.protocol)}</td>
                         <td class="py-1.5 px-2 font-mono font-bold text-sky-300">${col.cmjCm > 0 ? `${col.cmjCm} cm` : '-'}</td>
                         <td class="py-1.5 px-2 font-mono font-bold text-emerald-300">${col.sjCm > 0 ? `${col.sjCm} cm` : '-'}</td>
-                        <td class="py-1.5 px-2 font-mono">${tueVal}</td>
+                        <td class="py-1.5 px-2 font-mono font-bold">${uniCol.leftMean > 0 || uniCol.rightMean > 0 ? `${uniCol.leftMean || '-'} / ${uniCol.rightMean || '-'} cm` : '-'}</td>
+                        <td class="py-1.5 px-2 font-mono font-bold ${uniCol.hasBoth ? (uniCol.asymPct >= 10 ? 'text-rose-400' : 'text-sky-300') : 'text-slate-400'}">${uniCol.hasBoth ? `${uniCol.absDiff} cm (${uniCol.asymPct}%)` : '-'}</td>
                         <td class="py-1.5 px-2 text-[11px] text-slate-400 uppercase">${esc(col.notes || '-')}</td>
                         <td class="py-1.5 px-2 text-right"><button type="button" onclick="deleteJumpTestCollection('${col.id}')" class="lab-btn lab-btn-danger text-[10px] py-1 px-2">EXCLUIR</button></td>
                       </tr>
@@ -3566,21 +3643,46 @@
           ` : ''}
 
           <div class="lab-card-muted rounded-2xl p-4 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="lab-heading text-sm text-sky-300">GRÁFICOS DO JUMP TEST SYSTEM</h3>
-              <select onchange="handleJtsChartWeekChange(this.value)" class="lab-select text-xs font-semibold max-w-xs">
-                ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === chartWeekId ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}
-              </select>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h3 class="lab-heading text-sm text-sky-300">GRÁFICO DE DIFERENÇA — CMJ UNILATERAL (MÉDIA ESQ. VS. MÉDIA DIR.)</h3>
+                <p class="text-[11px] text-slate-400 uppercase">COMPARAÇÃO DAS MÉDIAS DE 3 TENTATIVAS ENTRE MEMBROS E DIFERENÇA ABSOLUTA (CM)</p>
+              </div>
+            </div>
+            <div class="lab-card rounded-xl p-3.5">
+              <div class="h-64">
+                <canvas id="jtsUnilateralDiffChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-card-muted rounded-2xl p-4 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div>
+                <h3 class="lab-heading text-sm text-sky-300">GRÁFICOS DE CMJ BILATERAL — MÉDIA SEMANAL & DIAS DA SEMANA</h3>
+                <p class="text-[11px] text-slate-400 uppercase">MÉDIA SEMANAL DO SALTO E COMPARAÇÃO DOS SALTOS DURANTE OS DIAS DA SEMANA SELECIONADA</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="text-[10px] font-bold uppercase text-slate-500">FILTRAR SEMANA (DIAS):</label>
+                <select onchange="handleJtsDailyFilterWeekChange(this.value)" class="lab-select text-xs font-semibold max-w-xs">
+                  ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === dailyFilterWeekId ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}
+                </select>
+              </div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="lab-card rounded-xl p-3.5 space-y-2">
-                <div class="text-xs font-bold uppercase text-slate-800">MÉDIA TOTAL DOS SALTOS CMJ POR SEMANA (CM)</div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-xs font-bold uppercase text-slate-800">MÉDIA SEMANAL DO SALTO CMJ BILATERAL (CM)</div>
+                  <select onchange="handleJtsChartWeekChange(this.value)" class="lab-select text-[11px] font-semibold max-w-[190px] py-1">
+                    ${st.weeks.map((w) => `<option value="${esc(w.id)}" ${w.id === weeklyChartWeekId ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}
+                  </select>
+                </div>
                 <div class="h-64">
                   <canvas id="jtsWeeklyComparisonChart"></canvas>
                 </div>
               </div>
               <div class="lab-card rounded-xl p-3.5 space-y-2">
-                <div class="text-xs font-bold uppercase text-slate-800">SALTO BILATERAL CMJ POR DIA REALIZADO (EIXO Y: MÉDIA CM)</div>
+                <div class="text-xs font-bold uppercase text-slate-800">COMPARAÇÃO DOS SALTOS CMJ BILATERAIS POR DIA · ${esc(selectedDailyWeek.title)}</div>
                 <div class="h-64">
                   <canvas id="jtsDailyJumpChart"></canvas>
                 </div>
@@ -3590,7 +3692,50 @@
         </section>
       `;
 
-      renderJumpTestCharts(st, weekSummaries, chartWeekId);
+      renderJumpTestCharts(st, weekSummaries, weeklyChartWeekId, dailyFilterWeekId);
+    }
+
+    function refreshJtsDraftBadges() {
+      if (!jtsDraft) return;
+      const isUnipodal = isUnipodalProtocol(jtsDraft.protocol);
+      const cmjAvg = arithmeticMean([jtsDraft.cmjBilat1, jtsDraft.cmjBilat2, jtsDraft.cmjBilat3]);
+      const sjAvg = arithmeticMean([jtsDraft.sjBilat1, jtsDraft.sjBilat2, jtsDraft.sjBilat3]);
+      const tue = (cmjAvg > 0 && sjAvg > 0) ? (cmjAvg / sjAvg).toFixed(2) : '-';
+      const uni = computeUnilateralSummaryFromTrials(
+        [jtsDraft.cmjLeft1, jtsDraft.cmjLeft2, jtsDraft.cmjLeft3],
+        [jtsDraft.cmjRight1, jtsDraft.cmjRight2, jtsDraft.cmjRight3]
+      );
+
+      const bilBadge = document.getElementById('jtsBilatAvgBadge');
+      if (bilBadge) bilBadge.textContent = `MÉDIA: ${cmjAvg || '-'} cm`;
+
+      const sjBadge = document.getElementById('jtsSjAvgBadge');
+      if (sjBadge) sjBadge.textContent = `MÉDIA: ${sjAvg || '-'} cm`;
+
+      const leftBadge = document.getElementById('jtsLeftMeanBadge');
+      if (leftBadge) leftBadge.textContent = `MÉDIA ESQ.: ${uni.leftMean || '-'} cm`;
+
+      const rightBadge = document.getElementById('jtsRightMeanBadge');
+      if (rightBadge) rightBadge.textContent = `MÉDIA DIR.: ${uni.rightMean || '-'} cm`;
+
+      const uniCard = document.getElementById('jtsUnilateralSummaryCard');
+      if (uniCard) {
+        uniCard.innerHTML = `
+          <span class="font-bold uppercase text-slate-800">
+            UNIPODAL (3 TENTATIVAS/MEMBRO):
+            ${uni.hasBoth
+              ? `MÉDIA ESQ. <strong>${uni.leftMean} cm</strong> · MÉDIA DIR. <strong>${uni.rightMean} cm</strong> · DIFERENÇA: <strong>${uni.absDiff} cm (${uni.asymPct}% — ${uni.dominantSide})</strong>`
+              : 'PREENCHA AS TENTATIVAS DOS MEMBROS ESQUERDO E DIREITO PARA CALCULAR AS MÉDIAS E A DIFERENÇA.'}
+          </span>
+        `;
+      }
+
+      const lbl = document.getElementById('jtsLivePreviewLabel');
+      if (lbl) {
+        lbl.textContent = isUnipodal
+          ? `MÉDIA ESQ.: ${uni.leftMean || '-'} CM · MÉDIA DIR.: ${uni.rightMean || '-'} CM · DIFERENÇA: ${uni.hasBoth ? `${uni.absDiff} CM (${uni.asymPct}%)` : '-'}`
+          : `MÉDIA CMJ: ${cmjAvg || '-'} CM · MÉDIA SJ: ${sjAvg || '-'} CM · TUE (CMJ/SJ): ${tue}`;
+      }
     }
 
     window.handleJtsChartWeekChange = function (weekId) {
@@ -3598,17 +3743,16 @@
       renderJumpTestSystemTab();
     };
 
+    window.handleJtsDailyFilterWeekChange = function (weekId) {
+      jtsSelectedDailyFilterWeekId = weekId;
+      renderJumpTestSystemTab();
+    };
+
     window.updateJtsDraft = function (field, value, silent = false) {
       if (!jtsDraft) return;
       jtsDraft[field] = value;
       if (silent) {
-        const cmjAvg = arithmeticMean([jtsDraft.cmjBilat1, jtsDraft.cmjBilat2, jtsDraft.cmjBilat3]);
-        const sjAvg = arithmeticMean([jtsDraft.sjBilat1, jtsDraft.sjBilat2, jtsDraft.sjBilat3]);
-        const tue = (cmjAvg > 0 && sjAvg > 0) ? (cmjAvg / sjAvg).toFixed(2) : '-';
-        const lbl = document.getElementById('jtsLivePreviewLabel');
-        if (lbl) {
-          lbl.textContent = `MÉDIA CMJ: ${cmjAvg || '-'} CM · MÉDIA SJ: ${sjAvg || '-'} CM · TUE (CMJ/SJ): ${tue}`;
-        }
+        refreshJtsDraftBadges();
         return;
       }
       renderJumpTestSystemTab();
@@ -3625,21 +3769,32 @@
       event.preventDefault();
       const st = getActiveStudent();
       if (!jtsDraft) return;
-      const cmjTrials = [jtsDraft.cmjBilat1, jtsDraft.cmjBilat2, jtsDraft.cmjBilat3]
-        .map((v) => Number(v))
-        .filter((n) => Number.isFinite(n) && n > 0);
-      const sjTrials = [jtsDraft.sjBilat1, jtsDraft.sjBilat2, jtsDraft.sjBilat3]
-        .map((v) => Number(v))
-        .filter((n) => Number.isFinite(n) && n > 0);
-      const leftTrials = [jtsDraft.cmjLeft1, jtsDraft.cmjLeft2]
-        .map((v) => Number(v))
-        .filter((n) => Number.isFinite(n) && n > 0);
-      const rightTrials = [jtsDraft.cmjRight1, jtsDraft.cmjRight2]
-        .map((v) => Number(v))
-        .filter((n) => Number.isFinite(n) && n > 0);
+      const isUnipodal = isUnipodalProtocol(jtsDraft.protocol);
+      const cmjTrials = isUnipodal
+        ? []
+        : [jtsDraft.cmjBilat1, jtsDraft.cmjBilat2, jtsDraft.cmjBilat3]
+            .map((v) => Number(v))
+            .filter((n) => Number.isFinite(n) && n > 0);
+      const sjTrials = isUnipodal
+        ? []
+        : [jtsDraft.sjBilat1, jtsDraft.sjBilat2, jtsDraft.sjBilat3]
+            .map((v) => Number(v))
+            .filter((n) => Number.isFinite(n) && n > 0);
+      const leftTrials = isUnipodal
+        ? [jtsDraft.cmjLeft1, jtsDraft.cmjLeft2, jtsDraft.cmjLeft3]
+            .map((v) => Number(v))
+            .filter((n) => Number.isFinite(n) && n > 0)
+        : [];
+      const rightTrials = isUnipodal
+        ? [jtsDraft.cmjRight1, jtsDraft.cmjRight2, jtsDraft.cmjRight3]
+            .map((v) => Number(v))
+            .filter((n) => Number.isFinite(n) && n > 0)
+        : [];
 
       const cmjCm = arithmeticMean(cmjTrials);
       const sjCm = arithmeticMean(sjTrials);
+
+      jtsSelectedDailyFilterWeekId = jtsDraft.weekId;
 
       st.dailyJumpCollections.push({
         id: uid('jts'),
@@ -3671,8 +3826,92 @@
       renderJumpTestSystemTab();
     };
 
-    function renderJumpTestCharts(st, weekSummaries, chartWeekId) {
+    function renderJumpTestCharts(st, weekSummaries, weeklyChartWeekId, dailyFilterWeekId) {
       if (typeof Chart === 'undefined') return;
+
+      const uniCanvas = document.getElementById('jtsUnilateralDiffChart');
+      if (uniCanvas) {
+        if (jtsUnilateralDiffChartInstance) jtsUnilateralDiffChartInstance.destroy();
+
+        const uniEntries = [];
+        (st.dailyJumpCollections || []).forEach((col) => {
+          const tr = col.trials || {};
+          const uni = computeUnilateralSummaryFromTrials(tr.cmjLeftTrials, tr.cmjRightTrials);
+          if (uni.leftMean > 0 || uni.rightMean > 0) {
+            const dShort = DAYS_OF_WEEK.find((d) => d.key === col.dayKey)?.short || '';
+            uniEntries.push({
+              label: `${formatDateBR(col.date)} (${dShort})`,
+              leftMean: uni.leftMean,
+              rightMean: uni.rightMean,
+              diffCm: uni.hasBoth ? uni.absDiff : 0
+            });
+          }
+        });
+
+        (st.evaluations || []).forEach((ev) => {
+          const lVal = Number(ev.leftVal) || 0;
+          const rVal = Number(ev.rightVal) || 0;
+          if (lVal > 0 || rVal > 0) {
+            uniEntries.push({
+              label: `${formatDateBR(ev.date)} · ${ev.testName}`,
+              leftMean: lVal,
+              rightMean: rVal,
+              diffCm: Number(Math.abs(rVal - lVal).toFixed(2))
+            });
+          }
+        });
+
+        jtsUnilateralDiffChartInstance = new Chart(uniCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: uniEntries.map((e) => e.label),
+            datasets: [
+              {
+                label: 'MÉDIA ESQUERDO (CM)',
+                data: uniEntries.map((e) => e.leftMean),
+                valueSuffix: ' cm',
+                backgroundColor: '#18181b',
+                borderColor: '#09090b',
+                labelColor: '#18181b',
+                borderWidth: 1.5,
+                borderRadius: 6,
+                maxBarThickness: 38
+              },
+              {
+                label: 'MÉDIA DIREITO (CM)',
+                data: uniEntries.map((e) => e.rightMean),
+                valueSuffix: ' cm',
+                backgroundColor: '#eb8535',
+                borderColor: '#c25914',
+                labelColor: '#c25914',
+                borderWidth: 1.5,
+                borderRadius: 6,
+                maxBarThickness: 38
+              },
+              {
+                label: 'DIFERENÇA ENTRE MEMBROS (CM)',
+                data: uniEntries.map((e) => e.diffCm),
+                valueSuffix: ' cm',
+                backgroundColor: '#f59e0b',
+                borderColor: '#b45309',
+                labelColor: '#b45309',
+                borderWidth: 1.5,
+                borderRadius: 6,
+                maxBarThickness: 38
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 18 } },
+            scales: {
+              y: { beginAtZero: true, grace: '20%', title: { display: true, text: 'MÉDIA / DIFERENÇA (CM)' } }
+            }
+          }
+        });
+      }
+
       const weeklyCanvas = document.getElementById('jtsWeeklyComparisonChart');
       if (weeklyCanvas) {
         if (jtsWeeklyChartInstance) jtsWeeklyChartInstance.destroy();
@@ -3682,22 +3921,26 @@
             labels: weekSummaries.map((w) => w.label),
             datasets: [
               {
-                label: 'MÉDIA CMJ (CM)',
+                label: 'MÉDIA SEMANAL CMJ BILATERAL (CM)',
                 data: weekSummaries.map((w) => w.avgCmj),
+                valueSuffix: ' cm',
                 backgroundColor: '#eb8535',
                 borderColor: '#c25914',
+                labelColor: '#c25914',
                 borderWidth: 1.5,
                 borderRadius: 6,
-                maxBarThickness: 42
+                maxBarThickness: 44
               },
               {
-                label: 'MÉDIA SJ (CM)',
+                label: 'MÉDIA SEMANAL SJ BILATERAL (CM)',
                 data: weekSummaries.map((w) => w.avgSj),
+                valueSuffix: ' cm',
                 backgroundColor: '#18181b',
                 borderColor: '#09090b',
+                labelColor: '#18181b',
                 borderWidth: 1.5,
                 borderRadius: 6,
-                maxBarThickness: 42
+                maxBarThickness: 44
               }
             ]
           },
@@ -3705,7 +3948,7 @@
             responsive: true,
             maintainAspectRatio: false,
             layout: { padding: { top: 18 } },
-            scales: { y: { beginAtZero: true, grace: '20%', title: { display: true, text: 'ALTURA MÉDIA (CM)' } } }
+            scales: { y: { beginAtZero: true, grace: '20%', title: { display: true, text: 'MÉDIA SEMANAL (CM)' } } }
           }
         });
       }
@@ -3713,7 +3956,7 @@
       const dailyCanvas = document.getElementById('jtsDailyJumpChart');
       if (dailyCanvas) {
         if (jtsDailyChartInstance) jtsDailyChartInstance.destroy();
-        const weekCols = (st.dailyJumpCollections || []).filter((c) => c.weekId === chartWeekId && Number(c.cmjCm) > 0);
+        const weekCols = (st.dailyJumpCollections || []).filter((c) => c.weekId === dailyFilterWeekId && Number(c.cmjCm) > 0);
         jtsDailyChartInstance = new Chart(dailyCanvas.getContext('2d'), {
           type: 'bar',
           data: {
@@ -3723,10 +3966,12 @@
             }),
             datasets: [
               {
-                label: 'MÉDIA CMJ BILATERAL (CM)',
+                label: 'MÉDIA CMJ BILATERAL DO DIA (CM)',
                 data: weekCols.map((c) => Number(c.cmjCm) || 0),
+                valueSuffix: ' cm',
                 backgroundColor: '#eb8535',
                 borderColor: '#c25914',
+                labelColor: '#c25914',
                 borderWidth: 1.5,
                 borderRadius: 6,
                 maxBarThickness: 46
@@ -3741,7 +3986,7 @@
               x: {
                 offset: true,
                 ticks: { autoSkip: false, maxRotation: 25, minRotation: 0, font: { size: 10, weight: 'bold' } },
-                title: { display: true, text: 'DIA REALIZADO (DATA & DIA DA SEMANA)' }
+                title: { display: true, text: 'DIAS DA SEMANA SELECIONADA' }
               },
               y: { beginAtZero: true, grace: '20%', title: { display: true, text: 'MÉDIA CMJ BILATERAL (CM)' } }
             }
