@@ -2064,7 +2064,7 @@
         <section class="lab-card rounded-2xl p-5 space-y-5">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
-              <h2 class="lab-heading text-lg">02 · CONTROLE SEMANAL DE CARGA (sRPE, MONOTONIA & STRAIN)</h2>
+              <h2 class="lab-heading text-lg">02 · CONTROLE SEMANAL DE CARGA (sRPE, MONOTONIA E STRAIN)</h2>
               <p class="lab-subtitle">PLANEJAMENTO DOS 7 DIAS DO MICROCICLO E INDICADORES DE CARGA INTERNA</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -2073,6 +2073,7 @@
               </select>
               <button type="button" onclick="addNewWeek()" class="lab-btn lab-btn-primary text-xs uppercase">+ NOVA SEMANA</button>
               <button type="button" onclick="duplicateCurrentWeek()" class="lab-btn lab-btn-ghost text-xs uppercase">DUPLICAR SEMANA</button>
+              <button type="button" onclick="deleteCurrentWeek()" class="lab-btn lab-btn-danger text-xs uppercase">EXCLUIR SEMANA</button>
             </div>
           </div>
 
@@ -2212,6 +2213,34 @@
         d.feedback = { completed: false, rpeReal: '', soreness: '', note: '', updatedAt: '', coachReplies: [] };
         syncDayPlyoJumps(d);
       });
+      window.deleteCurrentWeek = async function () {
+      const st = getActiveStudent();
+      if (!st || !Array.isArray(st.weeks)) return;
+      if (st.weeks.length <= 1) {
+        showToast('É NECESSÁRIO MANTER PELO MENOS UMA SEMANA CADASTRADA.');
+        return;
+      }
+      const current = getActiveWeek(st);
+      const ok = await openActionDialog({
+        title: 'EXCLUIR SEMANA',
+        message: `DESEJA EXCLUIR A SEMANA "${current.title}"? ESSA AÇÃO NÃO PODE SER DESFEITA.`
+      });
+      if (!ok) return;
+      st.weeks = st.weeks.filter((w) => w.id !== current.id);
+      st.activeWeekId = st.weeks[st.weeks.length - 1].id;
+      if (jtsDraft && jtsDraft.weekId === current.id) {
+        jtsDraft.weekId = st.activeWeekId;
+      }
+      if (jtsSelectedChartWeekId === current.id) {
+        jtsSelectedChartWeekId = st.activeWeekId;
+      }
+      if (jtsSelectedDailyFilterWeekId === current.id) {
+        jtsSelectedDailyFilterWeekId = st.activeWeekId;
+      }
+      persistState(true);
+      renderApp();
+      showToast('SEMANA EXCLUÍDA COM SUCESSO.');
+    };
       st.weeks.push(copy);
       st.activeWeekId = copy.id;
       persistState(true);
