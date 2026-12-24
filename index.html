@@ -2213,7 +2213,13 @@
         d.feedback = { completed: false, rpeReal: '', soreness: '', note: '', updatedAt: '', coachReplies: [] };
         syncDayPlyoJumps(d);
       });
-      window.deleteCurrentWeek = async function () {
+      st.weeks.push(copy);
+      st.activeWeekId = copy.id;
+      persistState(true);
+      renderApp();
+    };
+
+    window.deleteCurrentWeek = async function () {
       const st = getActiveStudent();
       if (!st || !Array.isArray(st.weeks)) return;
       if (st.weeks.length <= 1) {
@@ -2240,11 +2246,6 @@
       persistState(true);
       renderApp();
       showToast('SEMANA EXCLUÍDA COM SUCESSO.');
-    };
-      st.weeks.push(copy);
-      st.activeWeekId = copy.id;
-      persistState(true);
-      renderApp();
     };
 
     function renderMicrocicloTab() {
